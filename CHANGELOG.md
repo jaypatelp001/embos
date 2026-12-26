@@ -5,6 +5,7 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 26 Dec 2026
 
+- v=2026-12-26t · repo — Added GIT.md: repo link, steps after a change.
 - v=2026-12-26t · repo — Project put under git, private GitHub repo `embos`. Every change is committed and pushed from now.
 - v=2026-12-26t · live — Statements asks for a password to open (again after leaving the section or reloading); Find hides statement lines while locked. Screen lock only: data and backup files are not encrypted.
 
