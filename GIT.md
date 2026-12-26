@@ -28,3 +28,7 @@ Every change is committed and pushed.
 
 ## Not saved by Git
 Data typed in the app (production, lots, jobwork, statements) stays in the browser. Use **Backup** in the app for that.
+
+## Vercel and the commit email
+Vercel blocks an upload when the last commit's email is not the Vercel account's email.
+This folder is set to the right one. On a new PC set it again: `git config user.email <Vercel login email>`
