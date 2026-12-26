@@ -22,3 +22,11 @@ Example: ABHAR, challan 854, design 3097, 76 pcs, entered three times on 5 Aug.
 - A warning on New lot before saving. It does not block saving.
 
 **Status:** not built.
+
+## New machines added on screen, ST and SA (noted 26 Dec 2026)
+
+**Waiting for:** owner answers in `MACHINE_QUESTIONS.md`. Build planned 2 to 3 days later, after the answers.
+
+**Plan:** `MACHINE_PLAN.md`, starting with step 1 (safety warnings).
+
+**Status:** not built.

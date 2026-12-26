@@ -5,6 +5,7 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 26 Dec 2026
 
+- v=2026-12-26t · repo — Added MACHINE_QUESTIONS.md: owner questions to answer before building new machines.
 - v=2026-12-26t · repo — Added MACHINE_PLAN.md: plan for adding new machines on screen (ST and SA). Not built.
 - v=2026-12-26t · repo — Added GIT.md: repo link, steps after a change.
 - v=2026-12-26t · repo — Project put under git, private GitHub repo `embos`. Every change is committed and pushed from now.
