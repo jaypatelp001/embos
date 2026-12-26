@@ -1,0 +1,767 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-22T09:36:59+00:00",
+  "title": "Design System: StitchSync",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Mint",
+        "canonical": "#dcebe4",
+        "tonalRamp": [
+          "#494a4a",
+          "#7a7a7b",
+          "#aaacac",
+          "#d6d8d8",
+          "#dcebe4",
+          "#f7f8f9",
+          "#fbfcfc",
+          "#fefefe"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "#eef6f2",
+        "tonalRamp": [
+          "#4d4d4d",
+          "#808080",
+          "#b2b2b2",
+          "#e0e0e0",
+          "#eef6f2",
+          "#eef6f2",
+          "#eef6f2",
+          "#eef6f2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0f1a16",
+        "tonalRamp": [
+          "#050607",
+          "#090a0c",
+          "#0d0e10",
+          "#101214",
+          "#0f1a16",
+          "#656668",
+          "#acadae",
+          "#e3e3e3"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#33383f",
+        "tonalRamp": [
+          "#0f1113",
+          "#1a1c20",
+          "#24272c",
+          "#2d3137",
+          "#33383f",
+          "#7a7e82",
+          "#b8b9bc",
+          "#e7e7e8"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#555c65",
+        "tonalRamp": [
+          "#1a1c1e",
+          "#2a2e32",
+          "#3b4047",
+          "#4b5159",
+          "#555c65",
+          "#90959b",
+          "#c4c6c9",
+          "#ebebed"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Faint",
+        "canonical": "#8d949c",
+        "tonalRamp": [
+          "#2a2c2f",
+          "#464a4e",
+          "#63686d",
+          "#7c8289",
+          "#8d949c",
+          "#b5b9bf",
+          "#d7dadc",
+          "#f1f2f3"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d5dadf",
+        "tonalRamp": [
+          "#404143",
+          "#6a6d70",
+          "#95999c",
+          "#bbc0c4",
+          "#d5dadf",
+          "#e4e7ea",
+          "#f0f2f4",
+          "#fafbfb"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "#a3abb4",
+        "tonalRamp": [
+          "#313336",
+          "#52565a",
+          "#72787e",
+          "#8f969e",
+          "#a3abb4",
+          "#c3c8ce",
+          "#dfe2e5",
+          "#f4f5f6"
+        ]
+      },
+      "head": {
+        "role": "neutral",
+        "displayName": "Table Head",
+        "canonical": "#e8ecef",
+        "tonalRamp": [
+          "#464748",
+          "#747678",
+          "#a2a5a7",
+          "#ccd0d2",
+          "#e8ecef",
+          "#f0f3f5",
+          "#f7f8f9",
+          "#fcfdfd"
+        ]
+      },
+      "rail": {
+        "role": "primary",
+        "displayName": "Railway Blue",
+        "canonical": "#1d3e8a",
+        "tonalRamp": [
+          "#091329",
+          "#0e1f45",
+          "#142b61",
+          "#1a3779",
+          "#1d3e8a",
+          "#6c82b3",
+          "#b0bbd6",
+          "#e4e8f1"
+        ]
+      },
+      "rail-deep": {
+        "role": "primary",
+        "displayName": "Rail Deep",
+        "canonical": "#15306c",
+        "tonalRamp": [
+          "#060e20",
+          "#0a1836",
+          "#0f224c",
+          "#122a5f",
+          "#15306c",
+          "#67789f",
+          "#adb7cc",
+          "#e3e6ed"
+        ]
+      },
+      "rail-text": {
+        "role": "primary",
+        "displayName": "Rail Text",
+        "canonical": "#e4eaf7",
+        "tonalRamp": [
+          "#44464a",
+          "#72757c",
+          "#a0a4ad",
+          "#c9ced9",
+          "#e4eaf7",
+          "#edf1fa",
+          "#f6f8fc",
+          "#fcfcfe"
+        ]
+      },
+      "rail-muted": {
+        "role": "primary",
+        "displayName": "Rail Muted",
+        "canonical": "#aebde3",
+        "tonalRamp": [
+          "#343944",
+          "#575e72",
+          "#7a849f",
+          "#99a6c8",
+          "#aebde3",
+          "#cad4ed",
+          "#e3e8f5",
+          "#f5f7fc"
+        ]
+      },
+      "red": {
+        "role": "secondary",
+        "displayName": "Route Red",
+        "canonical": "#c8262e",
+        "tonalRamp": [
+          "#3c0b0e",
+          "#641317",
+          "#8c1b20",
+          "#b02128",
+          "#c8262e",
+          "#db7277",
+          "#ecb3b6",
+          "#f8e5e6"
+        ]
+      },
+      "red-ink": {
+        "role": "secondary",
+        "displayName": "Red Ink",
+        "canonical": "#a51d24",
+        "tonalRamp": [
+          "#32090b",
+          "#520e12",
+          "#731419",
+          "#911a20",
+          "#a51d24",
+          "#c46c71",
+          "#e0b0b2",
+          "#f4e4e5"
+        ]
+      },
+      "red-soft": {
+        "role": "secondary",
+        "displayName": "Red Soft",
+        "canonical": "#fbe7e8",
+        "tonalRamp": [
+          "#4b4546",
+          "#7e7474",
+          "#b0a2a2",
+          "#ddcbcc",
+          "#fbe7e8",
+          "#fceff0",
+          "#fef7f7",
+          "#fffcfc"
+        ]
+      },
+      "amber": {
+        "role": "tertiary",
+        "displayName": "Signal Amber",
+        "canonical": "#e7a415",
+        "tonalRamp": [
+          "#453106",
+          "#74520a",
+          "#a2730f",
+          "#cb9012",
+          "#e7a415",
+          "#efc467",
+          "#f7dfad",
+          "#fcf4e3"
+        ]
+      },
+      "amber-ink": {
+        "role": "tertiary",
+        "displayName": "Amber Ink",
+        "canonical": "#6b4a05",
+        "tonalRamp": [
+          "#201602",
+          "#362502",
+          "#4b3404",
+          "#5e4104",
+          "#6b4a05",
+          "#9f895c",
+          "#cbc0a8",
+          "#ede9e1"
+        ]
+      },
+      "amber-soft": {
+        "role": "tertiary",
+        "displayName": "Amber Soft",
+        "canonical": "#fcf1d6",
+        "tonalRamp": [
+          "#4c4840",
+          "#7e786b",
+          "#b0a996",
+          "#ded4bc",
+          "#fcf1d6",
+          "#fdf6e4",
+          "#fefaf1",
+          "#fffdfa"
+        ]
+      },
+      "fixed": {
+        "role": "semantic",
+        "displayName": "Fixed Mode (Railway Blue)",
+        "canonical": "#1d3e8a",
+        "tonalRamp": [
+          "#091329",
+          "#0e1f45",
+          "#142b61",
+          "#1a3779",
+          "#1d3e8a",
+          "#6c82b3",
+          "#b0bbd6",
+          "#e4e8f1"
+        ]
+      },
+      "fixed-soft": {
+        "role": "semantic",
+        "displayName": "Fixed Soft",
+        "canonical": "#e4eaf6",
+        "tonalRamp": [
+          "#44464a",
+          "#72757b",
+          "#a0a4ac",
+          "#c9ced8",
+          "#e4eaf6",
+          "#edf1f9",
+          "#f6f8fc",
+          "#fcfcfe"
+        ]
+      },
+      "stitch": {
+        "role": "semantic",
+        "displayName": "Stitch Mode (Red Ink)",
+        "canonical": "#a51d24",
+        "tonalRamp": [
+          "#32090b",
+          "#520e12",
+          "#731419",
+          "#911a20",
+          "#a51d24",
+          "#c46c71",
+          "#e0b0b2",
+          "#f4e4e5"
+        ]
+      },
+      "stitch-soft": {
+        "role": "semantic",
+        "displayName": "Stitch Soft",
+        "canonical": "#fbe7e8",
+        "tonalRamp": [
+          "#4b4546",
+          "#7e7474",
+          "#b0a2a2",
+          "#ddcbcc",
+          "#fbe7e8",
+          "#fceff0",
+          "#fef7f7",
+          "#fffcfc"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Danger",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#360b09",
+          "#5a130f",
+          "#7d1b15",
+          "#9e211a",
+          "#b3261e",
+          "#ce726d",
+          "#e4b3b0",
+          "#f6e5e4"
+        ]
+      },
+      "m1": {
+        "role": "route",
+        "displayName": "M-1 Route Red",
+        "canonical": "#c8262e",
+        "tonalRamp": [
+          "#3c0b0e",
+          "#641317",
+          "#8c1b20",
+          "#b02128",
+          "#c8262e",
+          "#db7277",
+          "#ecb3b6",
+          "#f8e5e6"
+        ]
+      },
+      "m2": {
+        "role": "route",
+        "displayName": "M-2 Railway Blue",
+        "canonical": "#1d3e8a",
+        "tonalRamp": [
+          "#091329",
+          "#0e1f45",
+          "#142b61",
+          "#1a3779",
+          "#1d3e8a",
+          "#6c82b3",
+          "#b0bbd6",
+          "#e4e8f1"
+        ]
+      },
+      "m3": {
+        "role": "route",
+        "displayName": "M-3 Signal Green",
+        "canonical": "#0f7a5c",
+        "tonalRamp": [
+          "#05251c",
+          "#083d2e",
+          "#0a5540",
+          "#0d6b51",
+          "#0f7a5c",
+          "#63a995",
+          "#abd0c6",
+          "#e2efeb"
+        ]
+      },
+      "m4": {
+        "role": "route",
+        "displayName": "M-4 Ochre Brown",
+        "canonical": "#9a5b12",
+        "tonalRamp": [
+          "#2e1b05",
+          "#4d2e09",
+          "#6c400d",
+          "#885010",
+          "#9a5b12",
+          "#bd9465",
+          "#dcc6ac",
+          "#f3ebe3"
+        ]
+      },
+      "m5": {
+        "role": "route",
+        "displayName": "M-5 Violet",
+        "canonical": "#6b3fa0",
+        "tonalRamp": [
+          "#201330",
+          "#362050",
+          "#4b2c70",
+          "#5e378d",
+          "#6b3fa0",
+          "#9f82c1",
+          "#cbbcde",
+          "#ede8f4"
+        ]
+      },
+      "m6": {
+        "role": "route",
+        "displayName": "M-6 Teal",
+        "canonical": "#0a6f86",
+        "tonalRamp": [
+          "#032128",
+          "#053843",
+          "#074e5e",
+          "#096276",
+          "#0a6f86",
+          "#60a1b0",
+          "#a9cdd5",
+          "#e2eef0"
+        ]
+      },
+      "m7": {
+        "role": "route",
+        "displayName": "M-7 Plum",
+        "canonical": "#a3305f",
+        "tonalRamp": [
+          "#310e1d",
+          "#521830",
+          "#722242",
+          "#8f2a54",
+          "#a3305f",
+          "#c37897",
+          "#dfb7c7",
+          "#f4e6ec"
+        ]
+      },
+      "m8": {
+        "role": "route",
+        "displayName": "M-8 Moss",
+        "canonical": "#3d6b2b",
+        "tonalRamp": [
+          "#12200d",
+          "#1e3616",
+          "#2b4b1e",
+          "#365e26",
+          "#3d6b2b",
+          "#819f75",
+          "#bbcbb5",
+          "#e8ede6"
+        ]
+      },
+      "m9": {
+        "role": "route",
+        "displayName": "M-9 Slate",
+        "canonical": "#4a5058",
+        "tonalRamp": [
+          "#16181a",
+          "#25282c",
+          "#34383e",
+          "#41464d",
+          "#4a5058",
+          "#898d92",
+          "#c0c2c5",
+          "#e9eaeb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Live bonus figure on New entry."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles over the double rule; drawer title."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "KPI values, sheet stats, drawer sums."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Uppercase panel heads and form-group legends."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and ledes (70ch max)."
+      },
+      "table": {
+        "displayName": "Table",
+        "purpose": "Every data table, tab, segment and nav label (narrow cut)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field and KPI labels."
+      }
+    },
+    "fontVariations": [
+      {
+        "name": "condensed",
+        "value": "\"wdth\" 68",
+        "purpose": "Figures and headlines."
+      },
+      {
+        "name": "narrow",
+        "value": "\"wdth\" 78",
+        "purpose": "Tables, tabs, segments, nav, machine labels."
+      }
+    ],
+    "ruleTokens": [
+      {
+        "name": "page-head-double-rule",
+        "value": "border-bottom: 3px solid #121417; box-shadow: 0 5px 0 -4px #121417",
+        "purpose": "Closes every page head: 3px ink rule plus a 1px ink rule beneath."
+      },
+      {
+        "name": "route-top-rule",
+        "value": "box-shadow: inset 0 4px 0 var(--route)",
+        "purpose": "Route colour marker on machine tabs and machine segment buttons."
+      },
+      {
+        "name": "live-hairlines",
+        "value": "box-shadow: inset 0 1px 0 #e7a415, inset 0 -1px 0 #e7a415",
+        "purpose": "Live (just saved) rows."
+      },
+      {
+        "name": "focus-underline",
+        "value": "box-shadow: inset 0 -2px 0 #e7a415",
+        "purpose": "Input focus."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 2px solid #121417; outline-offset: 2px",
+        "purpose": "Keyboard focus; white and inset -3px on the rail."
+      }
+    ],
+    "shadows": [
+      {
+        "name": "drawer",
+        "value": "-12px 0 32px rgba(18,20,23,.22)",
+        "purpose": "Operator drawer only, with a 3px ink left border over a rgba(18,20,23,.45) backdrop."
+      },
+      {
+        "name": "toast",
+        "value": "0 8px 24px rgba(18,20,23,.3)",
+        "purpose": "Toast only, with a 3px amber top rule."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": ".15s ease-out",
+        "purpose": "Background, colour and border transitions on hover."
+      },
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Drawer slide-in (.24s, 28px) and bonus figure bump (.32s, 6px)."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation: none; transition: none",
+        "purpose": "All motion removed under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1600px",
+        "purpose": "Bars panel moves under the table, bars three across."
+      },
+      {
+        "name": "medium",
+        "value": "1180px",
+        "purpose": "Entry form stacks; KPIs 2-up; filters 3-up."
+      },
+      {
+        "name": "narrow",
+        "value": "820px",
+        "purpose": "Rail becomes a top bar with a four-cell nav; Dashboard KPIs before filters; single-column fields."
+      }
+    ],
+    "fontLoading": {
+      "source": "Self-hosted fonts/archivo-latin.woff2 + fonts/archivo-latin-ext.woff2 (Archivo, SIL OFL, wdth 62..125, wght 400..800)",
+      "status": "Self-hosted; works offline."
+    }
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default ruled button: white sheet, ink border, inverts on hover.",
+      "html": "<button class=\"ds-btn\">Export to Excel</button>",
+      "css": ".ds-btn{font-family:var(--font,'Archivo','Arial Narrow','Roboto Condensed',sans-serif);display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:0;border:1px solid var(--ink,#121417);background:var(--sheet,#fff);color:var(--ink,#121417);font-weight:700;font-size:15px;cursor:pointer;transition:background-color .15s ease-out,color .15s ease-out}.ds-btn:hover{background:var(--ink,#121417);color:#fff}.ds-btn:focus-visible{outline:2px solid var(--amber,#e7a415);outline-offset:2px}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink-filled save action; turns railway blue on hover.",
+      "html": "<button class=\"ds-btn-primary\">Save entry</button>",
+      "css": ".ds-btn-primary{font-family:var(--font,'Archivo','Arial Narrow','Roboto Condensed',sans-serif);display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:0;border:1px solid var(--ink,#121417);background:var(--ink,#121417);color:#fff;font-weight:700;font-size:15px;cursor:pointer;transition:background-color .15s ease-out}.ds-btn-primary:hover{background:var(--rail,#1d3e8a);border-color:var(--rail,#1d3e8a)}.ds-btn-primary:focus-visible{outline:2px solid var(--amber,#e7a415);outline-offset:2px}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "40px field, 2px corner, amber inset underline on focus.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Operator</span><input class=\"ds-input\" placeholder=\"Name\"></label>",
+      "css": ".ds-field{font-family:var(--font,'Archivo','Arial Narrow','Roboto Condensed',sans-serif);display:flex;flex-direction:column;gap:5px}.ds-field-label{font-size:13px;font-weight:700;color:var(--ink-2,#33383f)}.ds-input{font:inherit;font-size:15px;height:40px;padding:0 11px;border:1px solid var(--rule-strong,#a3abb4);border-radius:2px;background:#fff;color:var(--ink,#121417);transition:border-color .15s ease-out}.ds-input:hover{border-color:var(--ink-2,#33383f)}.ds-input:focus{border-color:var(--ink,#121417);outline:none;box-shadow:inset 0 -2px 0 var(--amber,#e7a415)}.ds-input::placeholder{color:var(--faint,#8d949c)}"
+    },
+    {
+      "name": "Machine Picker",
+      "kind": "custom",
+      "refersTo": "segment-selected",
+      "description": "Ruled segment of machines, each with a 4px route top rule; selected fills with its route colour.",
+      "html": "<div class=\"ds-seg\"><button style=\"--route:#c8262e\">1</button><button style=\"--route:#1d3e8a\" aria-checked=\"true\">2</button><button style=\"--route:#0f7a5c\">3</button><button style=\"--route:#9a5b12\">4</button></div>",
+      "css": ".ds-seg{font-family:var(--font,'Archivo','Arial Narrow','Roboto Condensed',sans-serif);display:inline-grid;grid-template-columns:repeat(4,52px);border:1px solid var(--ink,#121417);background:#fff}.ds-seg button{font:inherit;border:0;border-right:1px solid var(--rule,#d5dadf);background:transparent;height:38px;font-weight:700;font-size:15px;color:var(--ink-2,#33383f);cursor:pointer;font-variation-settings:'wdth' 78;box-shadow:inset 0 4px 0 var(--route);transition:background-color .15s ease-out}.ds-seg button:last-child{border-right:0}.ds-seg button:hover{background:var(--ground,#f3f5f6)}.ds-seg button[aria-checked=true]{background:var(--route);color:#fff}.ds-seg button:focus-visible{outline:2px solid var(--amber,#e7a415);outline-offset:2px}"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link-active",
+      "description": "Railway-blue rail; active link is a white tab with a 3px amber bottom rule.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"active\">Dashboard</a><a href=\"#\">New entry</a><a href=\"#\">Machine sheets</a><a href=\"#\">Salary</a></nav>",
+      "css": ".ds-nav{font-family:var(--font,'Archivo','Arial Narrow','Roboto Condensed',sans-serif);display:flex;flex-direction:column;width:232px;background:var(--rail,#1d3e8a);border-top:1px solid rgba(255,255,255,.14)}.ds-nav a{position:relative;padding:12px 20px;color:var(--rail-text,#e4eaf7);text-decoration:none;font-weight:700;font-size:16px;font-variation-settings:'wdth' 78;border-bottom:1px solid rgba(255,255,255,.14);transition:background-color .15s ease-out}.ds-nav a:hover{background:var(--rail-deep,#15306c);color:#fff}.ds-nav a.active{background:#fff;color:var(--rail,#1d3e8a)}.ds-nav a.active::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--amber,#e7a415)}.ds-nav a:focus-visible{outline:2px solid #fff;outline-offset:-3px}"
+    },
+    {
+      "name": "KPI Strip",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Ruled KPI cells, condensed figures, total bonus in route red; no card boxes.",
+      "html": "<div class=\"ds-kpis\"><div class=\"ds-kpi main\"><div class=\"l\">Total bonus</div><div class=\"v\">₹1,24,560</div></div><div class=\"ds-kpi\"><div class=\"l\">Stitches</div><div class=\"v\">48,20,000</div></div></div>",
+      "css": ".ds-kpis{font-family:var(--font,'Archivo','Arial Narrow','Roboto Condensed',sans-serif);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--ink,#121417);border-bottom:1px solid var(--ink,#121417);font-variant-numeric:tabular-nums lining-nums}.ds-kpi{padding:14px 18px 14px 0}.ds-kpi+.ds-kpi{padding-left:18px;border-left:1px solid var(--rule,#d5dadf)}.ds-kpi .l{font-size:13px;font-weight:700;color:var(--ink-2,#33383f)}.ds-kpi .v{font-size:40px;font-weight:800;line-height:1.05;font-variation-settings:'wdth' 68;letter-spacing:-.01em;color:var(--ink,#121417)}.ds-kpi.main .v{color:var(--red,#c8262e)}"
+    },
+    {
+      "name": "Machine Route Tabs",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Signature: sheet tabs carry a 4px route top rule; the selected tab fills with its route colour over a 3px ink baseline.",
+      "html": "<div class=\"ds-tabs\"><button style=\"--route:#c8262e\">M-1</button><button style=\"--route:#1d3e8a\" aria-selected=\"true\">M-2</button><button style=\"--route:#0f7a5c\">M-3</button></div>",
+      "css": ".ds-tabs{font-family:var(--font,'Archivo','Arial Narrow','Roboto Condensed',sans-serif);display:flex;border-bottom:3px solid var(--ink,#121417)}.ds-tabs button{font:inherit;background:#fff;border:1px solid var(--rule,#d5dadf);border-bottom:0;margin-right:-1px;padding:9px 16px 8px;cursor:pointer;box-shadow:inset 0 4px 0 var(--route);font-weight:800;font-size:16px;color:var(--ink,#121417);font-variation-settings:'wdth' 78;transition:background-color .15s ease-out}.ds-tabs button:hover{background:var(--ground,#f3f5f6)}.ds-tabs button[aria-selected=true]{background:var(--route);color:#fff;border-color:var(--route)}.ds-tabs button:focus-visible{outline:2px solid var(--amber,#e7a415);outline-offset:2px}"
+    },
+    {
+      "name": "Bonus by Machine Bars",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Signature: bars drawn to exact share, each in its machine route colour.",
+      "html": "<div class=\"ds-bars\"><div class=\"r\" style=\"--route:#c8262e\"><span>M-1</span><div class=\"t\"><div class=\"f\" style=\"width:82%\"></div><b>₹18,450</b></div></div><div class=\"r\" style=\"--route:#0f7a5c\"><span>M-3</span><div class=\"t\"><div class=\"f\" style=\"width:54%\"></div><b>₹12,120</b></div></div></div>",
+      "css": ".ds-bars{font-family:var(--font,'Archivo','Arial Narrow','Roboto Condensed',sans-serif);display:flex;flex-direction:column;gap:8px;width:300px}.ds-bars .r{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center}.ds-bars span{font-weight:800;font-size:15px;color:var(--route);font-variation-settings:'wdth' 78}.ds-bars .t{position:relative;height:26px;background:var(--ground,#f3f5f6)}.ds-bars .f{position:absolute;inset:0 auto 0 0;background:var(--route)}.ds-bars b{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:#fff;font-size:13px;font-variation-settings:'wdth' 78}"
+    },
+    {
+      "name": "Live Row",
+      "kind": "custom",
+      "refersTo": "live-row",
+      "description": "The just-saved row stays amber-lit with amber hairlines until the next save.",
+      "html": "<table class=\"ds-sheet\"><tr><td>12 Jun</td><td class=\"n\">1,42,000</td></tr><tr class=\"live\"><td>13 Jun</td><td class=\"n\">1,58,500</td></tr></table>",
+      "css": ".ds-sheet{font-family:var(--font,'Archivo','Arial Narrow','Roboto Condensed',sans-serif);border-collapse:separate;border-spacing:0;font-size:13.5px;font-variation-settings:'wdth' 78;font-variant-numeric:tabular-nums lining-nums;border:1px solid var(--ink,#121417)}.ds-sheet td{height:30px;padding:0 8px;border-right:1px solid var(--rule,#d5dadf);border-bottom:1px solid var(--rule,#d5dadf)}.ds-sheet td.n{text-align:right}.ds-sheet tr:hover td{background:var(--ground,#f3f5f6)}.ds-sheet tr.live td{background:var(--amber-soft,#fcf1d6);box-shadow:inset 0 1px 0 var(--amber,#e7a415),inset 0 -1px 0 var(--amber,#e7a415)}"
+    },
+    {
+      "name": "Mode Tags",
+      "kind": "chip",
+      "refersTo": "mode-tag-fixed",
+      "description": "Fixed in railway blue, Stitch in red ink, on their soft tints.",
+      "html": "<span class=\"ds-mode fixed\">Fixed</span> <span class=\"ds-mode stitch\">Stitch</span>",
+      "css": ".ds-mode{font-family:var(--font,'Archivo','Arial Narrow','Roboto Condensed',sans-serif);display:inline-block;font-size:11.5px;font-weight:800;padding:1px 6px;text-transform:uppercase;letter-spacing:.04em}.ds-mode.fixed{background:var(--fixed-soft,#e4eaf6);color:var(--fixed,#1d3e8a)}.ds-mode.stitch{background:var(--stitch-soft,#fbe7e8);color:var(--stitch,#a51d24)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Railway Timetable",
+    "overview": "The month's production is set like the Indian Railways printed timetable. Each machine is a route with its own colour and number band, each shift is a run, and every figure sits in strict condensed column rhythm. A railway-blue rail holds the left edge; everything to its right is cool newsprint and white sheet, ruled in 1px hairlines, with heavy condensed numerals carrying the weight of the page.\n\nThe system is dense, flat and square. Depth comes from rules, not shadows: a 3px-plus-1px double rule closes each page head, ink rules close every table header and panel head, and hairlines divide everything else. Colour is functional and rationed: route colours identify machines, route red marks headings and totals, amber marks what is live or selected, and the Fixed/Stitch modes each own one ink.\n\nIt refuses the SaaS kit it replaced: floating rounded cards, soft card shadows, and a navy sidebar with pill navigation.",
+    "keyCharacteristics": [
+      "One route colour per machine (M-1 to M-9), worn as a solid band wherever a machine is named.",
+      "Archivo on its width axis: condensed for figures and headlines, narrow for tables, tabs and controls.",
+      "Square corners everywhere; 2px only on text inputs.",
+      "1px hairline rules build every table, strip and panel; no card shadows.",
+      "Amber is the single \"now\" signal: the live just-saved row, the active tab rule, focus."
+    ],
+    "rules": [
+      {
+        "name": "The One Route Rule",
+        "body": "A machine's colour appears only where that machine is named, and it is always passed in as `--route`. No machine colour is used decoratively or for anything that is not that machine.",
+        "section": "colors"
+      },
+      {
+        "name": "The Amber Means Now Rule",
+        "body": "Amber marks the single live or selected thing: the row just saved (it stays lit), the active tab, the focused field. It is never decoration and never a second accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mode Ink Rule",
+        "body": "Fixed is always railway blue, Stitch is always red ink, in segment buttons, the bonus head, and mode tags.",
+        "section": "colors"
+      },
+      {
+        "name": "The Width Axis Rule",
+        "body": "Width encodes role: wdth 68 for figures and headlines, wdth 78 for tables, tabs, segments, nav and machine labels, normal width for body and form text. Never fake condensing with letter-spacing or a second family.",
+        "section": "typography"
+      },
+      {
+        "name": "The Column Rhythm Rule",
+        "body": "All numerals are tabular and lining (`tnum`, `lnum` on the body), and numeric cells are right-aligned, so figures line up down every column.",
+        "section": "typography"
+      },
+      {
+        "name": "The Ruled Not Lifted Rule",
+        "body": "Panels, cards, KPIs and tables never cast shadows. Only overlays that sit above the page (drawer, toast) may.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** pass machine colour through `--route` (`style=\"--route:var(--mN)\"`) and let components read it.",
+      "**Do** close page heads with the 3px plus 1px ink double rule and panel or table heads with a 1px ink rule.",
+      "**Do** set figures in Archivo 800 at wdth 68 and tables, tabs and controls at wdth 78, with tabular lining numerals.",
+      "**Do** keep the just-saved row amber-lit until the next save.",
+      "**Do** keep corners square, with 2px only on text inputs.",
+      "**Do** keep every machine route colour at 4.5:1 or better against white text."
+    ],
+    "donts": [
+      "**Don't** use floating rounded cards, soft card shadows, or pill navigation.",
+      "**Don't** add shadows to panels, KPIs or tables; only the drawer and toast cast shadows.",
+      "**Don't** use a machine route colour for anything other than that machine.",
+      "**Don't** use amber as a decorative accent; it means live, selected or focused.",
+      "**Don't** use faint (#8d949c) or rule-strong for content text; they are for placeholders, zeros and rules."
+    ]
+  },
+  "seededFrom": {
+    "world": "Railway Timetable",
+    "seed": "1b0a920f244a7868"
+  }
+}

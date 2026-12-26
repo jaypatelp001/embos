@@ -1,0 +1,14 @@
+# Only the app goes to Vercel; tests and notes stay local.
+tests
+*.md
+*.bat
+node_modules
+.wrangler
+dist
+functions
+migrations
+tools
+wrangler.toml
+package.json
+package-lock.json
+_headers

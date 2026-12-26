@@ -1,0 +1,313 @@
+/*
+ * EmbOS · Statements page (owner, 26 Dec 2026). Two pages: Dashboard (#bank/dash, key 1) and Sheet (#bank/sheet, key 2),
+ * the Sheet laid out like the Excel: Deposit on the left, Withdraw on the right. Data and balances are in statement.js.
+ */
+(function () {
+  if (typeof document === "undefined" || !window.Statement) return;
+  const S = window.Statement;
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const rs = (n) => (n < 0 ? "−" : "") + "₹" + Math.abs(Number(n || 0)).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  const num = (n) => Number(n || 0).toLocaleString("en-IN");
+  const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many || one + "s"}`;
+  const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const shift = (ym, k) => { const d = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5)) - 1 + k, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+  const fyName = (fy) => `${fy}–${String(fy + 1).slice(2)}`;
+  const svg = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  const ICON = {
+    plus: svg('<path d="M5 12h14"/><path d="M12 5v14"/>'), up: svg('<path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>'),
+    left: svg('<path d="m15 18-6-6 6-6"/>'), right: svg('<path d="m9 18 6-6-6-6"/>'), x: svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
+  };
+  const TABS = { dash: "Dashboard", sheet: "Sheet" };
+  let data = S.load();
+  const ui = { tab: "dash", co: "", month: "", dco: "", fy: 0, edit: "", side: "dep", imp: null };
+  let toastTimer;
+  function toast(msg, isError) {
+    const t = $("#toast");
+    t.textContent = msg; t.classList.toggle("error", !!isError); t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 4600);
+  }
+  const persist = () => { if (!S.save(data)) toast("Could not save in this browser. Changes will be lost on reload.", true); };
+  const seg = (name, sel, all) => `<div class="seg jb-coseg" role="radiogroup" aria-label="Company">${(all ? [["", "All"]] : []).concat(S.COS.map((c) => [c, c])).map(([v, t]) => `<button type="button" role="radio" data-${name}="${v}" aria-checked="${v === sel}" aria-pressed="${v === sel}" title="${esc(S.CO_NAME[v] || "All companies")}">${t}</button>`).join("")}</div>`;
+
+  // Password screen (owner, 26 Dec 2026). A screen lock only: it keeps a passer-by out, it does not encrypt the data.
+  const LOCK = 4143364494;
+  const hash = (t) => [..."embos.statement:" + t].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+  let unlocked = false; // asked again after leaving the section or reloading
+  function renderLock() {
+    $("#stTitle").textContent = "Statements";
+    $("#stCount").textContent = ""; $("#stHeadActions").innerHTML = ""; $("#stKeys").innerHTML = ""; $("#stSheet").innerHTML = "";
+    $("#stSheet").hidden = true; $("#stDash").hidden = false;
+    $("#stDash").innerHTML = `<form class="st-lock" id="stLock" autocomplete="off" novalidate>
+        <label class="field"><span class="field-label">Password</span><input class="input" type="password" id="stPin" inputmode="numeric" autocomplete="off"></label>
+        <button type="submit" class="btn btn-primary">Open</button>
+        <p class="lt-err" id="stPinErr" role="alert" hidden>Wrong password.</p>
+      </form>`;
+    setTimeout(() => { const i = $("#stPin"); if (i && !document.documentElement.classList.contains("picking")) i.focus(); }, 0);
+  }
+
+  /** The company and month the Sheet opens on: the newest month that has lines. */
+  function pickSheet() {
+    if (!ui.co) ui.co = data.rows.length ? data.rows.slice().sort((a, b) => b.month.localeCompare(a.month))[0].co : "SA";
+    if (!ui.month) { const m = S.months(data, ui.co); ui.month = m[m.length - 1] || todayIso().slice(0, 7); }
+  }
+
+  function render() {
+    data = S.load();
+    if (!unlocked) return renderLock();
+    $("#stCount").textContent = data.rows.length ? num(data.rows.length) : "";
+    $("#stTitle").textContent = TABS[ui.tab];
+    $("#stHeadActions").innerHTML = `<button type="button" class="btn" data-st-import>${ICON.up}Import statement</button><button type="button" class="btn btn-primary" data-st-new="dep">${ICON.plus}New entry</button>`;
+    $$(".nav-bank [data-stab]").forEach((a) => { const on = a.dataset.stab === ui.tab; a.classList.toggle("active", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    $("#stSheet").hidden = ui.tab !== "sheet"; $("#stDash").hidden = ui.tab !== "dash";
+    $("#stParties").innerHTML = [...new Set(data.rows.map((x) => x.party).filter(Boolean))].sort().map((v) => `<option value="${esc(v)}">`).join("");
+    $("#stKeys").innerHTML = ui.tab === "sheet" ? "<kbd>←</kbd><kbd>→</kbd> month · <kbd>N</kbd> new entry · click a line or <kbd>Enter</kbd> to change it · <kbd>1</kbd>–<kbd>2</kbd> pages" : "<kbd>N</kbd> new entry · <kbd>1</kbd>–<kbd>2</kbd> pages";
+    if (ui.tab === "sheet") renderSheet(); else renderDash();
+  }
+
+  function sideTable(s, side) {
+    const dep = side === "dep", list = dep ? s.dep : s.wd;
+    const rows = list.map((x) => `<tr class="jb-row" data-id="${x.id}" tabindex="0" title="Change this line">
+        <td class="n"><b>${rs(x.amount)}</b></td><td class="st-party">${esc(x.party) || '<span class="faint">—</span>'}${x.note ? `<small>${esc(x.note)}</small>` : ""}</td>
+        <td>${esc(x.bill)}</td><td>${esc(x.cno)}</td>${dep ? `<td>${esc(x.bank)}</td>` : ""}<td class="jb-date">${esc(S.fmtDate(x.date))}</td></tr>`).join("");
+    const opening = dep ? `<tr class="st-open"><td class="n"><b>${rs(s.opening)}</b></td><td colspan="5">Opening balance${s.first ? ` <button type="button" class="quick-btn" data-st-opening>Change</button>` : " (last month's balance)"}</td></tr>` : "";
+    return `<section class="jy-panel st-side" aria-label="${dep ? "Deposit" : "Withdraw"}">
+        <header class="jy-ph"><h3>${dep ? "Deposit" : "Withdraw"}</h3><button type="button" class="quick-btn" data-st-new="${side}">${ICON.plus}Add ${dep ? "deposit" : "withdraw"}</button></header>
+        <div class="jy-tw"><table class="jb-table st-table">
+          <thead><tr><th class="n">Amount</th><th>Particular</th><th>Bill No.</th><th>C.No</th>${dep ? "<th>Bank</th>" : ""}<th>Date</th></tr></thead>
+          <tbody>${opening}${rows || (dep ? "" : `<tr><td colspan="5" class="faint">Nothing withdrawn this month.</td></tr>`)}</tbody>
+          <tfoot><tr><td class="n"><b>${rs(dep ? s.opening + s.in : s.out)}</b></td><td colspan="${dep ? 5 : 4}">${dep ? "Opening + " : ""}${plural(list.length, "line")}</td></tr></tfoot>
+        </table></div>
+      </section>`;
+  }
+  function renderSheet() {
+    pickSheet();
+    const s = S.monthSheet(data, ui.co, ui.month), ms = S.months(data, ui.co);
+    $("#stSheet").innerHTML = `
+      <div class="jb-bar">
+        ${seg("stco", ui.co, false)}
+        <div class="jb-step" role="group" aria-label="Month">
+          <button type="button" class="icon-btn" data-ststep="-1" aria-label="Month before">${ICON.left}</button>
+          <input class="input" type="month" id="stMonth" value="${esc(ui.month)}" aria-label="Month">
+          <button type="button" class="icon-btn" data-ststep="1" aria-label="Month after">${ICON.right}</button>
+        </div>
+        ${ms.length ? `<label class="jb-sel"><span class="sr-only">Months with lines</span><select class="input" id="stMonths">${ms.slice().reverse().map((m) => `<option value="${m}"${m === ui.month ? " selected" : ""}>${esc(S.fmtMonth(m))}</option>`).join("")}</select></label>` : ""}
+        <span class="jb-bar-note"><b>${esc(S.CO_NAME[ui.co])}</b></span>
+      </div>
+      ${s.book !== null ? `<p class="st-warn" role="status">The Excel opens ${esc(S.fmtMonth(ui.month))} with ${rs(s.book)}, but the month before closes at ${rs(s.opening)}. A line may be missing.</p>` : ""}
+      <div class="st-sides">${sideTable(s, "dep")}${sideTable(s, "wd")}</div>
+      <div class="st-bal"><span>Opening <b>${rs(s.opening)}</b></span><span>+ Deposit <b>${rs(s.in)}</b></span><span>− Withdraw <b>${rs(s.out)}</b></span><span class="st-now">Balance <b>${rs(s.closing)}</b></span></div>`;
+  }
+
+  function renderDash() {
+    const box = $("#stDash");
+    if (!data.rows.length && !Object.keys(data.openings).length) {
+      box.innerHTML = `<div class="jb-empty"><h2>No statement yet</h2><p>Import a company's statement Excel (saved without its password), or type the first entry.</p><p><button type="button" class="btn btn-primary" data-st-import>${ICON.up}Import statement</button></p></div>`;
+      return;
+    }
+    const ys = S.years(data);
+    if (!ys.includes(ui.fy)) ui.fy = ys[0];
+    const y = S.year(data, ui.dco, ui.fy);
+    const table = (label, head, body) => `<section class="jy-panel" aria-label="${label}"><header class="jy-ph"><h3>${label}</h3></header><div class="jy-tw"><table class="jb-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></section>`;
+    const parties = (label, list) => table(label, '<th>Particular</th><th class="n">Lines</th><th class="n">Amount</th>', list.slice(0, 10).map((p) => `<tr><td>${esc(p.party)}</td><td class="n">${num(p.lines)}</td><td class="n"><b>${rs(p.amount)}</b></td></tr>`).join("") || '<tr><td colspan="3" class="faint">None.</td></tr>');
+    box.innerHTML = `
+      <div class="jb-bar">${seg("stdco", ui.dco, true)}
+        <label class="jb-sel"><span>Year</span><select class="input" id="stFy">${ys.map((v) => `<option value="${v}"${v === ui.fy ? " selected" : ""}>FY ${fyName(v)}</option>`).join("")}</select></label>
+      </div>
+      <section class="jb-ledger jy-kpis" aria-label="Totals"><div class="jb-figs" style="--n:3">
+        <div class="jb-fig lead"><span>Balance now</span><b>${rs(y.balance)}</b><small>${ui.dco ? esc(S.CO_NAME[ui.dco]) : "all companies"}</small></div>
+        <div class="jb-fig"><span>Deposit</span><b>${rs(y.in)}</b><small>FY ${fyName(ui.fy)}</small></div>
+        <div class="jb-fig"><span>Withdraw</span><b>${rs(y.out)}</b><small>FY ${fyName(ui.fy)}</small></div>
+      </div></section>
+      <div class="st-dash">
+        ${table("Companies", '<th>Company</th><th class="n">Deposit</th><th class="n">Withdraw</th><th class="n">Balance now</th>', y.cos.map((c) => `<tr class="jb-row" data-st-co="${c.co}" tabindex="0" title="Open the Sheet"><td>${esc(S.CO_NAME[c.co])}</td><td class="n">${c.months.length ? rs(c.in) : "—"}</td><td class="n">${c.months.length ? rs(c.out) : "—"}</td><td class="n"><b>${c.balance === null ? "—" : rs(c.balance)}</b></td></tr>`).join(""))}
+        ${table("Months", '<th>Month</th><th class="n">Opening</th><th class="n">Deposit</th><th class="n">Withdraw</th><th class="n">Balance</th>', y.months.map((m) => `<tr class="jb-row" data-st-month="${m.month}" tabindex="0" title="Open this month"><td>${esc(S.fmtMonth(m.month))}</td><td class="n">${rs(m.opening)}</td><td class="n">${rs(m.in)}</td><td class="n">${rs(m.out)}</td><td class="n"><b>${rs(m.closing)}</b></td></tr>`).join(""))}
+        ${parties("Money from", y.from)}
+        ${parties("Money to", y.to)}
+      </div>`;
+  }
+
+  // ---------------------------------------------------------------------------
+  // New / change one line, and the opening balance
+  // ---------------------------------------------------------------------------
+  const field = (label, id, value, extra = "") => `<label class="field"><span class="field-label">${label}</span><input class="input" id="${id}" value="${esc(value)}" autocomplete="off"${extra}></label>`;
+  function openRow(id, side) {
+    const x = id ? data.rows.find((r) => r.id === id) : null;
+    if (id && !x) return toast("That line is no longer in the list.", true);
+    pickSheet();
+    ui.edit = x ? x.id : ""; ui.side = x ? x.side : side || "dep";
+    const today = todayIso();
+    const v = x || { co: ui.co, amount: "", party: "", bill: "", cno: "", bank: "", date: today.startsWith(ui.month) ? today : ui.month + "-01", note: "" };
+    drawRow(v);
+    const dlg = $("#stDlg");
+    if (!dlg.open) dlg.showModal();
+    $("#seAmount").focus();
+  }
+  function drawRow(v) {
+    const dep = ui.side === "dep";
+    $("#stDlgForm").innerHTML = `
+      <div class="lt-dlg-head"><h2 id="stDlgTitle">${ui.edit ? "Change entry" : "New entry"}</h2><button type="button" class="icon-btn" data-st-close aria-label="Close">${ICON.x}</button></div>
+      <div class="lt-dlg-body">
+        <div class="st-form-top">
+          <div class="seg" role="group" aria-label="Side"><button type="button" data-se-side="dep" aria-pressed="${dep}">Deposit</button><button type="button" data-se-side="wd" aria-pressed="${!dep}">Withdraw</button></div>
+          <label class="field"><span class="field-label">Company</span><select class="input" id="seCo">${S.COS.map((c) => `<option value="${c}"${c === v.co ? " selected" : ""}>${esc(S.CO_NAME[c])}</option>`).join("")}</select></label>
+        </div>
+        <div class="st-form">
+          ${field("Amount", "seAmount", v.amount, ' inputmode="decimal"')}
+          ${field("Date", "seDate", v.date, ' type="date"')}
+          <div class="st-wide">${field("Particular", "seParty", v.party, ' list="stParties"')}</div>
+          ${field("Bill No.", "seBill", v.bill)}
+          ${field("C.No", "seCno", v.cno, ' placeholder="Cheque no. or NEFT"')}
+          ${dep ? field("Bank", "seBank", v.bank, ' placeholder="e.g. HDFC"') : ""}
+          <div class="st-wide">${field("Note", "seNote", v.note)}</div>
+        </div>
+        <p class="lt-err" id="seErr" role="alert" hidden></p>
+      </div>
+      <div class="lt-dlg-foot">${ui.edit ? `<button type="button" class="btn btn-danger" data-se-delete>Delete</button>` : ""}<span class="lt-dlg-gap"></span>
+        <button type="button" class="btn" data-st-close>Cancel</button>${ui.edit ? "" : `<button type="button" class="btn" data-se-next>Save and add next</button>`}<button type="submit" class="btn btn-primary">Save</button></div>`;
+  }
+  const readRow = () => ({ co: $("#seCo").value, side: ui.side, amount: $("#seAmount").value, date: $("#seDate").value, party: $("#seParty").value, bill: $("#seBill").value,
+    cno: $("#seCno").value, bank: ($("#seBank") || {}).value || "", note: $("#seNote").value });
+  function saveRow(next) {
+    const v = readRow(), r = S.saveRow(data, v, ui.edit);
+    if (!r.ok) {
+      const err = $("#seErr"); err.hidden = false; err.textContent = r.error;
+      const el = $({ amount: "#seAmount", date: "#seDate", party: "#seParty", bill: "#seBill", cno: "#seCno", bank: "#seBank", note: "#seNote" }[r.field] || "#seAmount");
+      if (el) el.focus();
+      return;
+    }
+    persist();
+    ui.co = r.row.co; ui.month = r.row.month;
+    toast(`Saved: ${rs(r.row.amount)} ${r.row.party}, ${S.fmtDate(r.row.date)}.`);
+    if (next) { render(); openRow("", r.row.side); $("#seDate").value = r.row.date; return; }
+    $("#stDlg").close(); render();
+  }
+  function openOpening() {
+    pickSheet();
+    const s = S.monthSheet(data, ui.co, ui.month);
+    ui.edit = "@opening";
+    $("#stDlgForm").innerHTML = `
+      <div class="lt-dlg-head"><h2 id="stDlgTitle">Opening balance · ${esc(S.CO_NAME[ui.co])} · ${esc(S.fmtMonth(ui.month))}</h2><button type="button" class="icon-btn" data-st-close aria-label="Close">${ICON.x}</button></div>
+      <div class="lt-dlg-body">${field("Opening balance", "seOpening", s.opening, ' inputmode="decimal"')}<p class="lt-err" id="seErr" role="alert" hidden></p></div>
+      <div class="lt-dlg-foot"><span class="lt-dlg-gap"></span><button type="button" class="btn" data-st-close>Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>`;
+    $("#stDlg").showModal(); $("#seOpening").select();
+  }
+  function saveOpening() {
+    const r = S.setOpening(data, ui.co, ui.month, $("#seOpening").value);
+    if (!r.ok) { const err = $("#seErr"); err.hidden = false; err.textContent = r.error; return; }
+    persist(); $("#stDlg").close(); render();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Import
+  // ---------------------------------------------------------------------------
+  function importFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      let p;
+      try { p = S.parseBook(XLSX.read(new Uint8Array(reader.result), { type: "array", cellFormula: true }), XLSX, file.name); }
+      catch (e) { p = { ok: false, error: /password/i.test(e.message) ? "This file has a password. In Excel, save a copy without it, then import the copy." : "This file could not be read." }; }
+      ui.imp = p.ok ? { p, file: file.name, co: p.co } : null;
+      drawImport(p);
+      const dlg = $("#stImpDlg"); if (!dlg.open) dlg.showModal();
+    };
+    reader.readAsArrayBuffer(file);
+  }
+  function drawImport(p) {
+    const close = `<button type="button" class="icon-btn" data-imp-close aria-label="Close">${ICON.x}</button>`;
+    if (!p.ok) { $("#stImpBody").innerHTML = `<div class="lt-dlg-head"><h2 id="stImpTitle">Import statement</h2>${close}</div><div class="lt-dlg-body"><p class="lt-err" role="alert">${esc(p.error)}</p></div><div class="lt-dlg-foot"><span class="lt-dlg-gap"></span><button type="button" class="btn" data-imp-close>Close</button></div>`; return; }
+    const co = ui.imp.co, twice = co ? S.doubles(data, p, co) : 0;
+    const dep = p.rows.filter((x) => x.side === "dep").length;
+    $("#stImpBody").innerHTML = `
+      <div class="lt-dlg-head"><h2 id="stImpTitle">Import statement</h2>${close}</div>
+      <div class="lt-dlg-body">
+        <label class="field"><span class="field-label">Company</span><select class="input" id="stImpCo"><option value="">Choose…</option>${S.COS.map((c) => `<option value="${c}"${c === co ? " selected" : ""}>${esc(S.CO_NAME[c])}</option>`).join("")}</select></label>
+        <p><b>${esc(ui.imp.file)}</b><br>${p.months.map(S.fmtMonth).map(esc).join(", ")} · ${plural(dep, "deposit")} · ${plural(p.rows.length - dep, "withdraw line")}</p>
+        ${p.skipped ? `<p class="st-warn">${plural(p.skipped, "line")} with a name but no amount left out.</p>` : ""}
+        ${twice ? `<p class="st-warn">${plural(twice, "line")} you typed here ${twice === 1 ? "looks" : "look"} the same as a line in this file, and will be counted twice. Delete the typed one after import.</p>` : ""}
+        <p class="hint">These months are replaced by the file. Lines you typed here stay.</p>
+      </div>
+      <div class="lt-dlg-foot"><span class="lt-dlg-gap"></span><button type="button" class="btn" data-imp-close>Cancel</button><button type="button" class="btn btn-primary" data-imp-go${co ? "" : " disabled"}>Import</button></div>`;
+  }
+  function doImport() {
+    const { p, co, file } = ui.imp;
+    const r = S.applyBook(data, p, co, file);
+    persist();
+    ui.co = co; ui.month = p.months.slice().sort().pop(); ui.fy = S.fyOf(ui.month);
+    $("#stImpDlg").close(); ui.imp = null;
+    toast(`${S.CO_NAME[co]}: ${plural(r.added, "line")} imported.`);
+    if (location.hash !== "#bank/sheet") location.hash = "#bank/sheet"; else { ui.tab = "sheet"; render(); }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Events
+  // ---------------------------------------------------------------------------
+  const goSheet = () => { if (location.hash !== "#bank/sheet") location.hash = "#bank/sheet"; else { ui.tab = "sheet"; render(); } };
+  const onPage = () => !$("#page-bank").hidden;
+  $("#page-bank").addEventListener("click", (e) => {
+    const t = e.target, hit = (s) => t.closest(s);
+    let n;
+    if (hit("[data-st-import]")) { $("#stFile").value = ""; $("#stFile").click(); return; }
+    if ((n = hit("[data-st-new]"))) return openRow("", n.dataset.stNew);
+    if (hit("[data-st-opening]")) return openOpening();
+    if ((n = hit("[data-stco]"))) { ui.co = n.dataset.stco; ui.month = ""; return render(); }
+    if ((n = hit("[data-stdco]"))) { ui.dco = n.dataset.stdco; return render(); }
+    if ((n = hit("[data-ststep]"))) { ui.month = shift(ui.month, Number(n.dataset.ststep)); return render(); }
+    if ((n = hit("[data-st-co]"))) { ui.co = n.dataset.stCo; ui.month = ""; return goSheet(); }
+    if ((n = hit("[data-st-month]"))) { ui.co = ui.dco || S.COS.find((c) => S.months(data, c).includes(n.dataset.stMonth)); ui.month = n.dataset.stMonth; return goSheet(); }
+    if ((n = hit("tr.jb-row[data-id]"))) openRow(n.dataset.id);
+  });
+  $("#page-bank").addEventListener("change", (e) => {
+    if ((e.target.id === "stMonth" || e.target.id === "stMonths") && e.target.value) { ui.month = e.target.value; render(); }
+    if (e.target.id === "stFy") { ui.fy = Number(e.target.value); render(); }
+  });
+  $("#page-bank").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("tr.jb-row")) { e.preventDefault(); e.target.click(); } });
+  $("#stFile").addEventListener("change", (e) => { if (e.target.files[0]) importFile(e.target.files[0]); });
+  const dlg = $("#stDlg");
+  dlg.addEventListener("click", (e) => {
+    const t = e.target;
+    if (t.closest("[data-st-close]")) return dlg.close();
+    const s = t.closest("[data-se-side]");
+    if (s && s.dataset.seSide !== ui.side) { const v = readRow(); ui.side = s.dataset.seSide; drawRow(v); $(`[data-se-side="${ui.side}"]`).focus(); return; }
+    if (t.closest("[data-se-next]")) return saveRow(true);
+    if (t.closest("[data-se-delete]")) {
+      if (!confirm("Delete this line?\n\nIt cannot be undone.")) return;
+      S.removeRow(data, ui.edit); persist(); dlg.close(); render();
+    }
+  });
+  $("#stDlgForm").addEventListener("submit", (e) => { e.preventDefault(); if (ui.edit === "@opening") saveOpening(); else saveRow(false); });
+  const imp = $("#stImpDlg");
+  imp.addEventListener("click", (e) => { if (e.target.closest("[data-imp-close]")) imp.close(); else if (e.target.closest("[data-imp-go]")) doImport(); });
+  imp.addEventListener("change", (e) => { if (e.target.id === "stImpCo") { ui.imp.co = e.target.value; drawImport(ui.imp.p); } });
+  document.addEventListener("keydown", (e) => {
+    if (!onPage() || !unlocked || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]") || document.documentElement.classList.contains("picking")) return;
+    if (e.target.closest("input, select, textarea")) return;
+    if (e.key === "1" || e.key === "2") { e.preventDefault(); location.hash = "#bank/" + (e.key === "1" ? "dash" : "sheet"); }
+    else if (e.key === "n" || e.key === "N") { e.preventDefault(); openRow("", "dep"); }
+    else if (ui.tab === "sheet" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); ui.month = shift(ui.month, e.key === "ArrowLeft" ? -1 : 1); render(); }
+  });
+
+  $("#page-bank").addEventListener("submit", (e) => {
+    if (e.target.id !== "stLock") return;
+    e.preventDefault();
+    if (hash($("#stPin").value) === LOCK) { unlocked = true; render(); return; }
+    $("#stPinErr").hidden = false; $("#stPin").value = ""; $("#stPin").focus();
+  });
+  window.addEventListener("hashchange", () => {
+    if (location.hash.startsWith("#bank") || !unlocked) return;
+    unlocked = false; ui.imp = null;
+    if (dlg.open) dlg.close(); if (imp.open) imp.close();
+    $("#stDash").innerHTML = ""; $("#stSheet").innerHTML = ""; $("#stParties").innerHTML = ""; // nothing stays on the hidden page
+  });
+  window.BankUI = {
+    tab: () => ui.tab,
+    unlocked: () => unlocked,
+    show: (t) => { ui.tab = TABS[t] ? t : ui.tab; render(); },
+    /** Open a line from Find: its company and month on the Sheet, then the line. */
+    open: (id) => { if (!unlocked) return; data = S.load(); const x = data.rows.find((r) => r.id === id); if (!x) return; ui.co = x.co; ui.month = x.month; ui.tab = "sheet"; render(); openRow(id); },
+    render,
+    backupData: () => S.load(),
+    restoreData: (d) => { data = S.ensureShape(JSON.parse(JSON.stringify(d))); persist(); },
+  };
+})();

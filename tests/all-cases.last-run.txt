@@ -1,0 +1,550 @@
+
+1. Stitch mode — every range × 1, 2, 3, 4 operators
+  PASS  Stitch 3,50,500, 1 op → ₹350 each — app
+  PASS  Stitch 3,50,500, 1 op → ₹350 each — Excel day
+  PASS  Stitch 3,50,500, 1 op → ₹350 each — Excel night
+  PASS  Stitch 3,50,500, 2 op → ₹350 each — app
+  PASS  Stitch 3,50,500, 2 op → ₹350 each — Excel day
+  PASS  Stitch 3,50,500, 2 op → ₹350 each — Excel night
+  PASS  Stitch 3,50,500, 3 op → ₹350 each — app
+  PASS  Stitch 3,50,500, 3 op → ₹350 each — Excel day
+  PASS  Stitch 3,50,500, 3 op → ₹350 each — Excel night
+  PASS  Stitch 3,50,500, 4 op → ₹350 each — app
+  PASS  Stitch 3,50,500, 4 op → ₹350 each — Excel day
+  PASS  Stitch 3,50,500, 4 op → ₹350 each — Excel night
+  PASS  Stitch 4,22,019, 1 op → ₹522 each — app
+  PASS  Stitch 4,22,019, 1 op → ₹522 each — Excel day
+  PASS  Stitch 4,22,019, 1 op → ₹522 each — Excel night
+  PASS  Stitch 4,22,019, 2 op → ₹522 each — app
+  PASS  Stitch 4,22,019, 2 op → ₹522 each — Excel day
+  PASS  Stitch 4,22,019, 2 op → ₹522 each — Excel night
+  PASS  Stitch 4,22,019, 3 op → ₹522 each — app
+  PASS  Stitch 4,22,019, 3 op → ₹522 each — Excel day
+  PASS  Stitch 4,22,019, 3 op → ₹522 each — Excel night
+  PASS  Stitch 4,22,019, 4 op → ₹522 each — app
+  PASS  Stitch 4,22,019, 4 op → ₹522 each — Excel day
+  PASS  Stitch 4,22,019, 4 op → ₹522 each — Excel night
+  PASS  Stitch 5,20,432, 1 op → ₹720 each — app
+  PASS  Stitch 5,20,432, 1 op → ₹720 each — Excel day
+  PASS  Stitch 5,20,432, 1 op → ₹720 each — Excel night
+  PASS  Stitch 5,20,432, 2 op → ₹720 each — app
+  PASS  Stitch 5,20,432, 2 op → ₹720 each — Excel day
+  PASS  Stitch 5,20,432, 2 op → ₹720 each — Excel night
+  PASS  Stitch 5,20,432, 3 op → ₹720 each — app
+  PASS  Stitch 5,20,432, 3 op → ₹720 each — Excel day
+  PASS  Stitch 5,20,432, 3 op → ₹720 each — Excel night
+  PASS  Stitch 5,20,432, 4 op → ₹720 each — app
+  PASS  Stitch 5,20,432, 4 op → ₹720 each — Excel day
+  PASS  Stitch 5,20,432, 4 op → ₹720 each — Excel night
+  PASS  Stitch 5,75,999, 1 op → ₹875 each — app
+  PASS  Stitch 5,75,999, 1 op → ₹875 each — Excel day
+  PASS  Stitch 5,75,999, 1 op → ₹875 each — Excel night
+  PASS  Stitch 5,75,999, 2 op → ₹875 each — app
+  PASS  Stitch 5,75,999, 2 op → ₹875 each — Excel day
+  PASS  Stitch 5,75,999, 2 op → ₹875 each — Excel night
+  PASS  Stitch 5,75,999, 3 op → ₹875 each — app
+  PASS  Stitch 5,75,999, 3 op → ₹875 each — Excel day
+  PASS  Stitch 5,75,999, 3 op → ₹875 each — Excel night
+  PASS  Stitch 5,75,999, 4 op → ₹875 each — app
+  PASS  Stitch 5,75,999, 4 op → ₹875 each — Excel day
+  PASS  Stitch 5,75,999, 4 op → ₹875 each — Excel night
+  PASS  Stitch 6,25,000, 1 op → ₹1025 each — app
+  PASS  Stitch 6,25,000, 1 op → ₹1025 each — Excel day
+  PASS  Stitch 6,25,000, 1 op → ₹1025 each — Excel night
+  PASS  Stitch 6,25,000, 2 op → ₹1025 each — app
+  PASS  Stitch 6,25,000, 2 op → ₹1025 each — Excel day
+  PASS  Stitch 6,25,000, 2 op → ₹1025 each — Excel night
+  PASS  Stitch 6,25,000, 3 op → ₹1025 each — app
+  PASS  Stitch 6,25,000, 3 op → ₹1025 each — Excel day
+  PASS  Stitch 6,25,000, 3 op → ₹1025 each — Excel night
+  PASS  Stitch 6,25,000, 4 op → ₹1025 each — app
+  PASS  Stitch 6,25,000, 4 op → ₹1025 each — Excel day
+  PASS  Stitch 6,25,000, 4 op → ₹1025 each — Excel night
+  PASS  Stitch 7,10,999, 1 op → ₹1210 each — app
+  PASS  Stitch 7,10,999, 1 op → ₹1210 each — Excel day
+  PASS  Stitch 7,10,999, 1 op → ₹1210 each — Excel night
+  PASS  Stitch 7,10,999, 2 op → ₹1210 each — app
+  PASS  Stitch 7,10,999, 2 op → ₹1210 each — Excel day
+  PASS  Stitch 7,10,999, 2 op → ₹1210 each — Excel night
+  PASS  Stitch 7,10,999, 3 op → ₹1210 each — app
+  PASS  Stitch 7,10,999, 3 op → ₹1210 each — Excel day
+  PASS  Stitch 7,10,999, 3 op → ₹1210 each — Excel night
+  PASS  Stitch 7,10,999, 4 op → ₹1210 each — app
+  PASS  Stitch 7,10,999, 4 op → ₹1210 each — Excel day
+  PASS  Stitch 7,10,999, 4 op → ₹1210 each — Excel night
+
+2. Fix mode — every range × 1, 2, 3, 4 operators
+  PASS  Fix 3,50,500, 1 op → ₹650 each — app
+  PASS  Fix 3,50,500, 1 op → ₹650 each — Excel day
+  PASS  Fix 3,50,500, 1 op → ₹650 each — Excel night
+  PASS  Fix 3,50,500, 2 op → ₹0 each — app
+  PASS  Fix 3,50,500, 2 op → ₹0 each — Excel day
+  PASS  Fix 3,50,500, 2 op → ₹0 each — Excel night
+  PASS  Fix 3,50,500, 3 op → ₹0 each — app
+  PASS  Fix 3,50,500, 3 op → ₹0 each — Excel day
+  PASS  Fix 3,50,500, 3 op → ₹0 each — Excel night
+  PASS  Fix 3,50,500, 4 op → ₹0 each — app
+  PASS  Fix 3,50,500, 4 op → ₹0 each — Excel day
+  PASS  Fix 3,50,500, 4 op → ₹0 each — Excel night
+  PASS  Fix 4,22,019, 1 op → ₹750 each — app
+  PASS  Fix 4,22,019, 1 op → ₹750 each — Excel day
+  PASS  Fix 4,22,019, 1 op → ₹750 each — Excel night
+  PASS  Fix 4,22,019, 2 op → ₹350 each — app
+  PASS  Fix 4,22,019, 2 op → ₹350 each — Excel day
+  PASS  Fix 4,22,019, 2 op → ₹350 each — Excel night
+  PASS  Fix 4,22,019, 3 op → ₹233 each — app
+  PASS  Fix 4,22,019, 3 op → ₹233 each — Excel day
+  PASS  Fix 4,22,019, 3 op → ₹233 each — Excel night
+  PASS  Fix 4,22,019, 4 op → ₹175 each — app
+  PASS  Fix 4,22,019, 4 op → ₹175 each — Excel day
+  PASS  Fix 4,22,019, 4 op → ₹175 each — Excel night
+  PASS  Fix 5,20,432, 1 op → ₹850 each — app
+  PASS  Fix 5,20,432, 1 op → ₹850 each — Excel day
+  PASS  Fix 5,20,432, 1 op → ₹850 each — Excel night
+  PASS  Fix 5,20,432, 2 op → ₹400 each — app
+  PASS  Fix 5,20,432, 2 op → ₹400 each — Excel day
+  PASS  Fix 5,20,432, 2 op → ₹400 each — Excel night
+  PASS  Fix 5,20,432, 3 op → ₹266 each — app
+  PASS  Fix 5,20,432, 3 op → ₹266 each — Excel day
+  PASS  Fix 5,20,432, 3 op → ₹266 each — Excel night
+  PASS  Fix 5,20,432, 4 op → ₹200 each — app
+  PASS  Fix 5,20,432, 4 op → ₹200 each — Excel day
+  PASS  Fix 5,20,432, 4 op → ₹200 each — Excel night
+  PASS  Fix 5,75,999, 1 op → ₹950 each — app
+  PASS  Fix 5,75,999, 1 op → ₹950 each — Excel day
+  PASS  Fix 5,75,999, 1 op → ₹950 each — Excel night
+  PASS  Fix 5,75,999, 2 op → ₹450 each — app
+  PASS  Fix 5,75,999, 2 op → ₹450 each — Excel day
+  PASS  Fix 5,75,999, 2 op → ₹450 each — Excel night
+  PASS  Fix 5,75,999, 3 op → ₹300 each — app
+  PASS  Fix 5,75,999, 3 op → ₹300 each — Excel day
+  PASS  Fix 5,75,999, 3 op → ₹300 each — Excel night
+  PASS  Fix 5,75,999, 4 op → ₹225 each — app
+  PASS  Fix 5,75,999, 4 op → ₹225 each — Excel day
+  PASS  Fix 5,75,999, 4 op → ₹225 each — Excel night
+  PASS  Fix 6,25,000, 1 op → ₹1050 each — app
+  PASS  Fix 6,25,000, 1 op → ₹1050 each — Excel day
+  PASS  Fix 6,25,000, 1 op → ₹1050 each — Excel night
+  PASS  Fix 6,25,000, 2 op → ₹500 each — app
+  PASS  Fix 6,25,000, 2 op → ₹500 each — Excel day
+  PASS  Fix 6,25,000, 2 op → ₹500 each — Excel night
+  PASS  Fix 6,25,000, 3 op → ₹333 each — app
+  PASS  Fix 6,25,000, 3 op → ₹333 each — Excel day
+  PASS  Fix 6,25,000, 3 op → ₹333 each — Excel night
+  PASS  Fix 6,25,000, 4 op → ₹250 each — app
+  PASS  Fix 6,25,000, 4 op → ₹250 each — Excel day
+  PASS  Fix 6,25,000, 4 op → ₹250 each — Excel night
+  PASS  Fix 6,80,000, 1 op → ₹1150 each — app
+  PASS  Fix 6,80,000, 1 op → ₹1150 each — Excel day
+  PASS  Fix 6,80,000, 1 op → ₹1150 each — Excel night
+  PASS  Fix 6,80,000, 2 op → ₹550 each — app
+  PASS  Fix 6,80,000, 2 op → ₹550 each — Excel day
+  PASS  Fix 6,80,000, 2 op → ₹550 each — Excel night
+  PASS  Fix 6,80,000, 3 op → ₹366 each — app
+  PASS  Fix 6,80,000, 3 op → ₹366 each — Excel day
+  PASS  Fix 6,80,000, 3 op → ₹366 each — Excel night
+  PASS  Fix 6,80,000, 4 op → ₹275 each — app
+  PASS  Fix 6,80,000, 4 op → ₹275 each — Excel day
+  PASS  Fix 6,80,000, 4 op → ₹275 each — Excel night
+  PASS  Fix 7,10,999, 1 op → ₹1250 each — app
+  PASS  Fix 7,10,999, 1 op → ₹1250 each — Excel day
+  PASS  Fix 7,10,999, 1 op → ₹1250 each — Excel night
+  PASS  Fix 7,10,999, 2 op → ₹550 each — app
+  PASS  Fix 7,10,999, 2 op → ₹550 each — Excel day
+  PASS  Fix 7,10,999, 2 op → ₹550 each — Excel night
+  PASS  Fix 7,10,999, 3 op → ₹366 each — app
+  PASS  Fix 7,10,999, 3 op → ₹366 each — Excel day
+  PASS  Fix 7,10,999, 3 op → ₹366 each — Excel night
+  PASS  Fix 7,10,999, 4 op → ₹275 each — app
+  PASS  Fix 7,10,999, 4 op → ₹275 each — Excel day
+  PASS  Fix 7,10,999, 4 op → ₹275 each — Excel night
+
+3. Fix mode — range edges (1 operator: ₹650 + range bonus; 2 operators: shared)
+  PASS  Fix 0, 1 op → ₹650 — app
+  PASS  Fix 0, 1 op → ₹650 — Excel day
+  PASS  Fix 0, 1 op → ₹650 — Excel night
+  PASS  Fix 0, 2 ops → ₹0 each — app
+  PASS  Fix 0, 2 ops → ₹0 each — Excel day
+  PASS  Fix 0, 2 ops → ₹0 each — Excel night
+  PASS  Fix 10,000, 1 op → ₹650 — app
+  PASS  Fix 10,000, 1 op → ₹650 — Excel day
+  PASS  Fix 10,000, 1 op → ₹650 — Excel night
+  PASS  Fix 10,000, 2 ops → ₹0 each — app
+  PASS  Fix 10,000, 2 ops → ₹0 each — Excel day
+  PASS  Fix 10,000, 2 ops → ₹0 each — Excel night
+  PASS  Fix 3,99,999, 1 op → ₹650 — app
+  PASS  Fix 3,99,999, 1 op → ₹650 — Excel day
+  PASS  Fix 3,99,999, 1 op → ₹650 — Excel night
+  PASS  Fix 3,99,999, 2 ops → ₹0 each — app
+  PASS  Fix 3,99,999, 2 ops → ₹0 each — Excel day
+  PASS  Fix 3,99,999, 2 ops → ₹0 each — Excel night
+  PASS  Fix 4,00,000, 1 op → ₹750 — app
+  PASS  Fix 4,00,000, 1 op → ₹750 — Excel day
+  PASS  Fix 4,00,000, 1 op → ₹750 — Excel night
+  PASS  Fix 4,00,000, 2 ops → ₹350 each — app
+  PASS  Fix 4,00,000, 2 ops → ₹350 each — Excel day
+  PASS  Fix 4,00,000, 2 ops → ₹350 each — Excel night
+  PASS  Fix 4,99,999, 1 op → ₹750 — app
+  PASS  Fix 4,99,999, 1 op → ₹750 — Excel day
+  PASS  Fix 4,99,999, 1 op → ₹750 — Excel night
+  PASS  Fix 4,99,999, 2 ops → ₹350 each — app
+  PASS  Fix 4,99,999, 2 ops → ₹350 each — Excel day
+  PASS  Fix 4,99,999, 2 ops → ₹350 each — Excel night
+  PASS  Fix 5,00,000, 1 op → ₹850 — app
+  PASS  Fix 5,00,000, 1 op → ₹850 — Excel day
+  PASS  Fix 5,00,000, 1 op → ₹850 — Excel night
+  PASS  Fix 5,00,000, 2 ops → ₹400 each — app
+  PASS  Fix 5,00,000, 2 ops → ₹400 each — Excel day
+  PASS  Fix 5,00,000, 2 ops → ₹400 each — Excel night
+  PASS  Fix 5,49,999, 1 op → ₹850 — app
+  PASS  Fix 5,49,999, 1 op → ₹850 — Excel day
+  PASS  Fix 5,49,999, 1 op → ₹850 — Excel night
+  PASS  Fix 5,49,999, 2 ops → ₹400 each — app
+  PASS  Fix 5,49,999, 2 ops → ₹400 each — Excel day
+  PASS  Fix 5,49,999, 2 ops → ₹400 each — Excel night
+  PASS  Fix 5,50,000, 1 op → ₹950 — app
+  PASS  Fix 5,50,000, 1 op → ₹950 — Excel day
+  PASS  Fix 5,50,000, 1 op → ₹950 — Excel night
+  PASS  Fix 5,50,000, 2 ops → ₹450 each — app
+  PASS  Fix 5,50,000, 2 ops → ₹450 each — Excel day
+  PASS  Fix 5,50,000, 2 ops → ₹450 each — Excel night
+  PASS  Fix 5,99,999, 1 op → ₹950 — app
+  PASS  Fix 5,99,999, 1 op → ₹950 — Excel day
+  PASS  Fix 5,99,999, 1 op → ₹950 — Excel night
+  PASS  Fix 5,99,999, 2 ops → ₹450 each — app
+  PASS  Fix 5,99,999, 2 ops → ₹450 each — Excel day
+  PASS  Fix 5,99,999, 2 ops → ₹450 each — Excel night
+  PASS  Fix 6,00,000, 1 op → ₹1050 — app
+  PASS  Fix 6,00,000, 1 op → ₹1050 — Excel day
+  PASS  Fix 6,00,000, 1 op → ₹1050 — Excel night
+  PASS  Fix 6,00,000, 2 ops → ₹500 each — app
+  PASS  Fix 6,00,000, 2 ops → ₹500 each — Excel day
+  PASS  Fix 6,00,000, 2 ops → ₹500 each — Excel night
+  PASS  Fix 6,49,999, 1 op → ₹1050 — app
+  PASS  Fix 6,49,999, 1 op → ₹1050 — Excel day
+  PASS  Fix 6,49,999, 1 op → ₹1050 — Excel night
+  PASS  Fix 6,49,999, 2 ops → ₹500 each — app
+  PASS  Fix 6,49,999, 2 ops → ₹500 each — Excel day
+  PASS  Fix 6,49,999, 2 ops → ₹500 each — Excel night
+  PASS  Fix 6,50,000, 1 op → ₹1150 — app
+  PASS  Fix 6,50,000, 1 op → ₹1150 — Excel day
+  PASS  Fix 6,50,000, 1 op → ₹1150 — Excel night
+  PASS  Fix 6,50,000, 2 ops → ₹550 each — app
+  PASS  Fix 6,50,000, 2 ops → ₹550 each — Excel day
+  PASS  Fix 6,50,000, 2 ops → ₹550 each — Excel night
+  PASS  Fix 6,99,999, 1 op → ₹1150 — app
+  PASS  Fix 6,99,999, 1 op → ₹1150 — Excel day
+  PASS  Fix 6,99,999, 1 op → ₹1150 — Excel night
+  PASS  Fix 6,99,999, 2 ops → ₹550 each — app
+  PASS  Fix 6,99,999, 2 ops → ₹550 each — Excel day
+  PASS  Fix 6,99,999, 2 ops → ₹550 each — Excel night
+  PASS  Fix 7,00,000, 1 op → ₹1250 — app
+  PASS  Fix 7,00,000, 1 op → ₹1250 — Excel day
+  PASS  Fix 7,00,000, 1 op → ₹1250 — Excel night
+  PASS  Fix 7,00,000, 2 ops → ₹550 each — app
+  PASS  Fix 7,00,000, 2 ops → ₹550 each — Excel day
+  PASS  Fix 7,00,000, 2 ops → ₹550 each — Excel night
+  PASS  Fix 12,00,000, 1 op → ₹1250 — app
+  PASS  Fix 12,00,000, 1 op → ₹1250 — Excel day
+  PASS  Fix 12,00,000, 1 op → ₹1250 — Excel night
+  PASS  Fix 12,00,000, 2 ops → ₹550 each — app
+  PASS  Fix 12,00,000, 2 ops → ₹550 each — Excel day
+  PASS  Fix 12,00,000, 2 ops → ₹550 each — Excel night
+
+4. Stitch mode — range and thousands edges
+  PASS  Stitch 0 → ₹0 — app
+  PASS  Stitch 0 → ₹0 — Excel day
+  PASS  Stitch 0 → ₹0 — Excel night
+  PASS  Stitch 999 → ₹0 — app
+  PASS  Stitch 999 → ₹0 — Excel day
+  PASS  Stitch 999 → ₹0 — Excel night
+  PASS  Stitch 1,000 → ₹1 — app
+  PASS  Stitch 1,000 → ₹1 — Excel day
+  PASS  Stitch 1,000 → ₹1 — Excel night
+  PASS  Stitch 1,999 → ₹1 — app
+  PASS  Stitch 1,999 → ₹1 — Excel day
+  PASS  Stitch 1,999 → ₹1 — Excel night
+  PASS  Stitch 3,99,999 → ₹399 — app
+  PASS  Stitch 3,99,999 → ₹399 — Excel day
+  PASS  Stitch 3,99,999 → ₹399 — Excel night
+  PASS  Stitch 4,00,000 → ₹500 — app
+  PASS  Stitch 4,00,000 → ₹500 — Excel day
+  PASS  Stitch 4,00,000 → ₹500 — Excel night
+  PASS  Stitch 4,99,999 → ₹599 — app
+  PASS  Stitch 4,99,999 → ₹599 — Excel day
+  PASS  Stitch 4,99,999 → ₹599 — Excel night
+  PASS  Stitch 5,00,000 → ₹700 — app
+  PASS  Stitch 5,00,000 → ₹700 — Excel day
+  PASS  Stitch 5,00,000 → ₹700 — Excel night
+  PASS  Stitch 5,49,999 → ₹749 — app
+  PASS  Stitch 5,49,999 → ₹749 — Excel day
+  PASS  Stitch 5,49,999 → ₹749 — Excel night
+  PASS  Stitch 5,50,000 → ₹850 — app
+  PASS  Stitch 5,50,000 → ₹850 — Excel day
+  PASS  Stitch 5,50,000 → ₹850 — Excel night
+  PASS  Stitch 5,99,999 → ₹899 — app
+  PASS  Stitch 5,99,999 → ₹899 — Excel day
+  PASS  Stitch 5,99,999 → ₹899 — Excel night
+  PASS  Stitch 6,00,000 → ₹1000 — app
+  PASS  Stitch 6,00,000 → ₹1000 — Excel day
+  PASS  Stitch 6,00,000 → ₹1000 — Excel night
+  PASS  Stitch 6,49,999 → ₹1049 — app
+  PASS  Stitch 6,49,999 → ₹1049 — Excel day
+  PASS  Stitch 6,49,999 → ₹1049 — Excel night
+  PASS  Stitch 6,50,000 → ₹1150 — app
+  PASS  Stitch 6,50,000 → ₹1150 — Excel day
+  PASS  Stitch 6,50,000 → ₹1150 — Excel night
+  PASS  Stitch 12,00,000 → ₹1700 — app
+  PASS  Stitch 12,00,000 → ₹1700 — Excel day
+  PASS  Stitch 12,00,000 → ₹1700 — Excel night
+
+5. No-bonus and special rows
+  PASS  Machine off (x), Fix → present, no bonus — app
+  PASS  Machine off (x), Fix → present, no bonus — Excel day
+  PASS  Machine off (x), Fix → present, no bonus — Excel night
+  PASS  Machine off (x), Stitch → present, no bonus — app
+  PASS  Machine off (x), Stitch → present, no bonus — Excel day
+  PASS  Machine off (x), Stitch → present, no bonus — Excel night
+  PASS  Machine off (x), no mode → present, no bonus — app
+  PASS  Machine off (x), no mode → present, no bonus — Excel day
+  PASS  Machine off (x), no mode → present, no bonus — Excel night
+  PASS  No stitches entered → present, no bonus — app
+  PASS  No stitches entered → present, no bonus — Excel day
+  PASS  No stitches entered → present, no bonus — Excel night
+  PASS  Stitches but no Fix/Stitch chosen → no bonus — app
+  PASS  Stitches but no Fix/Stitch chosen → no bonus — Excel day
+  PASS  Stitches but no Fix/Stitch chosen → no bonus — Excel night
+  PASS  Mode typed in small letters (fixed) — app
+  PASS  Mode typed in small letters (fixed) — Excel day
+  PASS  Mode typed in small letters (fixed) — Excel night
+  PASS  Mode typed in capitals (STITCH) — app
+  PASS  Mode typed in capitals (STITCH) — Excel day
+  PASS  Mode typed in capitals (STITCH) — Excel night
+  PASS  Empty operator boxes are not counted (1 op → ₹650 + 200) — app
+  PASS  Empty operator boxes are not counted (1 op → ₹650 + 200) — Excel day
+  PASS  Empty operator boxes are not counted (1 op → ₹650 + 200) — Excel night
+  PASS  Operator in box 2 only still counts as 1 — app
+  PASS  Operator in box 2 only still counts as 1 — Excel day
+  PASS  Operator in box 2 only still counts as 1 — Excel night
+  PASS  Operator in box 4 only still counts as 1 — app
+  PASS  Operator in box 4 only still counts as 1 — Excel day
+  PASS  Operator in box 4 only still counts as 1 — Excel night
+  PASS  Boxes 1 and 4 filled → shared by 2 — app
+  PASS  Boxes 1 and 4 filled → shared by 2 — Excel day
+  PASS  Boxes 1 and 4 filled → shared by 2 — Excel night
+
+6. Real examples from the June 2026 sheet
+  PASS  TUNA, M-1 1 Jun Day, Fix 4,60,053, alone → ₹650 + ₹100 — app
+  PASS  TUNA, M-1 1 Jun Day, Fix 4,60,053, alone → ₹650 + ₹100 — Excel day
+  PASS  TUNA, M-1 1 Jun Day, Fix 4,60,053, alone → ₹650 + ₹100 — Excel night
+  PASS  KALU, Night, Stitch 4,22,019 — app
+  PASS  KALU, Night, Stitch 4,22,019 — Excel day
+  PASS  KALU, Night, Stitch 4,22,019 — Excel night
+  PASS  Your DEVA test entry, Fix 5,20,432, alone → ₹650 + ₹200 — app
+  PASS  Your DEVA test entry, Fix 5,20,432, alone → ₹650 + ₹200 — Excel day
+  PASS  Your DEVA test entry, Fix 5,20,432, alone → ₹650 + ₹200 — Excel night
+  PASS  BHABULI + PRAKASH, M-3 1 Jun, Fix 5,20,432 → ₹800 ÷ 2 — app
+  PASS  BHABULI + PRAKASH, M-3 1 Jun, Fix 5,20,432 → ₹800 ÷ 2 — Excel day
+  PASS  BHABULI + PRAKASH, M-3 1 Jun, Fix 5,20,432 → ₹800 ÷ 2 — Excel night
+  PASS  Fix below 4,00,000 with 2 operators → no bonus — app
+  PASS  Fix below 4,00,000 with 2 operators → no bonus — Excel day
+  PASS  Fix below 4,00,000 with 2 operators → no bonus — Excel night
+  PASS  Stitch below 4,00,000: ₹1 per 1,000, no range extra — app
+  PASS  Stitch below 4,00,000: ₹1 per 1,000, no range extra — Excel day
+  PASS  Stitch below 4,00,000: ₹1 per 1,000, no range extra — Excel night
+
+7. Full month with several operators (Feb 2030)
+  PASS  RAMU: shifts / bonus / present days  (750+400+366+350+0)
+  PASS  SHYAM: shifts / bonus / present days  (400+522+366+350)
+  PASS  MOHAN: shifts / bonus / present days  (522+366+350+0)
+  PASS  RAMU per machine (days, bonus)
+  PASS  SHYAM per machine (days, bonus)
+  PASS  MOHAN per machine (days, bonus)
+  PASS  Month total bonus (all operators)
+  PASS  Shifts / machine-off rows
+  PASS  March entry not in February
+  PASS  M-1 sheet has 28 rows for Feb 2030
+  PASS  M-1 sheet Day / Night bonus totals
+  PASS  M-9 28 Feb: x and blank rows shown, no bonus
+
+8. Dashboard filters
+  PASS  Filter operator RAMU
+  PASS  Filter machine M-2  (522×2 + 366×3)
+  PASS  Filter Night shift  (400×2 + 350×3)
+  PASS  Filter Stitch mode
+  PASS  Filter Fix mode
+  PASS  Stitch + Fix = total
+  PASS  Filter date 2 Feb only
+  PASS  Filter operator + machine (SHYAM on M-2)
+
+9. Edit, delete and operator clash
+  PASS  Edit M-1 1 Feb Day to 6,10,000 → RAMU +300 (₹750 → ₹1,050)
+  PASS  Editing a slot does not add a second row
+  PASS  Delete M-2 1 Feb Day → SHYAM −422
+  PASS  Delete M-2 1 Feb Day → MOHAN −422
+  PASS  Clash: RAMU on M-4 while on M-1, same date & shift
+  PASS  No clash on a different shift
+
+10. Exported Excel recalculated cell by cell
+  PASS  Feb 2030 scenario: Salary - Operator formulas = app (27 cells)
+  PASS  Feb 2030 scenario: _DaysHelper formulas = app (112 cells)
+  PASS  Feb 2030 scenario: _FixHelper formulas = app (112 cells)
+  PASS  Feb 2030 scenario: Salary - Supervisor formulas = app (37 cells)
+  PASS  Feb 2030 scenario: Salary - Designer formulas = app (13 cells)
+  PASS  Feb 2030 scenario: Master Sheet formulas = app (7 cells)
+  PASS  Feb 2030 scenario: Bonus formulas = app (504 cells)
+  PASS  Feb 2030 scenario: Dashboard formulas = app (80 cells)
+  PASS  June 2026 real data: Salary - Operator formulas = app (147 cells)
+  PASS  June 2026 real data: _DaysHelper formulas = app (720 cells)
+  PASS  June 2026 real data: _FixHelper formulas = app (720 cells)
+  PASS  June 2026 real data: Salary - Supervisor formulas = app (37 cells)
+  PASS  June 2026 real data: Salary - Designer formulas = app (13 cells)
+  PASS  June 2026 real data: Master Sheet formulas = app (7 cells)
+  PASS  June 2026 real data: Bonus formulas = app (540 cells)
+  PASS  June 2026 real data: Dashboard formulas = app (500 cells)
+  PASS  June 2026, base pay by days present: Salary - Operator formulas = app (147 cells)
+  PASS  June 2026, base pay by days present: _DaysHelper formulas = app (720 cells)
+  PASS  June 2026, base pay by days present: _FixHelper formulas = app (720 cells)
+  PASS  June 2026, base pay by days present: Salary - Supervisor formulas = app (37 cells)
+  PASS  June 2026, base pay by days present: Salary - Designer formulas = app (13 cells)
+  PASS  June 2026, base pay by days present: Master Sheet formulas = app (7 cells)
+  PASS  June 2026, base pay by days present: Bonus formulas = app (540 cells)
+  PASS  June 2026, base pay by days present: Dashboard formulas = app (500 cells)
+
+12. Salary - Operator (base ₹19,500 + bonus)
+  PASS  Default: base ₹19,500, paid by days present
+  PASS  Default by days present: RAMU 3 days, 1 of them a 1-op Fix day  (19,500 × (3 − 1) ÷ 28 = 1,392.86)
+  PASS  RAMU has 1 one-operator Fix day; SHYAM and MOHAN none
+  PASS  BANDH (machine closed) has no salary row
+  PASS  BANDH rows change nobody's salary
+  PASS  BANDH still shows on the machine sheet
+  PASS  Full month setting still available
+  PASS  RAMU (full month, 1 Fix day): days present, base pay, bonus, total  (19,500 × (28 − 1) ÷ 28 = 18,803.57)
+  PASS  SHYAM: days present, base pay, bonus, total
+  PASS  MOHAN: days present, base pay, bonus, total  (x / blank day counts as present)
+  PASS  GOPAL (no shifts this month): nothing paid
+  PASS  Month totals: base pay, bonus, total, operators paid
+  PASS  Salary bonus = Dashboard bonus for every operator
+  PASS  Different base for one operator (SHYAM ₹22,000)
+  PASS  Others keep ₹19,500 (MOHAN, no 1-op Fix day)
+  PASS  By days present: RAMU 3 days, 1 Fix day  (19,500 × 2 ÷ 28 = 1,392.86)
+  PASS  By days present: SHYAM 2 of 28 days  (19,500 × 2 ÷ 28 = 1,392.86)
+  PASS  By days present: all 28 days → full ₹19,500
+  PASS  Fix below 4,00,000, 2 operators, every day → bonus ₹0, salary ₹19,500
+  PASS  Two machines on the same date = 1 day present
+
+13. Four operators on one shift (Mar 2030)
+  PASS  A: shifts / bonus / present days  (275+522+200)
+  PASS  D (Operator 4 box): shifts / bonus / present days  (275+522+200+250)
+  PASS  E (only as Operator 4): shifts / bonus / present days
+  PASS  Month total = 1,100 + 4×522 + 800 + 1,000
+  PASS  Filter operator D
+  PASS  Machine sheet keeps Operator 4
+  PASS  Clash found for Operator 4
+  PASS  Salary D: days present, base pay, bonus, total
+  PASS  Export headers: L2 Operator 4, M2 Bonus, N2 Notes
+  PASS  Export headers: P1 NIGHT, AA2 Operator 4, AB2 Bonus, AC2 Notes
+  PASS  Export 3 Mar: L5 = D, M5 = 275, AA5 = D, AB5 = 522
+  PASS  Export sheet range A1:AC33
+  PASS  Four operators (Mar 2030): Salary - Operator formulas = app (33 cells)
+  PASS  Four operators (Mar 2030): _DaysHelper formulas = app (155 cells)
+  PASS  Four operators (Mar 2030): _FixHelper formulas = app (155 cells)
+  PASS  Four operators (Mar 2030): Salary - Supervisor formulas = app (37 cells)
+  PASS  Four operators (Mar 2030): Salary - Designer formulas = app (13 cells)
+  PASS  Four operators (Mar 2030): Master Sheet formulas = app (7 cells)
+  PASS  Four operators (Mar 2030): Bonus formulas = app (558 cells)
+  PASS  Four operators (Mar 2030): Dashboard formulas = app (100 cells)
+
+14. Fix with 1 operator: ₹650 day wage replaces that day's base (Apr 2030, 30 days)
+  PASS  RAVI: present 5, Fix days 2, base 19,500×3÷30, bonus, total  (850+650+1,250+400+522)
+  PASS  SONU: shared Fix day keeps normal base
+  PASS  TARA: Fix alone + Stitch on the same date → 1 Fix day, no base that day  (1,050 + 550)
+  PASS  Machine off (x) alone on Fix is not a Fix day
+  PASS  Full month: RAVI base = 19,500 × (30 − 2) ÷ 30
+  PASS  Own base ₹21,000: RAVI base = 21,000 × 3 ÷ 30
+  PASS  Alone on Fix below 4,00,000 every day: base ₹0, 30 × ₹650
+  PASS  _FixHelper marks RAVI on 1 and 2 Apr only
+  PASS  Salary sheet headers D–I
+  PASS  1-operator Fix month (Apr 2030): Salary - Operator formulas = app (21 cells)
+  PASS  1-operator Fix month (Apr 2030): _DaysHelper formulas = app (90 cells)
+  PASS  1-operator Fix month (Apr 2030): _FixHelper formulas = app (90 cells)
+  PASS  1-operator Fix month (Apr 2030): Salary - Supervisor formulas = app (37 cells)
+  PASS  1-operator Fix month (Apr 2030): Salary - Designer formulas = app (13 cells)
+  PASS  1-operator Fix month (Apr 2030): Master Sheet formulas = app (7 cells)
+  PASS  1-operator Fix month (Apr 2030): Bonus formulas = app (540 cells)
+  PASS  1-operator Fix month (Apr 2030): Dashboard formulas = app (60 cells)
+  PASS  1-operator Fix month, full-month basis: Salary - Operator formulas = app (21 cells)
+  PASS  1-operator Fix month, full-month basis: _DaysHelper formulas = app (90 cells)
+  PASS  1-operator Fix month, full-month basis: _FixHelper formulas = app (90 cells)
+  PASS  1-operator Fix month, full-month basis: Salary - Supervisor formulas = app (37 cells)
+  PASS  1-operator Fix month, full-month basis: Salary - Designer formulas = app (13 cells)
+  PASS  1-operator Fix month, full-month basis: Master Sheet formulas = app (7 cells)
+  PASS  1-operator Fix month, full-month basis: Bonus formulas = app (540 cells)
+  PASS  1-operator Fix month, full-month basis: Dashboard formulas = app (60 cells)
+
+15. Bonus rates by month (Staff & Rates page)
+  PASS  No saved rates: default rates (wage ₹650)
+  PASS  Rates saved from March leave February untouched
+  PASS  March uses the new wage
+  PASS  Later months keep the March rates
+  PASS  March 1-op Fix 5,00,000 → 700 + 200
+  PASS  March 2-op Fix 5,20,432 → 900 ÷ 2
+  PASS  March Stitch 4,22,019 → 150 + 422
+  PASS  Rates saved from February change February
+  PASS  Two saved sets, sorted
+  PASS  Removing the February set restores February
+  PASS  Range edge moved to 3,80,000: Fix 3,89,000 alone → ₹750
+  PASS  Rates are cleaned (text → number, sorted)
+  PASS  February with changed rates: Salary - Operator formulas = app (27 cells)
+  PASS  February with changed rates: _DaysHelper formulas = app (112 cells)
+  PASS  February with changed rates: _FixHelper formulas = app (112 cells)
+  PASS  February with changed rates: Salary - Supervisor formulas = app (37 cells)
+  PASS  February with changed rates: Salary - Designer formulas = app (13 cells)
+  PASS  February with changed rates: Master Sheet formulas = app (7 cells)
+  PASS  February with changed rates: Bonus formulas = app (504 cells)
+  PASS  February with changed rates: Dashboard formulas = app (80 cells)
+  PASS  Master Sheet holds the month's wage
+  PASS  Bonus formula reads the Master Sheet
+  PASS  Changing the wage in Excel recalculates M-1 1 Feb Day (460053 alone → 800 + 100)
+
+16. Supervisors and designers (Master Sheet)
+  PASS  Supervisors from the Master Sheet
+  PASS  Designers from the Master Sheet (SACHIN = 3,750 × 4)
+  PASS  No days typed yet: nothing paid, 9 missing
+  PASS  DHIRU 28 of 28 days → full ₹25,500
+  PASS  SUDIP 20 of 28 days → 22,500 × 20 ÷ 28 = 16,071.43
+  PASS  REKHABEN 13.5 days → 4,200 × 13.5 ÷ 28 = 2,025
+  PASS  Days in month used, not 30 (Feb has 28)
+  PASS  Designer AJAY 14 of 28 days → ₹9,375
+  PASS  Days are kept per month (March still empty)
+  PASS  Payroll total = operators + supervisors + designers
+  PASS  Add supervisor (name cleaned)
+  PASS  Duplicate name refused
+  PASS  Salary change flows to pay
+  PASS  Remove designer
+  PASS  February with supervisors and designers: Salary - Operator formulas = app (27 cells)
+  PASS  February with supervisors and designers: _DaysHelper formulas = app (112 cells)
+  PASS  February with supervisors and designers: _FixHelper formulas = app (112 cells)
+  PASS  February with supervisors and designers: Salary - Supervisor formulas = app (41 cells)
+  PASS  February with supervisors and designers: Salary - Designer formulas = app (10 cells)
+  PASS  February with supervisors and designers: Master Sheet formulas = app (7 cells)
+  PASS  February with supervisors and designers: Bonus formulas = app (504 cells)
+  PASS  February with supervisors and designers: Dashboard formulas = app (80 cells)
+  PASS  Supervisor sheet headers
+  PASS  Supervisor salary formula uses days in month
+  PASS  Supervisor base salary looks up the Master Sheet
+  PASS  Designer sheet headers
+  PASS  Master Sheet columns like the original
+  PASS  Operator base salary looks up the Master Sheet
+
+11. Excel safety — values typed into the exported file later
+  PASS  x typed in Stitch with Fixed chosen → blank
+  PASS  x typed in Stitch with Stitch chosen → blank
+  PASS  Stitches typed with no mode → blank
+  PASS  Fixed with no operator → treated as 1 operator (₹650 + 200)
+  PASS  Fixed, 1 operator typed in Excel → ₹650 + range bonus
+  PASS  Fixed, 2 operators typed in Excel → old amount shared
+  PASS  Fixed with 4 operators typed in Excel → shared by 4
+  PASS  Night row: Fixed with 4 operators (X–AA)
+
+516/516 checks pass
