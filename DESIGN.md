@@ -418,3 +418,10 @@ Replaces "Start page (20 Dec 2026)" above.
 - **Kinds and colours (`.fk-*`):** Design amber-brown, Party blue, Party challan petrol, Bill and Job challan green, Khata / jobworker violet, Thread colour pink, Note grey, Statement plum. The name is always written, colour is never the only sign.
 - **Answer order:** kind and name, main button, piece flow (Came in, Waiting, On program, Delivered, Billed), then tables. Links inside open another answer; Back returns.
 - **Words:** say "Bills", "Lots", "Came in". Do not use "bill line" or join facts with dots.
+
+## Borders (27 Dec 2026, owner)
+
+- **Bold, 2px `--edge` (#55776a):** inputs, buttons, segments, tables, panels, window heads.
+- **Bold, 2px ink:** total rows.
+- **2px `--rule-strong`:** where a new lot starts, steps of a form, tiles in one strip.
+- **Thin, 1px:** rows and columns inside a table. Keep them thin, or the bold lines stop meaning anything.

@@ -5,6 +5,7 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 27 Dec 2026
 
+- v=2026-12-27e · not live — Bold borders where they help: input boxes, buttons, tables, panels, windows, total rows, and a clear line where a new lot starts. Normal rows keep thin lines. Printed pages unchanged.
 - v=2026-12-27d · not live — Search box removed from the top bar. Search is on the start page (press the logo) and Ctrl+K. Phone keeps Search in the bottom bar.
 - v=2026-12-27c · not live — Search redesigned: matches on the left by kind (each with its own colour and name), the answer on the right at once. The answer starts with Came in, Waiting, On program, Delivered, Billed pieces. Tabs show one kind only. Plain words, no "bill line".
 - v=2026-12-27c · not live — Start page redesigned: big search box in the middle, ready to type, then the four sections with their pages as buttons (one click to any page). Keys on it are now Alt+1 to 4, because digits go into the search.
