@@ -5,22 +5,22 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 27 Dec 2026
 
-- v=2026-12-27h · not live — Statements dashboard redesigned. Each company is a tile with its balance. The totals read as one sum: Opening + Deposit − Withdraw = Balance. Green is money in, red is money out, plum is the balance. The Companies table shows only when two or more companies have a statement. Money from and Money to show their total. The Sheet page uses the same colours.
-- v=2026-12-27g · not live — Page tabs are folder tabs on a strip in the section colour; the open page joins the page below. Statements has a lock screen with 4 boxes and a number pad; it opens by itself after the 4th digit.
+- v=2026-12-27h · live — Statements dashboard redesigned. Each company is a tile with its balance. The totals read as one sum: Opening + Deposit − Withdraw = Balance. Green is money in, red is money out, plum is the balance. The Companies table shows only when two or more companies have a statement. Money from and Money to show their total. The Sheet page uses the same colours.
+- v=2026-12-27g · live — Page tabs are folder tabs on a strip in the section colour; the open page joins the page below. Statements has a lock screen with 4 boxes and a number pad; it opens by itself after the 4th digit.
 
-- v=2026-12-27f · not live — Owner keeps the current theme (none of the three looks in design/reference.html). It is polished instead: text one step less bold and a little wider, headings no longer in capitals, every table white, and the line under page titles is plain text. Colours and printed pages unchanged.
+- v=2026-12-27f · live — Owner keeps the current theme (none of the three looks in design/reference.html). It is polished instead: text one step less bold and a little wider, headings no longer in capitals, every table white, and the line under page titles is plain text. Colours and printed pages unchanged.
 - v=2026-12-27e · repo — Added design/reference.html: three looks (Ink, Cobalt, Madder) on four screens for the owner to choose from. The app is not changed. `design` and `.impeccable` are never uploaded.
-- v=2026-12-27e · not live — Bold borders where they help: input boxes, buttons, tables, panels, windows, total rows, and a clear line where a new lot starts. Normal rows keep thin lines. Printed pages unchanged.
-- v=2026-12-27d · not live — Search box removed from the top bar. Search is on the start page (press the logo) and Ctrl+K. Phone keeps Search in the bottom bar.
-- v=2026-12-27c · not live — Search redesigned: matches on the left by kind (each with its own colour and name), the answer on the right at once. The answer starts with Came in, Waiting, On program, Delivered, Billed pieces. Tabs show one kind only. Plain words, no "bill line".
-- v=2026-12-27c · not live — Start page redesigned: big search box in the middle, ready to type, then the four sections with their pages as buttons (one click to any page). Keys on it are now Alt+1 to 4, because digits go into the search.
-- v=2026-12-27c · not live — Top bar shows a search box in place of the Find button.
-- v=2026-12-27b · not live — Left menu removed. Production, Lot update, Jobwork, Statements, Find and Backup are in the top bar, so every page uses the full width. Firm, month and import moved to the second row, next to the Production pages. Phone keeps the bottom bar. Alt+1 to 4 and Ctrl+K work as before.
-- v=2026-12-27a · not live — New look on every page: rounded corners, 8 text sizes (13 to 48 px, was 33), more even spacing, shorter page heads.
-- v=2026-12-27a · not live — Lot update fills the screen: counts, search and filters in one short bar, one scroll bar, better columns. A laptop (1366 x 680) shows 8 full lots, was 2. "No thread card" is now a small thread icon (hover shows the words). New lot uses the full width.
-- v=2026-12-27a · not live — Dashboard, Jobwork and Statements filters take less height.
-- v=2026-12-27a · not live — Fixed: New entry opened with a blank cover over it (start page style had the same name, since the start page was added).
-- v=2026-12-27a · not live — Fixed: Staff & Rates, the total column covered the 2+ operators boxes on a laptop.
+- v=2026-12-27e · live — Bold borders where they help: input boxes, buttons, tables, panels, windows, total rows, and a clear line where a new lot starts. Normal rows keep thin lines. Printed pages unchanged.
+- v=2026-12-27d · live — Search box removed from the top bar. Search is on the start page (press the logo) and Ctrl+K. Phone keeps Search in the bottom bar.
+- v=2026-12-27c · live — Search redesigned: matches on the left by kind (each with its own colour and name), the answer on the right at once. The answer starts with Came in, Waiting, On program, Delivered, Billed pieces. Tabs show one kind only. Plain words, no "bill line".
+- v=2026-12-27c · live — Start page redesigned: big search box in the middle, ready to type, then the four sections with their pages as buttons (one click to any page). Keys on it are now Alt+1 to 4, because digits go into the search.
+- v=2026-12-27c · live — Top bar shows a search box in place of the Find button.
+- v=2026-12-27b · live — Left menu removed. Production, Lot update, Jobwork, Statements, Find and Backup are in the top bar, so every page uses the full width. Firm, month and import moved to the second row, next to the Production pages. Phone keeps the bottom bar. Alt+1 to 4 and Ctrl+K work as before.
+- v=2026-12-27a · live — New look on every page: rounded corners, 8 text sizes (13 to 48 px, was 33), more even spacing, shorter page heads.
+- v=2026-12-27a · live — Lot update fills the screen: counts, search and filters in one short bar, one scroll bar, better columns. A laptop (1366 x 680) shows 8 full lots, was 2. "No thread card" is now a small thread icon (hover shows the words). New lot uses the full width.
+- v=2026-12-27a · live — Dashboard, Jobwork and Statements filters take less height.
+- v=2026-12-27a · live — Fixed: New entry opened with a blank cover over it (start page style had the same name, since the start page was added).
+- v=2026-12-27a · live — Fixed: Staff & Rates, the total column covered the 2+ operators boxes on a laptop.
 - Printed thread card, machine sheet PDF and Upaad slip are unchanged.
 
 ## 26 Dec 2026
