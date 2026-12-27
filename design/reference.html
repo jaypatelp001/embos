@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmbOS: choose a look</title>
+<!-- Design reference only (27 Dec 2026). Not part of the app and never uploaded (.vercelignore). Sample figures. -->
+<style>
+@font-face { font-family: "Archivo"; src: url("../fonts/archivo-latin-ext.woff2") format("woff2"); font-weight: 400 800; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
+@font-face { font-family: "Archivo"; src: url("../fonts/archivo-latin.woff2") format("woff2"); font-weight: 400 800; font-stretch: 62% 125%; font-display: swap; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Archivo", system-ui, sans-serif; font-size: 15px; line-height: 1.45; background: #fff; color: #16181a; font-variant-numeric: tabular-nums lining-nums; }
+button, input { font: inherit; color: inherit; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the chooser around the screens */
+.pickbar { position: sticky; top: 0; z-index: 9; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; padding: 10px 24px; background: #fff; border-bottom: 1px solid #c9cdd1; }
+.pickbar b { margin-right: 4px; font-weight: 600; }
+.pickbar div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pickbar button { height: 36px; padding: 0 14px; border: 1px solid #aeb4ba; border-radius: 8px; background: #fff; font-weight: 550; cursor: pointer; }
+.pickbar button[aria-pressed="true"] { background: #16181a; border-color: #16181a; color: #fff; }
+.pickbar button:focus-visible { outline: 3px solid #1f4fd8; outline-offset: 2px; }
+.note { margin: 0; padding: 12px 24px; font-size: 15px; background: #f3f4f5; }
+.cmp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 18px 24px 30px; background: #e4e6e8; }
+.cmp h2 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
+.cmp .clip { overflow: hidden; border: 1px solid #aeb4ba; border-radius: 8px; }
+
+/* ---------- three looks: only these values differ ---------- */
+.ui { background: var(--bg); color: var(--ink); min-height: calc(100vh - 100px); }
+.ui[data-look="ink"]    { --bg: #f6f7f7; --bar: #ffffff; --bar-ink: #16181a; --bar-mute: #5c6166; --bar-on: #16181a; --bar-on-ink: #fff; --bar-line: #c9cdd0;
+  --paper: #fff; --ink: #16181a; --mute: #5c6166; --line: #dfe2e4; --edge: #a4aaaf; --head: #eff1f2; --act: #16181a; --act-ink: #fff; --act-soft: #e9ebed; --link: #1f4fd8; --heat: 22, 24, 26; }
+.ui[data-look="cobalt"] { --bg: #f3f6fa; --bar: #0f2340; --bar-ink: #fff; --bar-mute: #b7c5da; --bar-on: #2459d6; --bar-on-ink: #fff; --bar-line: #0f2340;
+  --paper: #fff; --ink: #132033; --mute: #53627a; --line: #dbe2ec; --edge: #8fa1bb; --head: #eaf0f8; --act: #2459d6; --act-ink: #fff; --act-soft: #e3ebfc; --link: #2459d6; --heat: 36, 89, 214; }
+.ui[data-look="madder"] { --bg: #f7f6f6; --bar: #ffffff; --bar-ink: #221a1d; --bar-mute: #6a5d62; --bar-on: #8a1f3f; --bar-on-ink: #fff; --bar-line: #cfc6c9;
+  --paper: #fff; --ink: #221a1d; --mute: #6a5d62; --line: #e6dfe1; --edge: #b09fa5; --head: #f4eff1; --act: #8a1f3f; --act-ink: #fff; --act-soft: #f7e6eb; --link: #8a1f3f; --heat: 138, 31, 63; }
+/* status colours are the same in every look, and always with the word */
+.ui { --wait: #b45309; --prog: #1d64b8; --done: #15795a; --late: #b3261e; }
+
+/* ---------- parts ---------- */
+.ui h1 { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -.01em; }
+.bar { display: flex; align-items: center; gap: 4px; height: 54px; padding: 0 24px; background: var(--bar); color: var(--bar-ink); border-bottom: 1px solid var(--bar-line); }
+.logo { display: flex; align-items: center; gap: 10px; margin-right: 18px; font-size: 17px; font-weight: 700; }
+.logo img { width: 34px; height: 34px; border-radius: 7px; display: block; }
+.sec { height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: none; color: var(--bar-mute); font-weight: 550; }
+.sec.on { background: var(--bar-on); color: var(--bar-on-ink); }
+.bar .end { margin-left: auto; }
+.tabs { display: flex; gap: 22px; height: 44px; padding: 0 24px; background: var(--paper); border-bottom: 1px solid var(--edge); }
+.tabs span { display: inline-flex; align-items: center; gap: 7px; color: var(--mute); font-weight: 500; border-bottom: 3px solid transparent; border-top: 3px solid transparent; white-space: nowrap; }
+.tabs .on { color: var(--ink); font-weight: 650; border-bottom-color: var(--act); }
+.tabs i { font-style: normal; font-size: 13px; color: var(--mute); }
+.body { padding: 16px 24px 24px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.row.top { margin-bottom: 14px; } .row.top h1 { margin-right: auto; }
+.b { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 15px; border: 1.5px solid var(--edge); border-radius: 8px; background: var(--paper); font-weight: 550; white-space: nowrap; }
+.b.main { background: var(--act); border-color: var(--act); color: var(--act-ink); }
+.b svg { width: 18px; height: 18px; }
+.box { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 12px; border: 1.5px solid var(--edge); border-radius: 8px; background: var(--paper); color: var(--mute); }
+.box svg { width: 18px; height: 18px; }
+.box.sel { color: var(--ink); gap: 14px; }
+.seg { display: inline-flex; border: 1.5px solid var(--edge); border-radius: 8px; background: var(--paper); overflow: hidden; }
+.seg span { display: inline-flex; align-items: center; gap: 8px; height: 37px; padding: 0 14px; font-weight: 500; border-right: 1px solid var(--line); white-space: nowrap; }
+.seg span:last-child { border: 0; } .seg b { font-weight: 650; }
+.seg .on { background: var(--act-soft); box-shadow: inset 0 -3px 0 var(--act); font-weight: 650; }
+.tbl { margin-top: 12px; border: 1.5px solid var(--edge); border-radius: 10px; background: var(--paper); overflow: hidden; }
+.tbl table { width: 100%; border-collapse: collapse; }
+.tbl th { padding: 10px 14px; background: var(--head); border-bottom: 1.5px solid var(--edge); text-align: left; font-size: 13px; font-weight: 600; color: var(--mute); white-space: nowrap; }
+.tbl td { height: 44px; padding: 4px 14px; border-top: 1px solid var(--line); white-space: nowrap; }
+.tbl tr.new td { border-top: 1.5px solid var(--edge); } .tbl tbody tr:first-child td { border-top: 0; }
+.tbl .n { text-align: right; } .tbl b { font-weight: 650; } .tbl small { margin-left: 8px; font-size: 13px; color: var(--mute); }
+.tbl tfoot td { height: 42px; background: var(--head); border-top: 2px solid var(--ink); font-weight: 650; }
+.st { display: inline-flex; align-items: center; gap: 8px; font-weight: 550; }
+.st::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.st.p { color: var(--prog); } .st.w { color: var(--wait); } .st.d { color: var(--done); } .st.l { color: var(--late); }
+.a { color: var(--link); font-weight: 600; }
+
+/* start page */
+.start { max-width: 1160px; margin: 0 auto; padding: 56px 24px 60px; }
+.start h1 { font-size: 40px; letter-spacing: -.025em; line-height: 1.1; } .start .d { margin: 6px 0 24px; font-size: 17px; color: var(--mute); }
+.big { display: flex; align-items: center; gap: 14px; height: 62px; padding: 0 20px; border: 2px solid var(--act); border-radius: 12px; background: var(--paper); font-size: 19px; color: var(--mute); }
+.big svg { width: 24px; height: 24px; color: var(--act); }
+.try { margin: 12px 0 36px; color: var(--mute); } .try .a { margin-left: 14px; }
+.go { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1.5px solid var(--edge); border-radius: 12px; background: var(--paper); overflow: hidden; }
+.go > div { padding: 20px; border-left: 1px solid var(--line); } .go > div:first-child { border-left: 0; }
+.go h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 19px; font-weight: 650; } .go h2 svg { width: 24px; height: 24px; color: var(--act); }
+.go p { margin: 0 0 14px; min-height: 44px; color: var(--mute); }
+.go li { padding: 9px 0; border-top: 1px solid var(--line); font-weight: 550; } .go ul { margin: 0; padding: 0; list-style: none; }
+
+/* dashboard */
+.kp { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; border: 1.5px solid var(--edge); border-radius: 10px; background: var(--paper); overflow: hidden; }
+.kp div { padding: 14px 18px; border-left: 1px solid var(--line); } .kp div:first-child { border: 0; background: var(--act-soft); }
+.kp span { display: block; color: var(--mute); font-weight: 500; } .kp b { font-size: 28px; font-weight: 650; letter-spacing: -.02em; line-height: 1.25; } .kp small { display: block; font-size: 13px; color: var(--mute); }
+.heat td.h { text-align: right; }
+
+/* colours and parts sheet */
+.sheet { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px 40px; }
+.sheet h2 { margin: 0 0 10px; font-size: 17px; font-weight: 650; }
+.sw { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.sw div { font-size: 13px; } .sw i { display: block; height: 54px; margin-bottom: 6px; border: 1px solid var(--edge); border-radius: 8px; } .sw b { display: block; font-weight: 600; }
+.ty p { margin: 0 0 8px; }
+@media (max-width: 900px) { .go, .cmp, .sheet { grid-template-columns: 1fr; } .kp { grid-template-columns: 1fr 1fr; } .tbl { overflow-x: auto; } .tabs { overflow-x: auto; } .bar { overflow-x: auto; } .start { padding-top: 28px; } .start h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+<div class="pickbar">
+  <div id="looks"><b>Look</b><button data-look="ink">1 Ink</button><button data-look="cobalt">2 Cobalt</button><button data-look="madder">3 Madder</button><button data-look="all">Compare all</button></div>
+  <div id="screens"><b>Screen</b><button data-s="start">Start page</button><button data-s="lots">Lot register</button><button data-s="dash">Dashboard</button><button data-s="parts">Colours</button></div>
+</div>
+<p class="note" id="note"></p>
+<main id="out"></main>
+
+<script>
+const I = {
+  up: '<svg viewBox="0 0 24 24"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>', down: '<svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>', find: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>', chev: '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
+  fac: '<svg viewBox="0 0 24 24"><path d="M3 20V9l6 4V9l6 4V4h5v16z"/><path d="M8 17h1M13 17h1"/></svg>', box: '<svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>',
+  bill: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>', bank: '<svg viewBox="0 0 24 24"><path d="M3 10h18L12 4zM4 20h16M6 10v7M10 10v7M14 10v7M18 10v7"/></svg>',
+};
+const NOTE = {
+  ink: "<b>1 Ink.</b> White and near black. Colour appears only where it means something: a status or a link. Calm for long work. Closest to Quartr and Qonto in your reference list.",
+  cobalt: "<b>2 Cobalt.</b> Navy top bar, one clear blue for what you can press or have picked. Looks like business software people already know, so it is the easiest to learn.",
+  madder: "<b>3 Madder.</b> White page with one deep red from textile dye. It looks like your own trade, not like a template. Late and error marks must stay clearly different from it.",
+  all: "<b>All three, same screen, same data.</b> Look for the one where you find the waiting lot fastest.",
+};
+const bar = (on) => `<div class="bar"><span class="logo"><img src="../img/embos-mark.jpg" alt="">EmbOS</span>${["Production", "Lot update", "Jobwork", "Statements"].map((t) => `<span class="sec${t === on ? " on" : ""}" style="display:inline-flex;align-items:center">${t}</span>`).join("")}<span class="sec end" style="display:inline-flex;align-items:center">Backup</span></div>`;
+const tabs = (l, on) => `<div class="tabs">${l.map(([t, n]) => `<span class="${t === on ? "on" : ""}">${t}${n ? `<i>${n}</i>` : ""}</span>`).join("")}</div>`;
+const LOTS = [["4 Dec", "VEENA SILK", "Shiv Impex", "256", "1078", 80, "₹650", "₹52,000", "ST", "p", "On program", "", 1], ["", "", "", "", "3131", 80, "₹650", "₹52,000", "ST", "p", "On program", ""], ["", "", "", "", "1058", 80, "", "", "ST", "d", "Delivered", ""],
+  ["4 Dec", "VEENA SILK", "Shiv Impex", "257", "2779", 80, "₹700", "₹56,000", "ST", "p", "On program", "", 1], ["", "", "", "", "8011", 80, "", "", "Not set", "l", "Waiting 23 days", "Dark colour first"],
+  ["2 Dec", "JAY JAY", "Shiv Impex", "673", "3116", 97, "₹750", "₹72,750", "ST", "d", "Delivered", "", 1], ["2 Dec", "LACCHU", "Shiv Trends", "488", "3047", 42, "₹800", "₹33,600", "GOPAL", "p", "On program", "", 1], ["", "", "", "", "1078", 42, "₹800", "₹33,600", "GOPAL", "w", "Waiting 2 days", ""], ["1 Dec", "ABHAR", "Shiv Trends", "854", "3097", 76, "₹550", "₹41,800", "ST", "p", "On program", "", 1]];
+const OPS = [["ABHAY", 0, 3201, 3530, 25905, 0, 334, 185, "33,155", 30], ["BASANT", 0, 0, 0, 5646, 0, 0, 29700, "35,346", 30], ["BHABULI", 0, 0, 2464, 27174, 400, 0, 0, "30,038", 28], ["BICHI", 0, 0, 0, 0, 5782, 0, 25528, "31,310", 29], ["DEVA", 0, 25440, 0, 0, 27044, 334, 0, "52,818", 30], ["KALU", 1260, 0, 0, 0, 0, 26004, 1585, "28,849", 28]];
+const inr = (n) => n.toLocaleString("en-IN");
+const S = {
+  start: () => `${""}<div class="start"><span class="logo" style="margin-bottom:40px"><img src="../img/embos-mark.jpg" alt="">EmbOS</span><h1>Good morning</h1><p class="d">Sunday, 27 December 2026</p>
+    <div class="big">${I.find}Search a design, party, challan or bill number</div><p class="try">Try <span class="a">Design 3087</span><span class="a">LACCHU</span><span class="a">Challan 1508</span></p>
+    <div class="go">${[["fac", "Production", "Machine sheets, bonus and salary", ["Dashboard", "Machine sheets", "Salary", "Staff and rates"]], ["box", "Lot update", "Lots that came in, program and delivery", ["Lot register", "New lot", "Waiting", "Delivery"]], ["bill", "Jobwork", "Bills to parties and work bought", ["Dashboard", "Sheet"]], ["bank", "Statements", "Bank deposit and withdraw", ["Dashboard", "Sheet"]]].map(([i, t, d, l]) => `<div><h2>${I[i]}${t}</h2><p>${d}</p><ul>${l.map((x) => `<li>${x}</li>`).join("")}</ul></div>`).join("")}</div></div>`,
+  lots: () => `${bar("Lot update")}${tabs([["Lot register", "1,048"], ["New lot"], ["Waiting", "27"], ["Delivery", "1,012"], ["Month sheet"], ["Matching card"], ["Design dashboard"]], "Lot register")}
+    <div class="body"><div class="row top"><h1>Lot register</h1><span class="b">${I.up}Import lot Excel</span><span class="b">${I.down}Download lot Excel</span><span class="b main">${I.plus}New lot</span></div>
+    <div class="row"><span class="seg"><span class="on">All <b>1,048</b></span><span>Waiting <b>27</b></span><span>On program <b>1,012</b></span><span>Delivered <b>0</b></span><span>Closed <b>9</b></span></span><span class="box" style="flex:1;min-width:200px">${I.find}Search party, challan, design</span>${["All months", "All khatas", "All companies"].map((t) => `<span class="box sel">${t}${I.chev}</span>`).join("")}</div>
+    <div class="tbl"><table><thead><tr><th>Date</th><th>Party</th><th>Challan</th><th>Design</th><th class="n">Pieces</th><th class="n">Rate</th><th class="n">Amount</th><th>Khata</th><th>Status</th><th>Note</th></tr></thead><tbody>
+    ${LOTS.map((r) => `<tr class="${r[12] ? "new" : ""}"><td>${r[0]}</td><td><b>${r[1]}</b>${r[2] ? `<small>${r[2]}</small>` : ""}</td><td>${r[3]}</td><td><b>${r[4]}</b></td><td class="n"><b>${r[5]}</b></td><td class="n">${r[6] || "–"}</td><td class="n">${r[7] || "–"}</td><td>${r[8]}</td><td><span class="st ${r[9]}">${r[10]}</span></td><td>${r[11]}</td></tr>`).join("")}
+    </tbody><tfoot><tr><td colspan="4">1,048 lots</td><td class="n">66,625</td><td></td><td class="n">₹4,10,15,600</td><td colspan="3"></td></tr></tfoot></table></div></div>`,
+  dash: () => `${bar("Production")}${tabs([["Dashboard"], ["Machine sheets"], ["Salary"], ["Staff and rates"]], "Dashboard")}
+    <div class="body"><div class="row top"><h1>Dashboard</h1><span class="box sel">Shiv Trend${I.chev}</span><span class="box sel">June 2026${I.chev}</span><span class="b">Upaad</span><span class="b main">${I.down}Export to Excel</span></div>
+    <div class="kp"><div><span>Salary and bonus to pay</span><b>₹6,29,886</b><small>Bonus ₹3,16,586, salary ₹3,13,300</small></div><div><span>Stitches</span><b>36,91,44,687</b><small>840 shifts</small></div><div><span>Fixed and Stitch shifts</span><b>515 and 71</b><small>27 with machine off</small></div><div><span>Operators working</span><b>22</b><small>of 25 on the list</small></div></div>
+    <div class="tbl heat"><table><thead><tr><th>Operator</th>${[1, 2, 3, 4, 5, 6, 7].map((k) => `<th class="n">M-${k}</th>`).join("")}<th class="n">Total bonus</th><th class="n">Days</th></tr></thead><tbody>
+    ${OPS.map((o) => `<tr><td><span class="a">${o[0]}</span></td>${o.slice(1, 8).map((v) => `<td class="h" style="${v ? `background:rgba(var(--heat),${(0.05 + Math.min(v / 30000, 1) * 0.2).toFixed(2)})` : ""}">${v ? "₹" + inr(v) : ""}</td>`).join("")}<td class="n"><b>₹${o[8]}</b></td><td class="n">${o[9]}</td></tr>`).join("")}
+    </tbody><tfoot><tr><td>All operators</td>${[1260, 28641, 5994, 58725, 33226, 26672, 56998].map((v) => `<td class="n">₹${inr(v)}</td>`).join("")}<td class="n">₹2,11,516</td><td class="n">175</td></tr></tfoot></table></div><p style="color:var(--mute);margin:10px 2px">Darker box means more bonus on that machine.</p></div>`,
+  parts: () => `<div class="body" style="padding-top:26px"><div class="sheet"><section><h2>Colours</h2><div class="sw">${[["--act", "Main colour", "Buttons, picked item"], ["--act-soft", "Picked, soft", "Open filter"], ["--ink", "Text", "All reading"], ["--mute", "Quiet text", "Labels"], ["--bg", "Page", "Behind tables"], ["--paper", "Table", "Data sits here"], ["--head", "Table head", "Column names, totals"], ["--edge", "Strong line", "Boxes and tables"]].map(([v, n, d]) => `<div><i style="background:var(${v})"></i><b>${n}</b>${d}</div>`).join("")}</div></section>
+    <section class="ty"><h2>Text</h2><p style="font-size:40px;font-weight:650;letter-spacing:-.025em;line-height:1.1">₹6,29,886</p><p style="font-size:24px;font-weight:650">Page title, 24 px</p><p>Table and normal text, 15 px, easy to read all day</p><p style="font-size:13px;color:var(--mute)">Column names and small notes, 13 px</p></section>
+    <section><h2>Status: colour and word together</h2><div class="row" style="gap:12px 26px"><span class="st p">On program</span><span class="st w">Waiting 2 days</span><span class="st l">Waiting 23 days</span><span class="st d">Delivered</span></div></section>
+    <section><h2>Buttons and boxes</h2><div class="row"><span class="b main">${I.plus}New lot</span><span class="b">${I.down}Download</span><span class="box sel">All months${I.chev}</span><span class="box">${I.find}Search</span></div></section></div></div>`,
+};
+const at = { look: "ink", s: "lots" };
+const h = new URLSearchParams(location.hash.slice(1)); if (NOTE[h.get("look")]) at.look = h.get("look"); if (S[h.get("s")]) at.s = h.get("s");
+function draw() {
+  document.querySelectorAll("#looks button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === at.look)));
+  document.querySelectorAll("#screens button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.s === at.s)));
+  document.getElementById("note").innerHTML = NOTE[at.look];
+  const out = document.getElementById("out");
+  if (at.look === "all") {
+    out.innerHTML = `<div class="cmp">${[["ink", "1 Ink"], ["cobalt", "2 Cobalt"], ["madder", "3 Madder"]].map(([k, t]) => `<section><h2>${t}</h2><div class="clip"><div class="ui" data-look="${k}" style="width:1240px;min-height:0">${S[at.s]()}</div></div></section>`).join("")}</div>`;
+    out.querySelectorAll(".clip").forEach((c) => (c.firstElementChild.style.zoom = c.clientWidth / 1240));
+  } else out.innerHTML = `<div class="ui" data-look="${at.look}">${S[at.s]()}</div>`;
+  history.replaceState(null, "", `#look=${at.look}&s=${at.s}`);
+}
+document.querySelector(".pickbar").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.look) at.look = b.dataset.look; else at.s = b.dataset.s; draw(); });
+addEventListener("resize", () => at.look === "all" && draw());
+draw();
+</script>
+</body>
+</html>

@@ -12,3 +12,6 @@ wrangler.toml
 package.json
 package-lock.json
 _headers
+
+design
+.impeccable

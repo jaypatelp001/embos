@@ -5,6 +5,7 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 27 Dec 2026
 
+- v=2026-12-27e · repo — Added design/reference.html: three looks (Ink, Cobalt, Madder) on four screens for the owner to choose from. The app is not changed. `design` and `.impeccable` are never uploaded.
 - v=2026-12-27e · not live — Bold borders where they help: input boxes, buttons, tables, panels, windows, total rows, and a clear line where a new lot starts. Normal rows keep thin lines. Printed pages unchanged.
 - v=2026-12-27d · not live — Search box removed from the top bar. Search is on the start page (press the logo) and Ctrl+K. Phone keeps Search in the bottom bar.
 - v=2026-12-27c · not live — Search redesigned: matches on the left by kind (each with its own colour and name), the answer on the right at once. The answer starts with Came in, Waiting, On program, Delivered, Billed pieces. Tabs show one kind only. Plain words, no "bill line".
