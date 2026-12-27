@@ -5,6 +5,9 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 27 Dec 2026
 
+- v=2026-12-27c · not live — Search redesigned: matches on the left by kind (each with its own colour and name), the answer on the right at once. The answer starts with Came in, Waiting, On program, Delivered, Billed pieces. Tabs show one kind only. Plain words, no "bill line".
+- v=2026-12-27c · not live — Start page redesigned: big search box in the middle, ready to type, then the four sections with their pages as buttons (one click to any page). Keys on it are now Alt+1 to 4, because digits go into the search.
+- v=2026-12-27c · not live — Top bar shows a search box in place of the Find button.
 - v=2026-12-27b · not live — Left menu removed. Production, Lot update, Jobwork, Statements, Find and Backup are in the top bar, so every page uses the full width. Firm, month and import moved to the second row, next to the Production pages. Phone keeps the bottom bar. Alt+1 to 4 and Ctrl+K work as before.
 - v=2026-12-27a · not live — New look on every page: rounded corners, 8 text sizes (13 to 48 px, was 33), more even spacing, shorter page heads.
 - v=2026-12-27a · not live — Lot update fills the screen: counts, search and filters in one short bar, one scroll bar, better columns. A laptop (1366 x 680) shows 8 full lots, was 2. "No thread card" is now a small thread icon (hover shows the words). New lot uses the full width.

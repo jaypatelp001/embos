@@ -39,6 +39,8 @@ check("colour", S.query(ix, "coffee").colours.map((c) => c.no), ["2888"]);
 check("party page", [S.partyPage(ix, q.parties.length ? q.parties[0].key : ix.partyOf("romshay")) !== null, S.partyPage(ix, ix.partyOf("ROMSHAY")).pcsIn], [true, 72]);
 const c = S.checks(ix);
 check("checks", [c.less.map((r) => r.dno), c.more.map((r) => r.party), c.waiting.length], [["2888"], ["RACHIT FASHION"], 1]);
+const fl = S.flow([lot("F1", "A", "1", 100, { deliveries: [{ id: "d", date: "2026-10-03", work: 30, plain: 5, short: 0 }] }), lot("F2", "A", "1", 40, { khata: "", prog: "" }), lot("F3", "A", "1", 20, { deliveries: [{ id: "e", date: "2026-10-03", work: 20, plain: 0, short: 0 }] }), lot("F4", "A", "1", 7, { done: "return" }), lot("F5", "A", "1", "2 THAN")], data.jobwork.lines);
+check("where the pieces are", fl, { lots: 5, in: 167, waiting: 40, program: 65, delivered: 55, closed: 7, text: 1, billed: 72 });
 check("empty query", S.query(ix, "  ").designs, []);
 
 const lf = "C:/Users/jay/Downloads/LOT UPDATE 2026-27.xlsx", jd = "C:/Users/jay/Downloads/vihar";

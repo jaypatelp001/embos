@@ -1189,5 +1189,7 @@
     render, backupData, restoreData,
     /** Open one lot's window (from Find, js/search-ui.js). */
     open(id) { data = Lots.load(); openEdit(id); },
+    /** Lot register filtered to one design, party, challan or khata (from Search). */
+    find(q) { data = Lots.load(); ui.tab = "list"; ui.status = "all"; ui.month = ""; ui.khata = ""; ui.company = ""; ui.q = q; ui.limit = 300; render(); },
   };
 })();

@@ -1,5 +1,7 @@
 # EmbOS Find: search plan (26 Dec 2026)
 
+**Layout changed on 27 Dec 2026** (list left, answer right, also on the start page): see DESIGN.md. Section 4 below is the old layout.
+
 **Status:** all three phases built in `v=2026-12-26i`. Owner answered question 2: yes, "2887 LIGHT" shows under 2887. Question 1 (what is typed first) is still open; it only changes the order of result groups.
 
 One search box over Lot update, Jobwork and Thread cards. It only reads data: nothing new is saved and nothing is changed.

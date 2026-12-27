@@ -83,6 +83,22 @@
       lots: d.lots.length, lines: d.lines.length };
   }
 
+  /**
+   * Where the pieces of these lots are (owner, 27 Dec 2026): in = waiting + program + delivered + closed.
+   * A part delivery counts as delivered; the rest of that lot stays on program. A lot closed by its last delivery
+   * is delivered in full. Pieces typed as words cannot be counted (text = how many such lots).
+   */
+  function flow(lots, lines) {
+    const f = { lots: lots.length, in: 0, waiting: 0, program: 0, delivered: 0, closed: 0, text: 0, billed: (lines || []).reduce((a, l) => a + billed(l), 0) };
+    for (const l of lots) {
+      if (typeof l.pcs !== "number") { f.text++; continue; }
+      const st = Lots.status(l), sent = Math.min(l.pcs, Lots.deliveredPcs(l));
+      f.in += l.pcs;
+      if (st === "program") { f.delivered += sent; f.program += l.pcs - sent; } else f[st] += l.pcs;
+    }
+    return f;
+  }
+
   /** Jobworkers of a list of bill lines, biggest purchase first. */
   function workersOf(lines) {
     const m = new Map();
@@ -229,5 +245,5 @@
     return out;
   }
 
-  return { build, query, designPage, partyPage, workerPage, checks, baseDno };
+  return { build, query, flow, designPage, partyPage, workerPage, checks, baseDno };
 });

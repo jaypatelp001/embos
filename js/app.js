@@ -2880,30 +2880,32 @@
     pick.again = !!again; pick.busy = false;
     const h = new Date().getHours();
     $("#pickTitle").textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-    $("#pickDate").textContent = `${new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · choose where to start`;
+    $("#pickDate").textContent = `${new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}`;
+    if (window.Find) window.Find.startExamples(); // the words under the search box
     pickFigures();
     p.classList.toggle("again", pick.again);
     p.classList.remove("leaving", "gone");
     $("#pickClose").hidden = !pick.again;
     p.hidden = false;
     document.documentElement.classList.add("picking");
-    let last = "prod";
-    try { last = pick.again ? $(".app").dataset.sect || "prod" : localStorage.getItem("embos.lastSect") || "prod"; } catch (e) { /* first card */ }
-    const card = $(`#picker [data-pick="${last}"]`) || $("#picker [data-pick]");
-    setTimeout(() => card.focus({ preventScroll: true }), pick.again ? 0 : 60);
+    // Ready to type (owner, 27 Dec 2026). On a phone the box is not focused, so the keyboard stays down.
+    const first = matchMedia("(hover: hover)").matches ? $("#pickQ") : $("#pickTitle");
+    $("#pickQ").value = "";
+    setTimeout(() => { if (!document.querySelector("dialog[open]")) first.focus({ preventScroll: true }); }, pick.again ? 0 : 60);
   }
   function closePicker() {
     const p = $("#picker");
     p.hidden = true; p.classList.remove("leaving", "gone");
     document.documentElement.classList.remove("picking");
   }
-  function choosePick(key, x, y) {
+  window.closeStartPage = () => { if (!$("#picker").hidden) closePicker(); }; // Search opened something, js/search-ui.js
+  function choosePick(key, x, y, page) {
     if (pick.busy || !PICK_HASH[key]) return;
     pick.busy = true;
     try { localStorage.setItem("embos.lastSect", key); } catch (e) { /* not kept */ }
-    const p = $("#picker"), card = $(`#picker [data-pick="${key}"]`);
+    const p = $("#picker"), card = $(`#picker [data-pick="${key}"]`), hash = page || PICK_HASH[key];
     const still = pick.again || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-    const open = () => { if (location.hash !== PICK_HASH[key]) location.hash = PICK_HASH[key]; else go(PICK_HASH[key].slice(1)); };
+    const open = () => { if (location.hash !== hash) location.hash = hash; else go(hash.slice(1)); };
     if (still) { open(); closePicker(); return; }
     const r = card.getBoundingClientRect();
     p.style.setProperty("--fx", `${Math.round(x ?? r.left + r.width / 2)}px`);
@@ -2914,24 +2916,27 @@
     setTimeout(closePicker, 900);
   }
   $("#picker").addEventListener("click", (e) => {
+    const a = e.target.closest("[data-pick-page]");
+    if (a) { e.preventDefault(); choosePick(a.dataset.pickPage, e.clientX || undefined, e.clientY || undefined, a.getAttribute("href")); return; }
     const c = e.target.closest("[data-pick]");
     if (c) { choosePick(c.dataset.pick, e.clientX || undefined, e.clientY || undefined); return; }
     if (e.target.closest("#pickClose")) closePicker();
   });
   $("#picker").addEventListener("keydown", (e) => {
-    const cards = $$("#picker [data-pick]"), i = cards.indexOf(document.activeElement);
-    if (/^[1-4]$/.test(e.key) || ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Escape", "Tab", "Enter", " "].includes(e.key)) e.stopPropagation(); // the page under it must not act on these keys
-    if (/^[1-4]$/.test(e.key)) { e.preventDefault(); choosePick(cards[Number(e.key) - 1].dataset.pick); return; }
-    if (["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(e.key)) {
+    const cards = $$("#picker [data-pick]"), i = cards.indexOf(document.activeElement), typing = e.target.id === "pickQ";
+    if (e.ctrlKey || e.metaKey) return; // Ctrl+K opens Search
+    e.stopPropagation(); // the page under it must not act on these keys
+    if (e.altKey && /^Digit[1-4]$/.test(e.code)) { e.preventDefault(); choosePick(cards[Number(e.code.slice(5)) - 1].dataset.pick); return; }
+    if (e.key === "Escape") { e.preventDefault(); if (pick.again) closePicker(); return; }
+    if (typing ? e.key === "ArrowDown" : i >= 0 && ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(e.key)) {
       e.preventDefault();
-      const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
-      cards[(Math.max(0, i) + d + cards.length) % cards.length].focus();
+      if (!typing && e.key === "ArrowUp") { $("#pickQ").focus(); return; }
+      cards[typing ? 0 : (i + (e.key === "ArrowLeft" ? -1 : 1) + cards.length) % cards.length].focus();
       return;
     }
-    if (e.key === "Escape") { e.preventDefault(); if (pick.again) closePicker(); return; }
     if (e.key === "Tab") { // keep focus inside the start page
-      const f = $$("#picker button:not([hidden])"), a = f.indexOf(document.activeElement);
-      e.preventDefault(); f[(a + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      const f = $$("#picker input, #picker button:not([hidden]), #picker a"), at = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(at + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
     }
   });
   $(".rail-logo").addEventListener("click", (e) => { e.preventDefault(); openPicker(true); });

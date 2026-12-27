@@ -408,3 +408,13 @@ Replaces "Section rail" and "Top bar shell" above.
 - **Smaller windows:** up to 1290px the save status hides unless there is a problem; up to 1100px Production page icons hide; up to 1000px the firm shows only its badge and import only its icon.
 - **Phone (820px or less):** the same buttons are the bottom bar.
 - The markup keeps the names `rail`, `#sectSwitch`, `#railFind`, `#railBackup`, because the scripts use them.
+
+## Start page and Search (27 Dec 2026, owner)
+
+Replaces "Start page (20 Dec 2026)" above.
+
+- **Start page:** beige ground, greeting, one white search box (68px, ink border), example words from the browser's own data, then four section cards. A card opens its section; the page buttons in it open that page. No route line, no numbers on cards.
+- **Search window:** box on top, tabs by kind, list left (up to 390px), answer right. The best match is answered at once, so nothing must be opened to read it. On a phone the answer covers the list, with "Back to results".
+- **Kinds and colours (`.fk-*`):** Design amber-brown, Party blue, Party challan petrol, Bill and Job challan green, Khata / jobworker violet, Thread colour pink, Note grey, Statement plum. The name is always written, colour is never the only sign.
+- **Answer order:** kind and name, main button, piece flow (Came in, Waiting, On program, Delivered, Billed), then tables. Links inside open another answer; Back returns.
+- **Words:** say "Bills", "Lots", "Came in". Do not use "bill line" or join facts with dots.

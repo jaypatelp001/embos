@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0c1322">
   <meta name="description" content="Embroidery production entry, machine sheets and operator bonus dashboard.">
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=2026-12-27b">
+  <link rel="stylesheet" href="css/styles.css?v=2026-12-27c">
 </head>
 <body>
   <!-- Icons: Phosphor duotone 2.1.1 (MIT, LICENSE-phosphor.txt), owner 26 Dec 2026. .ph2 = the second tone. -->
@@ -70,44 +70,33 @@
       </header>
       <div class="pick-hello">
         <h1 id="pickTitle">Good morning</h1>
-        <p id="pickDate">Choose where to start</p>
+        <p id="pickDate"></p>
+      </div>
+      <!-- Search on the start page (owner, 27 Dec 2026): the first letter opens the results, js/search-ui.js -->
+      <div class="pick-find">
+        <label class="pick-box"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-magnifying-glass"/></svg><span class="sr-only">Search</span>
+          <input id="pickQ" type="search" placeholder="Search a design, party, challan or bill number" autocomplete="off" spellcheck="false"></label>
+        <div class="pick-try" id="pickTry"></div>
       </div>
       <div class="pick-row" id="pickRow">
-      <button type="button" class="pick-card" data-pick="prod" style="--c:#1d3e8a" aria-describedby="pickFig-prod">
-        <span class="pick-ghost" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16h.01"/><path d="M16 16h.01"/><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M8 16h.01"/></svg></span>
-        <span class="pick-top"><span class="pick-ico"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-factory"/></svg></span><kbd aria-hidden="true">1</kbd></span>
-        <span class="pick-name">Production</span>
-        <span class="pick-what">Machine sheets, bonus and salary of both firms</span>
-        <span class="pick-route" id="pickFig-prod" aria-label="Pages: Dashboard, Machine sheets, Salary, Staff &amp; Rates"><span class="pick-stop"><i aria-hidden="true"></i>Dashboard</span><span class="pick-stop"><i aria-hidden="true"></i>Sheets</span><span class="pick-stop"><i aria-hidden="true"></i>Salary</span><span class="pick-stop"><i aria-hidden="true"></i>Rates</span></span>
-        <span class="pick-go">Open Production<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
-      </button>
-      <button type="button" class="pick-card" data-pick="lots" style="--c:#0f4c5c" aria-describedby="pickFig-lots">
-        <span class="pick-ghost" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></svg></span>
-        <span class="pick-top"><span class="pick-ico"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-package"/></svg></span><kbd aria-hidden="true">2</kbd></span>
-        <span class="pick-name">Lot update</span>
-        <span class="pick-what">Lots in, program, delivery and thread cards</span>
-        <span class="pick-route" id="pickFig-lots" aria-label="Pages: Lot register, Waiting, Delivery, Thread cards"><span class="pick-stop"><i aria-hidden="true"></i>Register</span><span class="pick-stop"><i aria-hidden="true"></i>Waiting</span><span class="pick-stop"><i aria-hidden="true"></i>Delivery</span><span class="pick-stop"><i aria-hidden="true"></i>Cards</span></span>
-        <span class="pick-go">Open Lot update<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
-      </button>
-      <button type="button" class="pick-card" data-pick="jobs" style="--c:#1e5b3a" aria-describedby="pickFig-jobs">
-        <span class="pick-ghost" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/><path d="M2 12h20"/><path d="M10 12v2h4v-2"/></svg></span>
-        <span class="pick-top"><span class="pick-ico"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-receipt"/></svg></span><kbd aria-hidden="true">3</kbd></span>
-        <span class="pick-name">Jobwork</span>
-        <span class="pick-what">Jobwork books as sheets, sale and purchase</span>
-        <span class="pick-route" id="pickFig-jobs" aria-label="Pages: Dashboard, Sheet"><span class="pick-stop"><i aria-hidden="true"></i>Dashboard</span><span class="pick-stop"><i aria-hidden="true"></i>Sheet</span></span>
-        <span class="pick-go">Open Jobwork<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
-      </button>
-      <button type="button" class="pick-card" data-pick="bank" style="--c:#5b2a4e" aria-describedby="pickFig-bank">
-        <span class="pick-ghost" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/></svg></span>
-        <span class="pick-top"><span class="pick-ico"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-bank"/></svg></span><kbd aria-hidden="true">4</kbd></span>
-        <span class="pick-name">Statements</span>
-        <span class="pick-what">Bank statements of each company, deposit and withdraw</span>
-        <span class="pick-route" id="pickFig-bank" aria-label="Pages: Dashboard, Sheet"><span class="pick-stop"><i aria-hidden="true"></i>Dashboard</span><span class="pick-stop"><i aria-hidden="true"></i>Sheet</span></span>
-        <span class="pick-go">Open Statements<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
-      </button>
-        <span class="pick-stitch" aria-hidden="true"></span>
+        <article class="pick-card" style="--c:#1d3e8a">
+          <button type="button" class="pick-main" data-pick="prod"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-factory"/></svg><b>Production</b><span>Machine sheets, bonus and salary of both firms</span></button>
+          <nav class="pick-pages" aria-label="Production pages"><a href="#dashboard" data-pick-page="prod">Dashboard</a><a href="#sheets" data-pick-page="prod">Machine sheets</a><a href="#salary" data-pick-page="prod">Salary</a><a href="#rates" data-pick-page="prod">Staff &amp; Rates</a></nav>
+        </article>
+        <article class="pick-card" style="--c:#0f4c5c">
+          <button type="button" class="pick-main" data-pick="lots"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-package"/></svg><b>Lot update</b><span>Lots that came in, program and delivery</span></button>
+          <nav class="pick-pages" aria-label="Lot update pages"><a href="#lots/list" data-pick-page="lots">Lot register</a><a href="#lots/new" data-pick-page="lots">New lot</a><a href="#lots/wait" data-pick-page="lots">Waiting</a><a href="#lots/del" data-pick-page="lots">Delivery</a><a href="#cards/make" data-pick-page="lots">Thread cards</a></nav>
+        </article>
+        <article class="pick-card" style="--c:#1e5b3a">
+          <button type="button" class="pick-main" data-pick="jobs"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-receipt"/></svg><b>Jobwork</b><span>Bills to parties and work bought</span></button>
+          <nav class="pick-pages" aria-label="Jobwork pages"><a href="#jobs/year" data-pick-page="jobs">Dashboard</a><a href="#jobs/sheet" data-pick-page="jobs">Sheet</a></nav>
+        </article>
+        <article class="pick-card" style="--c:#5b2a4e">
+          <button type="button" class="pick-main" data-pick="bank"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-bank"/></svg><b>Statements</b><span>Bank deposit and withdraw of each company</span></button>
+          <nav class="pick-pages" aria-label="Statements pages"><a href="#bank/dash" data-pick-page="bank">Dashboard</a><a href="#bank/sheet" data-pick-page="bank">Sheet</a></nav>
+        </article>
       </div>
-      <p class="pick-keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> to open · the EmbOS logo at the top left brings you back here</p>
+      <p class="pick-keys"><kbd>Alt</kbd> + <kbd>1</kbd> to <kbd>4</kbd> opens a section. The EmbOS logo at the top left brings you back here.</p>
     </div>
     <span class="pick-flood" aria-hidden="true"></span>
   </div>
@@ -125,7 +114,7 @@
         <button type="button" class="rail-btn" data-sect="bank" aria-pressed="false" title="Statements (Alt+4)"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-bank"/></svg><span>Statements</span></button>
       </div>
       <div class="rail-foot">
-        <button type="button" class="rail-btn" id="railFind" title="Find in lots, jobwork, statements and thread cards (Ctrl+K)"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-magnifying-glass"/></svg><span>Find</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+        <button type="button" class="rail-btn" id="railFind" title="Search lots, jobwork, statements and thread cards (Ctrl+K)"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-magnifying-glass"/></svg><span>Search<i> design, party, challan or bill</i></span><kbd aria-hidden="true">Ctrl K</kbd></button>
         <button type="button" class="rail-btn rail-backup" id="railBackup" aria-expanded="false" aria-controls="backupPop" title="Backup"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-database"/></svg><span>Backup</span></button>
         <div class="rail-pop" id="backupPop" role="dialog" aria-label="Backup" hidden>
           <div class="rail-pop-head"><b>Backup</b><span>Keep a copy of all data: production, lots, jobwork, statements and thread cards.</span></div>
@@ -1208,35 +1197,42 @@
   <div id="printArea" class="print-area" aria-hidden="true"></div>
 
   <!-- ============ FIND (owner, 26 Dec 2026): one search over Lot update, Jobwork and Thread cards ============ -->
-  <dialog class="fd-dlg" id="findDlg" aria-label="Find">
+  <!-- Search (owner, 27 Dec 2026): left = what matches, right = the answer. js/search-ui.js -->
+  <dialog class="fd-dlg" id="findDlg" aria-label="Search">
     <div class="fd-head">
-      <button type="button" class="fd-key" id="fdBack" hidden>&lsaquo; Back</button>
-      <svg class="fd-glass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.7-3.7"/></svg>
-      <input id="fdQ" type="search" placeholder="Design, party, challan, bill, khata, colour" aria-label="Find" autocomplete="off" spellcheck="false">
-      <button type="button" class="fd-key" id="fdClose" aria-label="Close">Esc</button>
+      <label class="fd-box"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-magnifying-glass"/></svg><span class="sr-only">Search</span>
+        <input id="fdQ" type="search" placeholder="Search a design, party, challan or bill number" autocomplete="off" spellcheck="false">
+        <button type="button" class="fd-clear" id="fdClear" hidden>Clear</button></label>
+      <button type="button" class="btn" id="fdClose">Close</button>
     </div>
-    <div class="fd-body" id="fdBody"></div>
-    <p class="fd-keys" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> back</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd> from anywhere</span></p>
+    <div class="fd-tabs" id="fdTabs" role="group" aria-label="Show only" hidden></div>
+    <div class="fd-body">
+      <div class="fd-list" id="fdList"></div>
+      <div class="fd-side">
+        <button type="button" class="fd-back" id="fdBack" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Back</span></button>
+        <div class="fd-answer" id="fdAnswer" aria-live="polite"></div>
+      </div>
+    </div>
   </dialog>
 
-  <script src="js/firm.js?v=2026-12-27b"></script>
+  <script src="js/firm.js?v=2026-12-27c"></script>
   <script src="js/vendor/xlsx.full.min.js"></script><!-- SheetJS 0.18.5 (Apache-2.0), kept locally so Excel export works offline -->
-  <script src="js/engine.js?v=2026-12-27b"></script>
-  <script src="js/store.js?v=2026-12-27b"></script>
-  <script src="js/seed-june-2026.js?v=2026-12-27b"></script>
-  <script src="js/export.js?v=2026-12-27b"></script>
-  <script src="js/import.js?v=2026-12-27b"></script>
-  <script src="js/sync.js?v=2026-12-27b"></script>
-  <script src="js/cards.js?v=2026-12-27b"></script>
-  <script src="js/cards-ui.js?v=2026-12-27b"></script>
-  <script src="js/lots.js?v=2026-12-27b"></script>
-  <script src="js/lots-ui.js?v=2026-12-27b"></script>
-  <script src="js/jobwork.js?v=2026-12-27b"></script>
-  <script src="js/jobwork-ui.js?v=2026-12-27b"></script>
-  <script src="js/statement.js?v=2026-12-27b"></script>
-  <script src="js/statement-ui.js?v=2026-12-27b"></script>
-  <script src="js/search.js?v=2026-12-27b"></script>
-  <script src="js/search-ui.js?v=2026-12-27b"></script>
-  <script src="js/app.js?v=2026-12-27b"></script>
+  <script src="js/engine.js?v=2026-12-27c"></script>
+  <script src="js/store.js?v=2026-12-27c"></script>
+  <script src="js/seed-june-2026.js?v=2026-12-27c"></script>
+  <script src="js/export.js?v=2026-12-27c"></script>
+  <script src="js/import.js?v=2026-12-27c"></script>
+  <script src="js/sync.js?v=2026-12-27c"></script>
+  <script src="js/cards.js?v=2026-12-27c"></script>
+  <script src="js/cards-ui.js?v=2026-12-27c"></script>
+  <script src="js/lots.js?v=2026-12-27c"></script>
+  <script src="js/lots-ui.js?v=2026-12-27c"></script>
+  <script src="js/jobwork.js?v=2026-12-27c"></script>
+  <script src="js/jobwork-ui.js?v=2026-12-27c"></script>
+  <script src="js/statement.js?v=2026-12-27c"></script>
+  <script src="js/statement-ui.js?v=2026-12-27c"></script>
+  <script src="js/search.js?v=2026-12-27c"></script>
+  <script src="js/search-ui.js?v=2026-12-27c"></script>
+  <script src="js/app.js?v=2026-12-27c"></script>
 </body>
 </html>
