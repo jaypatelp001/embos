@@ -3,6 +3,15 @@
 Every change, newest first, in plain words. One line per change.
 Each entry says the date, the version (the `v=` tag in index.html) and whether it is live.
 
+## 27 Dec 2026
+
+- v=2026-12-27a · not live — New look on every page: rounded corners, 8 text sizes (13 to 48 px, was 33), more even spacing, shorter page heads.
+- v=2026-12-27a · not live — Lot update fills the screen: counts, search and filters in one short bar, one scroll bar, better columns. A laptop (1366 x 680) shows 8 full lots, was 2. "No thread card" is now a small thread icon (hover shows the words). New lot uses the full width.
+- v=2026-12-27a · not live — Dashboard, Jobwork and Statements filters take less height.
+- v=2026-12-27a · not live — Fixed: New entry opened with a blank cover over it (start page style had the same name, since the start page was added).
+- v=2026-12-27a · not live — Fixed: Staff & Rates, the total column covered the 2+ operators boxes on a laptop.
+- Printed thread card, machine sheet PDF and Upaad slip are unchanged.
+
 ## 26 Dec 2026
 
 - v=2026-12-26u · repo — Commit email set to the Vercel account's, because Vercel blocked the upload (see GIT.md).

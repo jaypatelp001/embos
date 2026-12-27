@@ -387,3 +387,14 @@ The row just saved stays lit: amber-soft fill with amber hairlines top and botto
 - Owner, 25 Dec 2026: page renamed **Dashboard**. Filter bar adds Party, Jobworker and Work selects; active filters show as amber tags in the title line ("All companies [MANSI] FY 2026–27"). With Jobworker or Work on, Purchase is only that work and Sale is captioned "of the bills with this work". A **Jobworkers** panel (ranked, ink k1 track) stacks under Companies. Every list row (company, kind, jobworker, party) is a toggle filter: amber-soft fill and a 2px amber under-rule when chosen.
 - Owner, 25 Dec 2026 (later): Purchase by kind panel removed; the chart is "Sale by month" (one green bar per month). Choosing a party opens a **Ledger** panel under the figure strip: one block per firm (2px ink rule, sticky firm head with the ruled company code), bill lines oldest first, a green-soft firm total, and an ink grand total pinned at the bottom.
 
+## Rounded look and full screen (27 Dec 2026, owner)
+
+This replaces the "square corners" rules above. The last section of `css/styles.css` holds it.
+
+- **Corners:** `--r-s` 6px (tags, small boxes), `--r` 10px (buttons, inputs, segments), `--r-m` 12px (panels, tables), `--r-l` 16px (windows). Status marks and counts are pills. Machine sheet cells stay square.
+- **Text on screen:** 13, 15, 17, 20, 24, 28, 36, 48 px only. Phone bottom bar labels are 11px. Printed pages (`.tk .tc .pc- .p- .pu-`) keep their own sizes.
+- **Page head:** 28px title, no rule under it. 24px on short screens.
+- **Focus:** ink border with a 3px amber ring.
+- **Full-screen tables:** add class `fill` to a `.page`. Its parts keep their height, the table takes the rest, and only the table scrolls (from 821px wide and 520px high).
+- **Short screens (800px high or less):** smaller head, 44px rows, no key hints.
+- **Class names:** do not style a bare common word such as `.pick`; the start page once covered New entry that way. Use `div.pick` or an id.

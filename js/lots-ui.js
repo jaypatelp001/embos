@@ -62,7 +62,7 @@
   const Cards = window.Cards;
   const cardsData = () => (Cards ? Cards.load() : null);
   /** "No thread card" next to a D. No. that is not in Thread cards yet (cd = Cards.load(), once per table). */
-  const tcBadge = (l, cd) => (cd && l.dno && !Cards.get(cd, l.dno) ? `<span class="lt-notc" title="Design ${esc(l.dno)} is not in Thread cards yet. Add it from Program.">No thread card</span>` : "");
+  const tcBadge = (l, cd) => (cd && l.dno && !Cards.get(cd, l.dno) ? `<span class="lt-notc" title="Design ${esc(l.dno)} is not in Thread cards yet. Add it from Program."><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-yarn"/></svg><span class="sr-only">No thread card</span></span>` : "");
   const statusChip = (l) => {
     const st = Lots.status(l);
     if (st === "closed") return `<span class="lt-chip lt-closed">${esc(Lots.DONE[l.done])}</span>`;
@@ -123,6 +123,7 @@
         + `<a class="btn btn-primary" href="#lots/new">${ICON.plus}New lot</a>`;
     $$(".nav-lots [data-ltab]").forEach((a) => a.classList.toggle("active", a.dataset.ltab === ui.tab));
     $("#ltKeys").innerHTML = KEY_HINT[ui.tab] || "";
+    $("#page-lots").classList.toggle("fill", ui.tab !== "new"); // table pages fill the window, one scroll bar (owner, 27 Dec 2026)
     $("#ltList").hidden = ui.tab !== "list"; $("#ltNew").hidden = ui.tab !== "new"; $("#ltWait").hidden = ui.tab !== "wait"; $("#ltDel").hidden = ui.tab !== "del"; $("#ltSum").hidden = ui.tab !== "sum";
     if (ui.tab === "list") renderList();
     if (ui.tab === "new") renderNew();
@@ -148,14 +149,14 @@
     // Build the frame once so the search box keeps focus while typing; redraw only the parts.
     if (!$("#ltTable", box)) {
       box.innerHTML = `
-        <div class="lt-kpis" id="ltKpis" role="group" aria-label="Show lots by status"></div>
-        <div class="lt-tools card">
+        <div class="lt-topbar">
+          <div class="lt-kpis" id="ltKpis" role="group" aria-label="Show lots by status"></div>
           <label class="lt-search">${ICON.search}<span class="sr-only">Search</span>
-            <input class="input" id="ltQ" type="search" placeholder="Search party, PO, design, khata or note" autocomplete="off"></label>
-          <label class="lt-sel"><span>Month</span><select class="input" id="ltMonth"></select></label>
-          <label class="lt-sel"><span>Khata</span><select class="input" id="ltKhata"></select></label>
-          <label class="lt-sel"><span>Company</span><select class="input" id="ltCompany"></select></label>
-          <button type="button" class="quick-btn" id="ltClear" hidden>Clear filters</button>
+            <input class="input" id="ltQ" type="search" placeholder="Search party, challan, design, khata or note" autocomplete="off"></label>
+          <select class="input lt-pick" id="ltMonth" aria-label="Month"></select>
+          <select class="input lt-pick" id="ltKhata" aria-label="Khata"></select>
+          <select class="input lt-pick" id="ltCompany" aria-label="Company"></select>
+          <button type="button" class="quick-btn" id="ltClear" hidden>Clear</button>
         </div>
         <div class="lt-table-wrap card"><table class="lt-table" id="ltTable"></table></div>`;
     }
@@ -170,10 +171,10 @@
   function drawList() {
     const base = Lots.filter(data, listFilter({ status: "all" }));
     const s = Lots.summary(base);
-    const tile = (key, label, x, sub) => `<button type="button" class="lt-kpi lt-k-${key}" data-status="${key}" aria-pressed="${ui.status === key}">
-      <span class="lt-k-label">${label}</span><span class="lt-k-value">${num(x.lots)}</span><span class="lt-k-sub">${sub}</span></button>`;
+    const tile = (key, label, x, sub) => `<button type="button" class="lt-kpi lt-k-${key}" data-status="${key}" aria-pressed="${ui.status === key}" title="${esc(sub)}">
+      <span class="lt-k-label">${label}</span><span class="lt-k-value">${num(x.lots)}</span><span class="sr-only">${sub}</span></button>`;
     const oldest = base.filter((l) => Lots.status(l) === "waiting").reduce((m, l) => Math.max(m, Lots.daysWaited(l, todayIso())), 0);
-    $("#ltKpis").innerHTML = tile("all", "All lots", s, `${num(s.pcs)} pcs`)
+    $("#ltKpis").innerHTML = tile("all", "All", s, `${num(s.pcs)} pcs`)
       + tile("waiting", "Waiting", s.waiting, s.waiting.lots ? `${num(s.waiting.pcs)} pcs · oldest ${plural(oldest, "day")}` : "nothing waiting")
       + tile("program", "On program", s.program, `${num(s.program.pcs)} pcs`)
       + tile("delivered", "Delivered", s.delivered, `${num(s.delivered.pcs)} pcs`)
