@@ -403,7 +403,7 @@ This replaces the "square corners" rules above. The last section of `css/styles.
 
 Replaces "Section rail" and "Top bar shell" above.
 
-- **Computer:** two rows, no left menu. Row 1 (dark #0c1322): logo (start page), four sections, Find, Backup. The open section is filled with its colour and an amber edge. Row 2 (light): pages of the open section; at the right firm, month and import (Production only) and save status.
+- **Computer:** two rows, no left menu. Row 1 (dark #0c1322): logo (start page, with Search), four sections, Backup. No search here; Ctrl+K also opens it. The open section is filled with its colour and an amber edge. Row 2 (light): pages of the open section; at the right firm, month and import (Production only) and save status.
 - **Why:** row 1 was half empty, so the sections fit without extra height. All sections stay visible and one click away; a menu button would need two.
 - **Smaller windows:** up to 1290px the save status hides unless there is a problem; up to 1100px Production page icons hide; up to 1000px the firm shows only its badge and import only its icon.
 - **Phone (820px or less):** the same buttons are the bottom bar.

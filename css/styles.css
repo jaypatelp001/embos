@@ -3289,10 +3289,6 @@ svg.ph { fill: currentColor !important; stroke: none !important; }
   .side .side-foot .input { width: 160px; }
 
   .side .rail-foot { grid-column: 1 / -1; grid-row: 1; justify-self: end; position: relative; display: flex; gap: 6px; margin: 0; padding: 0; border: 0; }
-  .side #railFind { background: rgba(255, 255, 255, .1); color: #fff; }
-  .side #railFind:hover { background: rgba(255, 255, 255, .18); }
-  .side #railFind svg.ph { width: 20px; height: 20px; padding: 0; background: none; color: var(--amber); --ic2: var(--amber); --ic2-o: .3; }
-  .side #railFind kbd { display: inline; margin-left: 4px; font: inherit; font-size: 13px; font-weight: 600; color: #b9c3d6; }
   .side .rail-backup { padding-inline: 10px; }
   .side .rail:has(#backupInfo.warn) .rail-backup::after { top: 6px; right: auto; left: 26px; border-radius: 50%; box-shadow: 0 0 0 2px #0c1322; }
   .side .rail-pop { top: calc(100% + 10px); bottom: auto; left: auto; right: 0; width: 320px; transform-origin: right top; animation: none; z-index: 60; }
@@ -3308,7 +3304,6 @@ svg.ph { fill: currentColor !important; stroke: none !important; }
 }
 @media (min-width: 821px) and (max-width: 1000px) {
   .side .rail-btn { padding-inline: 10px; gap: 6px; }
-  .side #railFind kbd { display: none; }
   .side .side-foot .btn-link { width: 40px; padding-inline: 11px; overflow: hidden; font-size: 0; }
 }
 @media (min-width: 821px) and (max-height: 800px) {
@@ -3492,15 +3487,9 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
 .fa-start > .fa-tip { margin: 16px 2px 0; }
 :is(.fd-item, .fd-tab, .fd-more, .fd-clear, .fd-back, .fa-open, .fa-link, .fa-ex, .fa-more):focus-visible { outline: 3px solid var(--amber); outline-offset: 1px; }
 
-/* the top bar shows a search box, not a button named Find */
+/* no search in the top bar (owner, 27 Dec 2026): it is on the start page (logo) and Ctrl+K. Phone keeps it in the bottom bar. */
 .rail-btn i { font-style: normal; }
-@media (min-width: 821px) {
-  .side #railFind { justify-content: flex-start; background: #fff; color: var(--muted); font-weight: 600; }
-  .side #railFind:hover { background: #fff; color: var(--ink); }
-  .side #railFind svg.ph { color: var(--ink); --ic2-o: .6; }
-  .side #railFind kbd { margin-left: 14px; padding: 1px 7px; border-radius: 5px; background: var(--ground); color: var(--ink-2); }
-}
-@media (max-width: 1100px) { .side #railFind i { display: none; } }
+@media (min-width: 821px) { .side #railFind { display: none; } }
 
 @media (max-width: 820px) {
   .rail-btn i { display: none; }
