@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0c1322">
   <meta name="description" content="Embroidery production entry, machine sheets and operator bonus dashboard.">
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=2026-12-27i">
+  <link rel="stylesheet" href="css/styles.css?v=2026-12-27j">
 </head>
 <body>
   <!-- Icons: Phosphor duotone 2.1.1 (MIT, LICENSE-phosphor.txt), owner 26 Dec 2026. .ph2 = the second tone. -->
@@ -93,7 +93,7 @@
         </article>
         <article class="pick-card" style="--c:#5b2a4e">
           <button type="button" class="pick-main" data-pick="bank"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-bank"/></svg><b>Statements</b><span>Bank deposit and withdraw of each company</span></button>
-          <nav class="pick-pages" aria-label="Statements pages"><a href="#bank/dash" data-pick-page="bank">Dashboard</a><a href="#bank/sheet" data-pick-page="bank">Sheet</a></nav>
+          <nav class="pick-pages" aria-label="Statements pages"><a href="#bank/dash" data-pick-page="bank">Dashboard</a><a href="#bank/sheet" data-pick-page="bank">Sheet</a><a href="#bank/due" data-pick-page="bank">Outstanding</a></nav>
         </article>
       </div>
       <p class="pick-keys"><kbd>Alt</kbd> + <kbd>1</kbd> to <kbd>4</kbd> opens a section. The EmbOS logo at the top left brings you back here.</p>
@@ -221,6 +221,10 @@
         <a href="#bank/sheet" data-stab="sheet" class="nav-link" title="Key 2">
           <svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-table"/></svg>
           <span class="nav-text">Sheet</span><span class="nav-count" id="stCount"></span>
+        </a>
+        <a href="#bank/due" data-stab="due" class="nav-link" title="Key 3">
+          <svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-hourglass-medium"/></svg>
+          <span class="nav-text">Outstanding</span>
         </a>
       </nav>
       </div>
@@ -635,6 +639,7 @@
         </header>
         <div class="lt-panel" id="stDash"></div>
         <div class="lt-panel" id="stSheet" hidden></div>
+        <div class="lt-panel" id="stDue" hidden></div>
         <p class="lt-keys" id="stKeys" aria-hidden="true"></p>
       </section>
       <dialog class="lt-dlg st-dlg" id="stDlg" aria-labelledby="stDlgTitle">
@@ -642,6 +647,9 @@
       </dialog>
       <dialog class="lt-dlg st-dlg" id="stImpDlg" aria-labelledby="stImpTitle">
         <div class="lt-dlg-in" id="stImpBody"></div>
+      </dialog>
+      <dialog class="lt-dlg st-dlg od-dlg" id="stDueDlg" aria-labelledby="stDueTitle">
+        <form method="dialog" class="lt-dlg-in" id="stDueForm" autocomplete="off" novalidate></form>
       </dialog>
       <input type="file" id="stFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
       <datalist id="stParties"></datalist>
@@ -1215,24 +1223,24 @@
     </div>
   </dialog>
 
-  <script src="js/firm.js?v=2026-12-27i"></script>
+  <script src="js/firm.js?v=2026-12-27j"></script>
   <script src="js/vendor/xlsx.full.min.js"></script><!-- SheetJS 0.18.5 (Apache-2.0), kept locally so Excel export works offline -->
-  <script src="js/engine.js?v=2026-12-27i"></script>
-  <script src="js/store.js?v=2026-12-27i"></script>
-  <script src="js/seed-june-2026.js?v=2026-12-27i"></script>
-  <script src="js/export.js?v=2026-12-27i"></script>
-  <script src="js/import.js?v=2026-12-27i"></script>
-  <script src="js/sync.js?v=2026-12-27i"></script>
-  <script src="js/cards.js?v=2026-12-27i"></script>
-  <script src="js/cards-ui.js?v=2026-12-27i"></script>
-  <script src="js/lots.js?v=2026-12-27i"></script>
-  <script src="js/lots-ui.js?v=2026-12-27i"></script>
-  <script src="js/jobwork.js?v=2026-12-27i"></script>
-  <script src="js/jobwork-ui.js?v=2026-12-27i"></script>
-  <script src="js/statement.js?v=2026-12-27i"></script>
-  <script src="js/statement-ui.js?v=2026-12-27i"></script>
-  <script src="js/search.js?v=2026-12-27i"></script>
-  <script src="js/search-ui.js?v=2026-12-27i"></script>
-  <script src="js/app.js?v=2026-12-27i"></script>
+  <script src="js/engine.js?v=2026-12-27j"></script>
+  <script src="js/store.js?v=2026-12-27j"></script>
+  <script src="js/seed-june-2026.js?v=2026-12-27j"></script>
+  <script src="js/export.js?v=2026-12-27j"></script>
+  <script src="js/import.js?v=2026-12-27j"></script>
+  <script src="js/sync.js?v=2026-12-27j"></script>
+  <script src="js/cards.js?v=2026-12-27j"></script>
+  <script src="js/cards-ui.js?v=2026-12-27j"></script>
+  <script src="js/lots.js?v=2026-12-27j"></script>
+  <script src="js/lots-ui.js?v=2026-12-27j"></script>
+  <script src="js/jobwork.js?v=2026-12-27j"></script>
+  <script src="js/jobwork-ui.js?v=2026-12-27j"></script>
+  <script src="js/statement.js?v=2026-12-27j"></script>
+  <script src="js/statement-ui.js?v=2026-12-27j"></script>
+  <script src="js/search.js?v=2026-12-27j"></script>
+  <script src="js/search-ui.js?v=2026-12-27j"></script>
+  <script src="js/app.js?v=2026-12-27j"></script>
 </body>
 </html>

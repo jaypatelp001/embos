@@ -452,3 +452,10 @@ Replaces "Start page (20 Dec 2026)" above.
 - Extra upaad is worked out from the shifts and upaad of the earlier months, never stored. Correcting a shift, a day rate or an upaad corrects every later month (`carryInto` and `settle` in store.js).
 - Amber means money moved from another month ("₹10,000 extra from June"). Red means more than the pay ("₹10,000 goes to July"). The month is always named.
 - Giving more than the pay left asks once, with the extra amount and the month it will be cut from.
+
+## Outstanding (27 Dec 2026, owner)
+
+- Same page shape as the Statements dashboard: company tiles, then one sum (Billed − Received − Less = Outstanding).
+- **The app suggests, the user decides.** Bill numbers in the statement often do not match Jobwork ("4*10"), so a deposit pays a bill only after a tick. Only names and numbers are compared; Jobwork data is never changed.
+- Deposits without bills wait in a green box above the list. Parties open in place to their bills. Paid bills show which deposit paid them; a click opens it to change.
+- Data in the statement store: `pays`, `hand`, `skip`, `old` (see `empty` in statement.js). `outstanding()` works everything out; no totals are stored.

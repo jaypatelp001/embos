@@ -3783,3 +3783,74 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
 .dash.sal .adv-carry { display: block; color: var(--amber-ink); }
 .dash.sal .adv-next { display: block; font-size: 13px; font-weight: 650; color: var(--red-ink); white-space: nowrap; }
 @media (max-width: 520px) { .adv-dlg-figs div:nth-child(3):nth-last-child(2), .adv-dlg-figs div:nth-child(4) { padding-inline: 8px; } }
+
+/* ---------- Statements, Outstanding (owner, 27 Dec 2026): Billed − Received − Less = Outstanding ---------- */
+.od-inbox .btn-sm, .od-act .btn-sm { white-space: nowrap; }
+.od-deps, .od-list { margin: 0; padding: 0; list-style: none; }
+.od-deps li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto auto; align-items: center; gap: 8px 20px; padding: 10px 20px; }
+.od-deps li + li, .od-party + .od-party { border-top: 1px solid var(--rule); }
+.od-deps small, .od-bills small, .od-pick small, .od-gap small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+.od-deps small.yes { color: var(--in); font-weight: 650; }
+.od-when { font-weight: 650; }
+.od-who b { font-size: 17px; font-variation-settings: var(--narrow); }
+.od-amt { font-size: 20px; font-variation-settings: var(--condensed); font-variant-numeric: tabular-nums; color: var(--in); text-align: right; }
+.od-do, .od-act { display: flex; gap: 8px; justify-content: flex-end; }
+.od-deps.off { background: var(--sheet); border-top: 1px solid var(--rule); } .od-deps.off .od-amt { color: var(--muted); }
+.od-more { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 8px 20px; border-top: 1px solid var(--rule); }
+.od-seg { border-color: transparent; }
+.od-seg button { min-width: 96px; }
+.bk-ph .input { width: 240px; max-width: 50%; border-color: transparent; }
+.od-head { display: grid; grid-template-columns: 22px minmax(0, 1.2fr) minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 8px 20px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.od-head svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.od-head b { font-size: 17px; font-variation-settings: var(--narrow); overflow-wrap: anywhere; }
+.od-head span { font-size: 15px; color: var(--ink-2); }
+.od-head strong { font-size: 24px; font-weight: 700; font-variation-settings: var(--condensed); font-variant-numeric: tabular-nums; color: var(--jb); }
+.od-head:hover { background: var(--jb-soft); }
+.od-head:focus-visible, .od-from:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
+.od-party.open { background: var(--jb-soft); } .od-party.open .od-head svg { transform: rotate(90deg); }
+.od-party.open .bk-tw { margin: 0 20px 16px; border: 1px solid var(--rule-strong); border-radius: var(--r); background: #fff; }
+.od-bills { font-size: 15px; }
+.od-bills th, .od-bills td { padding: 8px 14px; vertical-align: top; }
+.od-bills .od-due { font-size: 17px; font-weight: 700; color: var(--jb); }
+.od-from { display: block; padding: 0; border: 0; background: none; color: var(--in); font: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.od-sub { margin: 4px 0 0; font-size: 15px; color: var(--ink-2); }
+.od-picks { max-height: 38vh; margin: 12px 0 14px; overflow: auto; border: 2px solid var(--edge); border-radius: var(--r); background: #fff; }
+.od-pick { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 14px; cursor: pointer; }
+.od-pick + .od-pick { border-top: 1px solid var(--rule); }
+.od-pick input, .od-gap input { width: 20px; height: 20px; margin: 0; accent-color: var(--jb); }
+.od-pick:has(input:checked) { background: var(--jb-soft); }
+.od-pick:hover { background: var(--ground); }
+.od-pick > b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.od-calc { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; }
+.od-calc b { display: block; font-size: 24px; font-variation-settings: var(--condensed); font-variant-numeric: tabular-nums; }
+.od-calc span + span { text-align: right; }
+.od-ok { margin: 10px 0 0; padding: 9px 14px; border-radius: var(--r); background: #e2f1e8; color: #1e5b3a; font-weight: 650; }
+.od-gap { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 0; padding: 0; border: 0; }
+.od-gap legend { padding: 0 0 6px; font-weight: 700; color: #a51d24; }
+.od-gap label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border: 2px solid var(--edge); border-radius: var(--r); background: #fff; cursor: pointer; }
+.od-gap label:has(input:checked) { border-color: var(--jb); background: var(--jb-soft); }
+@media (max-width: 820px) {
+  .od-deps li { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 14px; }
+  .od-when { grid-column: 1 / -1; } .od-when small { display: inline; margin-left: 8px; }
+  .od-do { grid-column: 1 / -1; justify-content: flex-start; }
+  .od-inbox .bk-ph { flex-wrap: wrap; }
+  .od-head { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 2px 10px; padding-inline: 14px; }
+  .od-head span { grid-column: 2; grid-row: 2; } .od-head strong { grid-row: 1 / 3; grid-column: 3; font-size: 20px; }
+  .od-party.open .bk-tw { margin: 0 10px 12px; }
+  .od-bills thead { display: none; }
+  .od-bills tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 10px 12px; }
+  .od-bills tbody tr + tr { border-top: 2px solid var(--rule-strong); }
+  .od-bills tbody tr > *, .od-bills tbody tr + tr > * { padding: 0; border: 0; text-align: left; white-space: normal; }
+  .od-bills tbody tr > [data-l]::before { content: attr(data-l); display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .od-act { grid-column: 1 / -1; justify-content: flex-start; }
+  .od-seg button { min-width: 78px; }
+  .od-gap { grid-template-columns: 1fr; }
+}
+.bk-ph .btn { border-color: transparent; background: #fff; color: var(--ink); }
+.bk-ph .btn:hover { background: var(--amber-soft); }
+.od-seg { flex: none; flex-wrap: nowrap; }
+@media (max-width: 820px) {
+  .od-seg button { min-width: 0; padding-inline: 12px; white-space: nowrap; }
+  .od-bills tbody tr > .n, .od-bills tbody tr + tr > .n { text-align: left; }
+}

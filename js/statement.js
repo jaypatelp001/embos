@@ -29,7 +29,14 @@
   const fmtDate = (iso) => (isIso(iso) ? `${iso.slice(8)} ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(2, 4)}` : "");
   const fyOf = (ym) => Number(ym.slice(0, 4)) - (Number(ym.slice(5)) < 4 ? 1 : 0);
 
-  const empty = () => ({ v: 1, seq: 0, rows: [], openings: {}, imports: [] });
+  /**
+   * Outstanding (owner, 27 Dec 2026), kept beside the rows:
+   *   pays — { deposit id: { bill key: [received, less] } }: which bills a deposit paid; less = discount, never to come
+   *   hand — { bill key: amount }: marked paid by hand (cash, or a bank book that is not here)
+   *   skip — { deposit id: true }: not a bill payment
+   *   old  — bills typed here because they are not in Jobwork (last year): { id, co, party, bill, date, amount }
+   */
+  const empty = () => ({ v: 1, seq: 0, rows: [], openings: {}, imports: [], pays: {}, hand: {}, skip: {}, old: [] });
   const text = (v, n = MAX) => up(v).slice(0, n);
   function ensureShape(d) {
     const out = d && typeof d === "object" ? d : empty();
@@ -45,6 +52,17 @@
     for (const [k, v] of Object.entries(out.openings || {})) { const [co, m] = k.split("|"); if (COS.includes(co) && isMonth(m) && money(v) !== null) op[k] = money(v); }
     out.openings = op;
     if (!Array.isArray(out.imports)) out.imports = [];
+    const deposits = new Set(out.rows.filter((x) => x.side === "dep").map((x) => x.id)), pays = {}, hand = {}, skip = {};
+    for (const [id, m] of Object.entries(out.pays || {})) {
+      if (!deposits.has(id)) continue;
+      const ok = Object.entries(m || {}).map(([k, v]) => [k, (Array.isArray(v) ? v : []).map(money)]).filter(([, v]) => v[0] >= 0 && v[1] >= 0 && v[0] + v[1] > 0);
+      if (ok.length) pays[id] = Object.fromEntries(ok);
+    }
+    for (const [k, v] of Object.entries(out.hand || {})) if (money(v) > 0) hand[k] = money(v);
+    for (const id of Object.keys(out.skip || {})) if (deposits.has(id)) skip[id] = true;
+    out.pays = pays; out.hand = hand; out.skip = skip;
+    out.old = (Array.isArray(out.old) ? out.old : []).filter((x) => x && x.id && COS.includes(x.co) && isIso(x.date) && money(x.amount) > 0)
+      .map((x) => ({ id: String(x.id), co: x.co, party: text(x.party), bill: text(x.bill), date: x.date, amount: money(x.amount) }));
     out.v = 1;
     return out;
   }
@@ -76,12 +94,17 @@
     const row = { id: old ? old.id : "S" + ++d.seq, co: src.co, month, side: src.side === "wd" ? "wd" : "dep", amount, party: text(src.party), bill: text(src.bill),
       cno: text(src.cno), bank: src.side === "wd" ? "" : text(src.bank), date, note: text(src.note, MAX_NOTE), src: old ? old.src : "" };
     if (old) d.rows[d.rows.indexOf(old)] = row; else d.rows.push(row);
-    return { ok: true, row };
+    // the bills it paid stay ticked only while the line still fits them
+    const mine = old && d.pays[old.id];
+    const unticked = !!mine && (old.co !== row.co || row.side !== "dep" || old.party !== row.party || row.amount < r2(Object.values(mine).reduce((n, v) => n + v[0], 0)));
+    if (unticked) delete d.pays[old.id];
+    return { ok: true, row, unticked };
   }
   function removeRow(d, id) {
     const i = d.rows.findIndex((x) => x.id === id);
     if (i < 0) return false;
     d.rows.splice(i, 1);
+    delete d.pays[id]; delete d.skip[id];
     return true;
   }
 
@@ -216,14 +239,146 @@
   function applyBook(d, p, co, fileName) {
     const ms = new Set(p.months);
     const before = d.rows.length;
-    d.rows = d.rows.filter((x) => !(x.co === co && x.src === "xl" && ms.has(x.month)));
+    const out = d.rows.filter((x) => x.co === co && x.src === "xl" && ms.has(x.month));
+    d.rows = d.rows.filter((x) => !out.includes(x));
     const replaced = before - d.rows.length;
-    for (const x of p.rows) d.rows.push({ ...x, co, id: "S" + ++d.seq, src: "xl" });
+    // A line that was there before keeps its id, so the bills ticked for it stay ticked. First the lines that are
+    // the same in everything, then the ones with the same amount and date (a name or bill number was corrected).
+    const ids = p.rows.map(() => ""), same = (keys) => p.rows.forEach((x, i) => {
+      if (ids[i]) return;
+      const k = out.findIndex((y) => keys.every((f) => (x[f] || "") === (y[f] || "")));
+      if (k >= 0) ids[i] = out.splice(k, 1)[0].id;
+    });
+    same(["month", "side", "amount", "date", "party", "bill", "cno", "bank"]); same(["month", "side", "amount", "date"]);
+    p.rows.forEach((x, i) => d.rows.push({ ...x, co, id: ids[i] || "S" + ++d.seq, src: "xl" }));
+    const unticked = out.filter((x) => d.pays[x.id]).length;
+    for (const x of out) { delete d.pays[x.id]; delete d.skip[x.id]; }
     for (const m of p.months) { if (p.openings[m] !== undefined) d.openings[`${co}|${m}`] = p.openings[m]; else delete d.openings[`${co}|${m}`]; }
     d.imports.push({ at: new Date().toISOString(), file: clean(fileName).slice(0, 120), co, rows: p.rows.length, months: p.months });
-    return { added: p.rows.length, replaced };
+    return { added: p.rows.length, replaced, unticked };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Outstanding: bills of Jobwork (and old ones typed here) less what deposits paid. J = the Jobwork module.
+  // Names and numbers are only compared, nothing in Jobwork is changed.
+  // ---------------------------------------------------------------------------
+  const squash = (v) => up(v).replace(/[^A-Z0-9]/g, "");
+  const nameKey = (J, v) => squash(J.splitParty(v).party);
+  const byAge = (a, b) => a.date.localeCompare(b.date) || (parseInt(a.no, 10) || 0) - (parseInt(b.no, 10) || 0) || a.key.localeCompare(b.key);
+  /** Every bill: lines with the same company, year, number and party are one bill. Lines without a number: one per month. */
+  function bills(d, J, lines) {
+    const map = new Map();
+    for (const l of lines) {
+      const amount = J.saleAmt(l), month = l.month || l.date.slice(0, 7);
+      if (!amount || !isMonth(month)) continue;
+      const no = J.billText(l), pk = nameKey(J, l.party), key = [l.co, fyOf(month), no || "~" + month, pk].join("|");
+      const b = map.get(key) || { key, co: l.co, no, party: l.party, pk, date: "", month, amount: 0, old: "" };
+      b.amount = r2(b.amount + amount);
+      if (l.date && (!b.date || l.date < b.date)) b.date = l.date;
+      map.set(key, b);
+    }
+    for (const x of d.old) map.set("OLD|" + x.id, { key: "OLD|" + x.id, co: x.co, no: x.bill, party: x.party, pk: nameKey(J, x.party), date: x.date, month: x.date.slice(0, 7), amount: x.amount, old: x.id });
+    return [...map.values()].map((b) => ({ ...b, date: b.date || b.month + "-01" })).sort(byAge);
+  }
+  /** Bill numbers written in a statement line, picked from a list of bills: "137", "4, 6", "4*10" or "4-10" (4 to 10). */
+  function billsNamed(t, list) {
+    const all = up(t), whole = list.filter((b) => b.no && squash(b.no) === squash(all));
+    if (!all || whole.length) return whole;
+    const out = new Set();
+    for (const part of all.split(/[,&+\s]+|\bAND\b/).filter(Boolean)) {
+      const range = /^(\d+)[*-](\d+)$/.exec(part);
+      for (const b of list) {
+        if (!b.no) continue;
+        if (range ? /^\d+$/.test(b.no) && Number(b.no) >= Number(range[1]) && Number(b.no) <= Number(range[2]) : squash(b.no) === squash(part)) out.add(b);
+      }
+    }
+    return [...out];
+  }
+  /**
+   * Everything the Outstanding page shows.
+   *   bills — each with paid (deposits), less (discount), hand, due and from [{ id, amount, less }]
+   *   deps  — each deposit with used, free, pk (party key of its bills), skip, suggest [bill keys], exact (suggestion = its amount)
+   */
+  function outstanding(d, J, lines, without) {
+    const list = bills(d, J, lines).map((b) => ({ ...b, paid: 0, less: 0, hand: 0, from: [] })), by = new Map(list.map((b) => [b.key, b]));
+    const alias = new Map(); // "ROMSHAY" was ticked on bills of "ROMSHAY FASHION": use that party the next time
+    const rows = d.rows.filter((x) => x.side === "dep"), used = new Map();
+    for (const x of rows) {
+      if (x.id === without) continue;
+      for (const [k, [amount, less]] of Object.entries(d.pays[x.id] || {})) {
+        const b = by.get(k);
+        if (!b) continue; // the bill is no longer in Jobwork: its money is free again
+        b.paid = r2(b.paid + amount); b.less = r2(b.less + less); b.from.push({ id: x.id, amount, less });
+        used.set(x.id, r2((used.get(x.id) || 0) + amount));
+        alias.set(x.co + "|" + nameKey(J, x.party), b.pk);
+      }
+    }
+    for (const b of list) {
+      const rest = Math.max(0, r2(b.amount - b.paid - b.less));
+      b.hand = Math.min(rest, d.hand[b.key] || 0); b.due = r2(rest - b.hand);
+    }
+    const own = new Set(COS.map((c) => nameKey(J, CO_NAME[c])));
+    const deps = rows.map((x) => {
+      const mine = nameKey(J, x.party), pk = alias.get(x.co + "|" + mine) || mine, free = r2(x.amount - (used.get(x.id) || 0));
+      const open = list.filter((b) => b.co === x.co && b.pk === pk && b.due > 0);
+      let pick = billsNamed(x.bill, open);
+      if (!pick.length) { const one = open.filter((b) => b.due === free); if (one.length === 1) pick = one; }
+      return { row: x, used: used.get(x.id) || 0, free, pk, skip: !!d.skip[x.id] || (own.has(mine) && !list.some((b) => b.co === x.co && b.pk === pk)),
+        suggest: pick.map((b) => b.key), exact: pick.length > 0 && r2(pick.reduce((n, b) => n + b.due, 0)) === free };
+    });
+    return { bills: list, deps };
+  }
+  /** Tick the bills one deposit paid (replaces its earlier ticks). Oldest bill first; close = what is missing is a discount. */
+  function setMatch(d, J, lines, id, keys, close) {
+    const row = d.rows.find((x) => x.id === id && x.side === "dep");
+    if (!row) return fail("", "This deposit is no longer in the list.");
+    const pick = outstanding(d, J, lines, id).bills.filter((b) => keys.includes(b.key) && b.co === row.co && b.due > 0);
+    const m = {};
+    let left = row.amount;
+    for (const b of pick) {
+      const got = Math.min(left, b.due), less = close ? r2(b.due - got) : 0;
+      left = r2(left - got);
+      if (got + less > 0) m[b.key] = [got, less];
+    }
+    if (Object.keys(m).length) { d.pays[id] = m; delete d.skip[id]; } else delete d.pays[id];
+    return { ok: true, bills: Object.keys(m).length, left };
+  }
+  /** Tick every deposit that fits its party's open bills to the rupee (by bill number, else the only bill of that amount). One at a time, so no bill is paid twice. */
+  function matchExact(d, J, lines, co) {
+    let n = 0;
+    for (;;) {
+      const x = outstanding(d, J, lines).deps.find((y) => y.exact && !y.skip && !y.used && (!co || y.row.co === co));
+      if (!x || !setMatch(d, J, lines, x.row.id, x.suggest, false).bills) return n;
+      n++;
+    }
+  }
+  /** Mark the rest of a bill paid by hand, or take that back. */
+  function setHand(d, J, lines, key, on) {
+    delete d.hand[key];
+    if (!on) return;
+    const b = outstanding(d, J, lines).bills.find((x) => x.key === key);
+    if (b && b.due > 0) d.hand[key] = b.due;
+  }
+  /** Add or change a bill that is not in Jobwork. */
+  function saveOld(d, J, lines, src, id) {
+    if (!COS.includes(src.co)) return fail("co", "Choose the company.");
+    if (!clean(src.party)) return fail("party", "Type the party.");
+    if (!clean(src.bill)) return fail("bill", "Type the bill number.");
+    if (!isIso(clean(src.date))) return fail("date", "Choose the bill date.");
+    const amount = money(src.amount);
+    if (amount === null || amount <= 0) return fail("amount", "Amount: a number above 0.");
+    const pk = nameKey(J, src.party), fy = fyOf(clean(src.date).slice(0, 7));
+    if (bills(d, J, lines).some((b) => b.old !== (id || "-") && b.co === src.co && b.pk === pk && squash(b.no) === squash(src.bill) && fyOf(b.month) === fy)) return fail("bill", "This bill is already in the list.");
+    const rec = { id: id || "O" + ++d.seq, co: src.co, party: text(src.party), bill: text(src.bill), date: clean(src.date), amount };
+    const i = d.old.findIndex((x) => x.id === rec.id);
+    if (i >= 0) d.old[i] = rec; else d.old.push(rec);
+    return { ok: true, bill: rec };
+  }
+  function removeOld(d, id) {
+    d.old = d.old.filter((x) => x.id !== id); delete d.hand["OLD|" + id];
+    for (const [row, m] of Object.entries(d.pays)) { delete m["OLD|" + id]; if (!Object.keys(m).length) delete d.pays[row]; }
   }
 
   return { KEY, COS, CO_NAME, empty, ensureShape, load, save, money, fmtMonth, fmtDate, fyOf, saveRow, removeRow, months, monthSheet, balance, setOpening, years, year,
-    sheetMonth, coFromText, parseBook, doubles, applyBook };
+    sheetMonth, coFromText, parseBook, doubles, applyBook, bills, billsNamed, outstanding, setMatch, matchExact, setHand, saveOld, removeOld };
 });

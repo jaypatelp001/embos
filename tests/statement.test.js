@@ -59,5 +59,51 @@ S.save(d, mem);
 check("Saved and loaded", [S.load(mem).rows.length, S.load(mem).openings], [d.rows.length, d.openings]);
 check("Remove a line", [S.removeRow(d, r.row.id), d.rows.length], [true, 6]);
 
+// Outstanding (owner, 27 Dec 2026): bills of Jobwork less what the deposits paid
+{
+  const J = require("../js/jobwork.js"), j = J.empty();
+  const line = (bill, amount, date, party = "VRATI ART", co = "SA") => { const r = J.saveLine(j, { co, date, party, dno: "101", product: "SAREE", bill, work: 1, rate: amount, costs: [] }); if (!r.ok) throw new Error(r.error); };
+  line("135", 40000, "2026-04-10"); line("136", 60000, "2026-04-20"); line("137", 30000, "2026-05-05"); line("137", 20000, "2026-05-05"); line("138", 30000, "2026-05-20"); line("139", 20000, "2026-06-01"); line("135", 999, "2026-04-10", "VRATI ART", "ST");
+  const o = S.empty(), L = j.lines;
+  const dep = (amount, bill, date, party = "VRATI ART") => S.saveRow(o, { co: "SA", side: "dep", amount, party, bill, date }).row.id;
+  const see = () => S.outstanding(o, J, L), due = () => see().bills.filter((b) => b.co === "SA" && b.due > 0).map((b) => [b.no, b.due]), of = (id) => see().deps.find((x) => x.row.id === id);
+  check("Two lines of one bill are one bill; another company's 135 is its own", see().bills.map((b) => [b.co, b.no, b.amount]), [["SA", "135", 40000], ["ST", "135", 999], ["SA", "136", 60000], ["SA", "137", 50000], ["SA", "138", 30000], ["SA", "139", 20000]]);
+  const a1 = dep(40000, "135", "2026-05-01"), a2 = dep(60000, "136", "2026-05-02");
+  check("Nothing is paid until it is ticked", due().length, 5);
+  check("Exact ones ticked together", S.matchExact(o, J, L), 2);
+  check("Owner's example: 5 bills, 2 paid, 3 remain with amounts", due(), [["137", 50000], ["138", 30000], ["139", 20000]]);
+  const a3 = dep(95000, "137*139", "2026-06-10");
+  check("137*139 suggests bills 137 to 139, not exact", [of(a3).suggest.length, of(a3).exact], [3, false]);
+  S.setMatch(o, J, L, a3, of(a3).suggest, false);
+  check("Paid less, part paid: the rest stays on the newest bill", [due(), of(a3).free], [[["139", 5000]], 0]);
+  S.setMatch(o, J, L, a3, see().bills.filter((b) => b.co === "SA").map((b) => b.key), true);
+  check("Paid less, closed: nothing remains, 5,000 is discount", [due(), see().bills.reduce((n, b) => n + b.less, 0)], [[], 5000]);
+  S.setMatch(o, J, L, a3, [], false);
+  check("Ticks taken off: the bills are open again", due().length, 3);
+  const k138 = see().bills.find((b) => b.no === "138").key;
+  S.setHand(o, J, L, k138, true); check("Marked paid by hand", due().map((x) => x[0]), ["137", "139"]);
+  S.setHand(o, J, L, k138, false); check("Taken back", due().length, 3);
+  S.setMatch(o, J, L, a3, [k138], false);
+  check("More money than the bill: the rest of the deposit is free", of(a3).free, 65000);
+  check("Deposit made smaller than its bills: unticked", [S.saveRow(o, { co: "SA", side: "dep", amount: 100, party: "VRATI ART", date: "2026-06-10" }, a3).unticked, due().length], [true, 3]);
+  S.removeRow(o, a2); check("Deposit deleted: its bill is open again", due().map((x) => x[0]), ["136", "137", "138", "139"]);
+  const od = S.saveOld(o, J, L, { co: "SA", party: "Vrati Art", bill: "88", date: "2026-02-10", amount: "12,000" });
+  check("Old bill comes first", [od.ok, due()[0]], [true, ["88", 12000]]);
+  check("Same bill twice refused, last year's same number allowed", [S.saveOld(o, J, L, { co: "SA", party: "VRATI ART", bill: "137", date: "2026-05-05", amount: 1 }).field, S.saveOld(o, J, L, { co: "SA", party: "VRATI ART", bill: "137", date: "2026-01-05", amount: 1 }).ok], ["bill", true]);
+  const own = dep(5000, "", "2026-06-11", "SHIV TRENDS"), other = dep(20000, "", "2026-06-12", "VRATI A.");
+  check("Money from our own company is not a bill payment", [of(own).skip, of(other).skip], [true, false]);
+  S.setMatch(o, J, L, other, [see().bills.find((b) => b.no === "139").key], false);
+  check("A name ticked once is known the next time", (() => { const n = dep(30000, "138", "2026-06-13", "VRATI A."); return [of(n).suggest.length, of(n).exact]; })(), [1, true]);
+  const text0 = JSON.stringify(o); check("Saved and loaded with all ticks", JSON.stringify(S.ensureShape(JSON.parse(text0))), text0);
+  check("Older data without these fields loads", (({ pays, hand, skip, old }) => [pays, hand, skip, old])(S.ensureShape({ rows: [] })), [{}, {}, {}, []]);
+  // import again keeps ticks
+  const e = S.empty(); S.applyBook(e, p, "SA", "a.xlsx");
+  const id = e.rows.find((x) => x.amount === 500).id; line("137", 500, "2026-04-26", "VRATI ART", "SA");
+  S.setMatch(e, J, L, id, S.outstanding(e, J, L).bills.filter((b) => b.no === "138").map((b) => b.key), false);
+  const fixed = { ...p, rows: p.rows.map((x) => (x.amount === 500 ? { ...x, bill: "138" } : x)) };
+  check("Import again: a corrected line keeps its ticked bill", [S.applyBook(e, fixed, "SA", "a.xlsx").unticked, !!e.pays[id], e.rows.find((x) => x.id === id).bill], [0, true, "138"]);
+  check("Import without that line: told so, tick removed", [S.applyBook(e, { ...p, rows: p.rows.filter((x) => x.amount !== 500) }, "SA", "a.xlsx").unticked, Object.keys(e.pays).length], [1, 0]);
+}
+
 console.log(`${pass}/${pass + fail} statement checks pass${fail ? `, ${fail} FAIL` : ""}`);
 process.exit(fail ? 1 : 0);
