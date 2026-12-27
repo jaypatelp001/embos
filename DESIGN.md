@@ -425,3 +425,11 @@ Replaces "Start page (20 Dec 2026)" above.
 - **Bold, 2px ink:** total rows.
 - **2px `--rule-strong`:** where a new lot starts, steps of a form, tiles in one strip.
 - **Thin, 1px:** rows and columns inside a table. Keep them thin, or the bold lines stop meaning anything.
+
+## Calmer text, white tables (27 Dec 2026, owner)
+
+- The owner was shown three new themes and chose to keep this one. Do not change the palette without asking.
+- **Weights:** 700 for key figures, names and buttons, 650 for labels. 800 only in print and machine sheet cells.
+- **Width:** titles wdth 92, tables and tabs 86, big figures 80.
+- **Case:** headings and labels in normal case. Capitals only for data (party names, designs).
+- **Tables are white,** panels around them pale mint, page mint.

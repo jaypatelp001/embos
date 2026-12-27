@@ -5,6 +5,7 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 27 Dec 2026
 
+- v=2026-12-27f · not live — Owner keeps the current theme (none of the three looks in design/reference.html). It is polished instead: text one step less bold and a little wider, headings no longer in capitals, every table white, and the line under page titles is plain text. Colours and printed pages unchanged.
 - v=2026-12-27e · repo — Added design/reference.html: three looks (Ink, Cobalt, Madder) on four screens for the owner to choose from. The app is not changed. `design` and `.impeccable` are never uploaded.
 - v=2026-12-27e · not live — Bold borders where they help: input boxes, buttons, tables, panels, windows, total rows, and a clear line where a new lot starts. Normal rows keep thin lines. Printed pages unchanged.
 - v=2026-12-27d · not live — Search box removed from the top bar. Search is on the start page (press the logo) and Ctrl+K. Phone keeps Search in the bottom bar.
