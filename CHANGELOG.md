@@ -5,6 +5,7 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 27 Dec 2026
 
+- v=2026-12-27h · not live — Statements dashboard redesigned. Each company is a tile with its balance. The totals read as one sum: Opening + Deposit − Withdraw = Balance. Green is money in, red is money out, plum is the balance. The Companies table shows only when two or more companies have a statement. Money from and Money to show their total. The Sheet page uses the same colours.
 - v=2026-12-27g · not live — Page tabs are folder tabs on a strip in the section colour; the open page joins the page below. Statements has a lock screen with 4 boxes and a number pad; it opens by itself after the 4th digit.
 
 - v=2026-12-27f · not live — Owner keeps the current theme (none of the three looks in design/reference.html). It is polished instead: text one step less bold and a little wider, headings no longer in capitals, every table white, and the line under page titles is plain text. Colours and printed pages unchanged.

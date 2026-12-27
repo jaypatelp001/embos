@@ -138,7 +138,12 @@
       const add = (k) => r2(s.reduce((n, x) => n + x[k], 0));
       return { month: m, opening: add("opening"), in: add("in"), out: add("out"), closing: add("closing") };
     });
-    return { in: sum(dep), out: sum(wd), lines: rows.length, balance: r2(cos.filter((c) => !co || c.co === co).reduce((n, c) => n + (c.balance || 0), 0)), cos, months: list, from: parties(dep), to: parties(wd) };
+    // Balance at the start of the year: of the first month in it, else what the earlier years closed with.
+    const opening = r2((co ? [co] : COS).reduce((n, c) => {
+      const m = months(d, c), here = m.find((x) => fyOf(x) === fy), before = m.filter((x) => fyOf(x) < fy).pop();
+      return n + (here ? monthSheet(d, c, here).opening : before ? monthSheet(d, c, before).closing : 0);
+    }, 0));
+    return { opening, closing: r2(opening + sum(dep) - sum(wd)), in: sum(dep), out: sum(wd), lines: rows.length, balance: r2(cos.filter((c) => !co || c.co === co).reduce((n, c) => n + (c.balance || 0), 0)), cos, months: list, from: parties(dep), to: parties(wd) };
   }
 
   // ---------------------------------------------------------------------------

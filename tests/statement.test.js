@@ -51,6 +51,8 @@ check("Excel opening that no longer matches the carried one is reported", [S.mon
 
 const y = S.year(d, "", 2026);
 check("Dashboard: totals, balance, biggest party in", [y.in, y.out, y.balance, y.from[0].party], [1860.5, 2300, 560.5, "NEW PARTY 2"]);
+check("Dashboard: opening + deposit - withdraw = balance", [y.opening, y.closing], [1000, 560.5]);
+check("Dashboard: a year with no lines opens with the balance before it", [S.year(d, "SA", 2027).opening, S.year(d, "SA", 2025).opening], [560.5, 0]);
 check("Dashboard: month lines", y.months.map((x) => [x.month, x.closing]), [["2026-04", 1460.5], ["2026-05", 560.5]]);
 const mem = { v: {}, getItem(k) { return this.v[k] ?? null; }, setItem(k, x) { this.v[k] = String(x); } };
 S.save(d, mem);

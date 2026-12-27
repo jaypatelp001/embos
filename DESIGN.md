@@ -438,3 +438,11 @@ Replaces "Start page (20 Dec 2026)" above.
 
 - Row 2 of the top bar is a strip in the section colour. The open section joins it from above, the open page is a mint tab with an amber top edge that joins the page. Other tabs are white text on the strip.
 - Lock screen: plum card, amber lock tile, four boxes, number pad. Checked by itself after the 4th digit. A wrong password shakes the boxes and says so in words. It is a screen lock only; data is not encrypted.
+
+## Statements dashboard (27 Dec 2026, owner: "easy to understand, highlight text")
+
+- **One sum, left to right:** Opening + Deposit − Withdraw = Balance. The balance is the only 48px figure on the page.
+- **Three meanings, three colours:** green `--in` is money in, red `--out` is money out, plum is the balance. Signs (+ − =) and words always stand beside the colour.
+- **Company is a tile with its balance,** not a code button. A company with no statement says so in the tile and gets no empty table row.
+- The latest month has an amber row. Money from / Money to carry their total in the heading and list ten names, then "n more names".
+- The Sheet uses the same colours: green Deposit side, red Withdraw side, plum balance.

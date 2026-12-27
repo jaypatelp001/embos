@@ -79,7 +79,10 @@
     if (!unlocked) return renderLock();
     $("#stCount").textContent = data.rows.length ? num(data.rows.length) : "";
     $("#stTitle").textContent = TABS[ui.tab];
-    $("#stHeadActions").innerHTML = `<button type="button" class="btn" data-st-import>${ICON.up}Import statement</button><button type="button" class="btn btn-primary" data-st-new="dep">${ICON.plus}New entry</button>`;
+    const ys = S.years(data);
+    if (!ys.includes(ui.fy)) ui.fy = ys[0];
+    const yearPick = ui.tab === "dash" && ys.length ? `<label class="bk-year"><span class="sr-only">Year</span><select class="input" id="stFy">${ys.map((v) => `<option value="${v}"${v === ui.fy ? " selected" : ""}>FY ${fyName(v)}</option>`).join("")}</select></label>` : "";
+    $("#stHeadActions").innerHTML = `${yearPick}<button type="button" class="btn" data-st-import>${ICON.up}Import statement</button><button type="button" class="btn btn-primary" data-st-new="dep">${ICON.plus}New entry</button>`;
     $$(".nav-bank [data-stab]").forEach((a) => { const on = a.dataset.stab === ui.tab; a.classList.toggle("active", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     $("#stSheet").hidden = ui.tab !== "sheet"; $("#stDash").hidden = ui.tab !== "dash";
     $("#stParties").innerHTML = [...new Set(data.rows.map((x) => x.party).filter(Boolean))].sort().map((v) => `<option value="${esc(v)}">`).join("");
@@ -93,7 +96,7 @@
         <td class="n"><b>${rs(x.amount)}</b></td><td class="st-party">${esc(x.party) || '<span class="faint">—</span>'}${x.note ? `<small>${esc(x.note)}</small>` : ""}</td>
         <td>${esc(x.bill)}</td><td>${esc(x.cno)}</td>${dep ? `<td>${esc(x.bank)}</td>` : ""}<td class="jb-date">${esc(S.fmtDate(x.date))}</td></tr>`).join("");
     const opening = dep ? `<tr class="st-open"><td class="n"><b>${rs(s.opening)}</b></td><td colspan="5">Opening balance${s.first ? ` <button type="button" class="quick-btn" data-st-opening>Change</button>` : " (last month's balance)"}</td></tr>` : "";
-    return `<section class="jy-panel st-side" aria-label="${dep ? "Deposit" : "Withdraw"}">
+    return `<section class="jy-panel st-side ${dep ? "in" : "out"}" aria-label="${dep ? "Deposit" : "Withdraw"}">
         <header class="jy-ph"><h3>${dep ? "Deposit" : "Withdraw"}</h3><button type="button" class="quick-btn" data-st-new="${side}">${ICON.plus}Add ${dep ? "deposit" : "withdraw"}</button></header>
         <div class="jy-tw"><table class="jb-table st-table">
           <thead><tr><th class="n">Amount</th><th>Particular</th><th>Bill No.</th><th>C.No</th>${dep ? "<th>Bank</th>" : ""}<th>Date</th></tr></thead>
@@ -127,26 +130,35 @@
       box.innerHTML = `<div class="jb-empty"><h2>No statement yet</h2><p>Import a company's statement Excel (saved without its password), or type the first entry.</p><p><button type="button" class="btn btn-primary" data-st-import>${ICON.up}Import statement</button></p></div>`;
       return;
     }
-    const ys = S.years(data);
-    if (!ys.includes(ui.fy)) ui.fy = ys[0];
-    const y = S.year(data, ui.dco, ui.fy);
-    const table = (label, head, body) => `<section class="jy-panel" aria-label="${label}"><header class="jy-ph"><h3>${label}</h3></header><div class="jy-tw"><table class="jb-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></section>`;
-    const parties = (label, list) => table(label, '<th>Particular</th><th class="n">Lines</th><th class="n">Amount</th>', list.slice(0, 10).map((p) => `<tr><td>${esc(p.party)}</td><td class="n">${num(p.lines)}</td><td class="n"><b>${rs(p.amount)}</b></td></tr>`).join("") || '<tr><td colspan="3" class="faint">None.</td></tr>');
+    const ys = S.years(data), y = S.year(data, ui.dco, ui.fy), all = S.year(data, "", ui.fy);
+    const now = ui.fy === ys[0]; // the newest year shows today's balance, an older one its closing balance
+    const tile = (co, name, bal) => `<button type="button" role="radio" class="bk-co${bal === null ? " none" : ""}" data-stdco="${co}" aria-checked="${co === ui.dco}"><span>${esc(name)}</span><b>${bal === null ? "No statement" : rs(bal)}</b></button>`;
+    // Opening + Deposit − Withdraw = Balance, read from left to right like the bank book.
+    const fig = (cls, sign, label, v, small) => `<div class="bk-fig ${cls}">${sign ? `<i aria-hidden="true">${sign}</i>` : ""}<span>${label}</span><b>${rs(v)}</b><small>${small}</small></div>`;
+    const who = ui.dco ? esc(S.CO_NAME[ui.dco]) : "All companies";
+    const blank = (v) => (v ? rs(v) : '<span class="faint">—</span>');
+    const live = y.cos.filter((c) => c.months.length);
+    const cosTable = !ui.dco && live.length > 1 ? `<section class="bk-panel" aria-label="Companies"><header class="bk-ph"><h3>Companies</h3></header><div class="bk-tw"><table class="bk-table">
+          <thead><tr><th>Company</th><th class="n">Deposit</th><th class="n">Withdraw</th><th class="n">Balance now</th></tr></thead>
+          <tbody>${live.map((c) => `<tr class="jb-row" data-st-co="${c.co}" tabindex="0" title="Open the Sheet"><th scope="row">${esc(S.CO_NAME[c.co])}</th><td class="n in">${blank(c.in)}</td><td class="n out">${blank(c.out)}</td><td class="n bal">${rs(c.balance)}</td></tr>`).join("")}</tbody></table></div></section>` : "";
+    const last = y.months.length - 1;
+    const monthTable = `<section class="bk-panel" aria-label="Month by month"><header class="bk-ph"><h3>Month by month</h3><span>Click a month to open its sheet</span></header><div class="bk-tw"><table class="bk-table bk-months">
+          <thead><tr><th>Month</th><th class="n">Opening</th><th class="n">+ Deposit</th><th class="n">− Withdraw</th><th class="n">= Balance</th></tr></thead>
+          <tbody>${y.months.map((m, k) => `<tr class="jb-row${now && k === last ? " now" : ""}" data-st-month="${m.month}" tabindex="0"><th scope="row">${esc(S.fmtMonth(m.month))}</th><td class="n" data-l="Opening">${rs(m.opening)}</td><td class="n in" data-l="Deposit">${blank(m.in)}</td><td class="n out" data-l="Withdraw">${blank(m.out)}</td><td class="n bal" data-l="Balance">${rs(m.closing)}</td></tr>`).join("")}</tbody></table></div></section>`;
+    const SHOW = 10;
+    const parties = (cls, label, list, total) => `<section class="bk-panel ${cls}" aria-label="${label}"><header class="bk-ph"><h3>${label}</h3><b>${rs(total)}</b></header>
+        ${list.length ? `<ol class="bk-list">${list.slice(0, SHOW).map((p) => `<li><span>${esc(p.party)}${p.lines > 1 ? ` <small>${num(p.lines)} times</small>` : ""}</span><b>${rs(p.amount)}</b></li>`).join("")}${list.length > SHOW ? `<li class="more"><span>${plural(list.length - SHOW, "more name")}</span><b>${rs(list.slice(SHOW).reduce((n, p) => n + p.amount, 0))}</b></li>` : ""}</ol>` : '<p class="bk-none">Nothing this year.</p>'}</section>`;
     box.innerHTML = `
-      <div class="jb-bar">${seg("stdco", ui.dco, true)}
-        <label class="jb-sel"><span>Year</span><select class="input" id="stFy">${ys.map((v) => `<option value="${v}"${v === ui.fy ? " selected" : ""}>FY ${fyName(v)}</option>`).join("")}</select></label>
-      </div>
-      <section class="jb-ledger jy-kpis" aria-label="Totals"><div class="jb-figs" style="--n:3">
-        <div class="jb-fig lead"><span>Balance now</span><b>${rs(y.balance)}</b><small>${ui.dco ? esc(S.CO_NAME[ui.dco]) : "all companies"}</small></div>
-        <div class="jb-fig"><span>Deposit</span><b>${rs(y.in)}</b><small>FY ${fyName(ui.fy)}</small></div>
-        <div class="jb-fig"><span>Withdraw</span><b>${rs(y.out)}</b><small>FY ${fyName(ui.fy)}</small></div>
-      </div></section>
-      <div class="st-dash">
-        ${table("Companies", '<th>Company</th><th class="n">Deposit</th><th class="n">Withdraw</th><th class="n">Balance now</th>', y.cos.map((c) => `<tr class="jb-row" data-st-co="${c.co}" tabindex="0" title="Open the Sheet"><td>${esc(S.CO_NAME[c.co])}</td><td class="n">${c.months.length ? rs(c.in) : "—"}</td><td class="n">${c.months.length ? rs(c.out) : "—"}</td><td class="n"><b>${c.balance === null ? "—" : rs(c.balance)}</b></td></tr>`).join(""))}
-        ${table("Months", '<th>Month</th><th class="n">Opening</th><th class="n">Deposit</th><th class="n">Withdraw</th><th class="n">Balance</th>', y.months.map((m) => `<tr class="jb-row" data-st-month="${m.month}" tabindex="0" title="Open this month"><td>${esc(S.fmtMonth(m.month))}</td><td class="n">${rs(m.opening)}</td><td class="n">${rs(m.in)}</td><td class="n">${rs(m.out)}</td><td class="n"><b>${rs(m.closing)}</b></td></tr>`).join(""))}
-        ${parties("Money from", y.from)}
-        ${parties("Money to", y.to)}
-      </div>`;
+      <div class="bk-cos" role="radiogroup" aria-label="Company">${tile("", "All companies", all.balance)}${all.cos.map((c) => tile(c.co, S.CO_NAME[c.co], c.balance)).join("")}</div>
+      ${y.months.length ? `<section class="bk-sum" aria-label="${who}, FY ${fyName(ui.fy)}">
+        ${fig("", "", "Opening", y.opening, `start of FY ${fyName(ui.fy)}`)}
+        ${fig("in", "+", "Deposit", y.in, "money that came in")}
+        ${fig("out", "−", "Withdraw", y.out, "money that went out")}
+        ${fig("bal", "=", now ? "Balance now" : "Balance at year end", y.closing, who)}
+      </section>
+      ${cosTable}${monthTable}
+      <div class="bk-two">${parties("in", "Money from", y.from, y.in)}${parties("out", "Money to", y.to, y.out)}</div>`
+      : `<div class="jb-empty"><h2>No statement for ${who}</h2><p>Nothing is saved for FY ${fyName(ui.fy)}. Import its Excel, or type the first entry.</p></div>`}`;
   }
 
   // ---------------------------------------------------------------------------
