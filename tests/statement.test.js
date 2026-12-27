@@ -96,6 +96,13 @@ check("Remove a line", [S.removeRow(d, r.row.id), d.rows.length], [true, 6]);
   check("A name ticked once is known the next time", (() => { const n = dep(30000, "138", "2026-06-13", "VRATI A."); return [of(n).suggest.length, of(n).exact]; })(), [1, true]);
   const text0 = JSON.stringify(o); check("Saved and loaded with all ticks", JSON.stringify(S.ensureShape(JSON.parse(text0))), text0);
   check("Older data without these fields loads", (({ pays, hand, skip, old }) => [pays, hand, skip, old])(S.ensureShape({ rows: [] })), [{}, {}, {}, []]);
+  { // one deposit paid 137; Undo opens it and the app does not match it by itself again
+    const u = S.empty(); S.saveRow(u, { co: "SA", side: "dep", amount: 50000, party: "VRATI ART", bill: "137", date: "2026-06-01" });
+    S.saveRow(u, { co: "SA", side: "dep", amount: 30000, party: "VRATI ART", bill: "", date: "2026-06-02" });
+    const n = S.matchExact(u, J, L), b = () => S.outstanding(u, J, L).bills.find((x) => x.no === "137" && x.co === "SA"), was = b().due;
+    S.unpay(u, b().key);
+    check("Matched by itself only with a bill number; Undo stays undone", [n, was, S.matchExact(u, J, L), b().due], [1, 0, 0, 50000]);
+  }
   // import again keeps ticks
   const e = S.empty(); S.applyBook(e, p, "SA", "a.xlsx");
   const id = e.rows.find((x) => x.amount === 500).id; line("137", 500, "2026-04-26", "VRATI ART", "SA");

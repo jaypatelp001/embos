@@ -321,8 +321,7 @@
     const deps = rows.map((x) => {
       const mine = nameKey(J, x.party), pk = alias.get(x.co + "|" + mine) || mine, free = r2(x.amount - (used.get(x.id) || 0));
       const open = list.filter((b) => b.co === x.co && b.pk === pk && b.due > 0);
-      let pick = billsNamed(x.bill, open);
-      if (!pick.length) { const one = open.filter((b) => b.due === free); if (one.length === 1) pick = one; }
+      const pick = billsNamed(x.bill, open);
       return { row: x, used: used.get(x.id) || 0, free, pk, skip: !!d.skip[x.id] || (own.has(mine) && !list.some((b) => b.co === x.co && b.pk === pk)),
         suggest: pick.map((b) => b.key), exact: pick.length > 0 && r2(pick.reduce((n, b) => n + b.due, 0)) === free };
     });
@@ -343,7 +342,7 @@
     if (Object.keys(m).length) { d.pays[id] = m; delete d.skip[id]; } else delete d.pays[id];
     return { ok: true, bills: Object.keys(m).length, left };
   }
-  /** Tick every deposit that fits its party's open bills to the rupee (by bill number, else the only bill of that amount). One at a time, so no bill is paid twice. */
+  /** Tick every deposit whose party, bill number and amount all agree with open bills. One at a time, so no bill is paid twice. */
   function matchExact(d, J, lines, co) {
     let n = 0;
     for (;;) {
@@ -351,6 +350,11 @@
       if (!x || !setMatch(d, J, lines, x.row.id, x.suggest, false).bills) return n;
       n++;
     }
+  }
+  /** Take back "paid" from a bill. A deposit that paid it is set aside, so it is not matched by itself again. */
+  function unpay(d, key) {
+    delete d.hand[key];
+    for (const [id, m] of Object.entries(d.pays)) if (m[key]) { delete d.pays[id]; d.skip[id] = true; }
   }
   /** Mark the rest of a bill paid by hand, or take that back. */
   function setHand(d, J, lines, key, on) {
@@ -380,5 +384,5 @@
   }
 
   return { KEY, COS, CO_NAME, empty, ensureShape, load, save, money, fmtMonth, fmtDate, fyOf, saveRow, removeRow, months, monthSheet, balance, setOpening, years, year,
-    sheetMonth, coFromText, parseBook, doubles, applyBook, bills, billsNamed, outstanding, setMatch, matchExact, setHand, saveOld, removeOld };
+    sheetMonth, coFromText, parseBook, doubles, applyBook, bills, billsNamed, outstanding, setMatch, matchExact, setHand, unpay, saveOld, removeOld };
 });

@@ -22,7 +22,7 @@
   };
   const TABS = { dash: "Dashboard", sheet: "Sheet", due: "Outstanding" };
   let data = S.load();
-  const ui = { tab: "dash", co: "", month: "", dco: "", fy: 0, edit: "", side: "dep", imp: null, due: { paid: false, q: "", open: "", all: false, skipped: false, dep: "", party: "", ticks: null, close: false, old: "" } };
+  const ui = { tab: "dash", co: "", month: "", dco: "", fy: 0, edit: "", side: "dep", imp: null, due: { open: "", all: false, old: "" } };
   let toastTimer;
   function toast(msg, isError) {
     const t = $("#toast");
@@ -169,114 +169,48 @@
   // ---------------------------------------------------------------------------
   const J = window.Jobwork;
   const jobLines = () => (J ? J.load().lines : []);
-  const ledger = (without) => S.outstanding(data, J, jobLines(), without);
-  const billNo = (b) => (b.no ? esc(b.no) : `No number, ${esc(S.fmtMonth(b.month))}`);
-  const daysOld = (iso) => Math.max(0, Math.round((Date.parse(todayIso()) - Date.parse(iso)) / 86400000));
+  const billNo = (b) => (b.no ? `Bill ${esc(b.no)}` : `No number, ${esc(S.fmtMonth(b.month))}`);
   const total = (list, k) => list.reduce((n, x) => n + x[k], 0);
 
+  /** One list (owner, 27 Dec 2026: "make it simple"): a party, its bills, and one button to mark a bill paid. */
   function renderDue() {
-    const box = $("#stDue"), U = ui.due, all = ledger();
+    const box = $("#stDue"), U = ui.due, lines = jobLines();
+    if (S.matchExact(data, J, lines)) persist(); // deposits whose party, bill number and amount agree
+    const all = S.outstanding(data, J, lines);
     if (!all.bills.length) {
-      box.innerHTML = `<div class="jb-empty"><h2>No bills yet</h2><p>Bills come from Jobwork. Import a Jobwork Excel or type bills there, or add an old bill here.</p><p><button type="button" class="btn btn-primary" data-od-old="">${ICON.plus}Add old bill</button></p></div>`;
+      box.innerHTML = '<div class="jb-empty"><h2>No bills yet</h2><p>Bills come from Jobwork. Add them there first.</p></div>';
       return;
     }
     const tile = (co, name, list) => { const v = total(list, "due"); return `<button type="button" role="radio" class="bk-co${v ? "" : " none"}" data-stdco="${co}" aria-checked="${co === ui.dco}"><span>${esc(name)}</span><b>${v ? rs(v) : list.length ? "All paid" : "No bills"}</b></button>`; };
-    const mine = (x) => !ui.dco || x.co === ui.dco;
-    const bills = all.bills.filter(mine), deps = all.deps.filter((x) => mine(x.row)), open = bills.filter((b) => b.due > 0);
-    const got = total(bills, "paid") + total(bills, "hand"), less = total(bills, "less");
-    const fig = (cls, sign, label, v, small) => `<div class="bk-fig ${cls}">${sign ? `<i aria-hidden="true">${sign}</i>` : ""}<span>${label}</span><b>${rs(v)}</b><small>${small}</small></div>`;
-
-    // deposits that still wait for their bills
-    const wait = deps.filter((x) => !x.skip && x.free > 0).sort((a, b) => b.row.date.localeCompare(a.row.date)), skipped = deps.filter((x) => x.skip && x.free > 0), exact = wait.filter((x) => x.exact && !x.used).length;
-    const no = new Map(all.bills.map((b) => [b.key, b]));
-    const hint = (x) => (x.used ? `<small>Left over from ${rs(x.row.amount)}, no bill chosen for it</small>` : !x.suggest.length ? "" : `<small class="${x.exact ? "yes" : ""}">${x.exact ? "Fits" : "Maybe"} bill ${x.suggest.slice(0, 4).map((k) => billNo(no.get(k))).join(", ")}${x.suggest.length > 4 ? ` and ${x.suggest.length - 4} more` : ""}</small>`);
-    const depRow = (x, off) => `<li><span class="od-when">${esc(S.fmtDate(x.row.date) || S.fmtMonth(x.row.month))}${ui.dco ? "" : `<small>${esc(S.CO_NAME[x.row.co])}</small>`}</span>
-        <span class="od-who"><b>${esc(x.row.party) || "—"}</b>${x.row.bill ? `<small>Bill no. in statement: ${esc(x.row.bill)}</small>` : ""}${off ? "" : hint(x)}</span><b class="od-amt">${rs(x.free)}</b>
-        <span class="od-do"><button type="button" class="btn btn-sm${off ? "" : " btn-primary"}" data-od-dep="${x.row.id}">Choose bills</button>${off ? (data.skip[x.row.id] ? `<button type="button" class="btn btn-sm" data-od-skip="${x.row.id}">Put back</button>` : "") : `<button type="button" class="btn btn-sm" data-od-skip="${x.row.id}">Not a bill</button>`}</span></li>`;
-    const SHOW = 5, few = U.all ? wait : wait.slice(0, SHOW);
-    const inbox = wait.length || skipped.length ? `<section class="bk-panel in od-inbox" aria-label="Deposits to match">
-        <header class="bk-ph"><h3>${wait.length ? `Which bills did ${wait.length === 1 ? "this deposit" : `these ${num(wait.length)} deposits`} pay?` : "All deposits are matched"}</h3>${exact ? `<button type="button" class="btn btn-sm" data-od-exact>Match ${exact === 1 ? "the 1 that fits" : `the ${num(exact)} that fit`} exactly</button>` : ""}</header>
-        ${wait.length ? `<ul class="od-deps">${few.map((x) => depRow(x)).join("")}</ul>` : ""}
-        ${wait.length > SHOW || skipped.length ? `<div class="od-more">${wait.length > SHOW ? `<button type="button" class="quick-btn" data-od-all>${U.all ? "Show fewer" : `Show all ${num(wait.length)}`}</button>` : ""}${skipped.length ? `<button type="button" class="quick-btn" data-od-skipped aria-expanded="${U.skipped}">${plural(skipped.length, "deposit")} not for bills</button>` : ""}</div>` : ""}
-        ${U.skipped && skipped.length ? `<ul class="od-deps off">${skipped.map((x) => depRow(x, true)).join("")}</ul>` : ""}</section>` : "";
-
-    // parties, each opens to its bills
-    const q = U.q.trim().toUpperCase(), groups = new Map();
-    for (const b of bills) {
-      if (U.paid ? b.due > 0 : !(b.due > 0)) continue;
-      if (q && !b.party.includes(q) && !String(b.no).includes(q)) continue;
+    const groups = new Map();
+    for (const b of all.bills) {
+      if (ui.dco && b.co !== ui.dco) continue;
       const g = groups.get(b.pk) || { pk: b.pk, party: b.party, bills: [] };
       g.bills.push(b); groups.set(b.pk, g);
     }
-    const sumOf = (g) => (U.paid ? total(g.bills, "paid") + total(g.bills, "hand") : total(g.bills, "due"));
-    const list = [...groups.values()].sort((a, b) => sumOf(b) - sumOf(a) || a.party.localeCompare(b.party));
+    const list = [...groups.values()].sort((a, b) => total(b.bills, "due") - total(a.bills, "due") || a.party.localeCompare(b.party));
     const row = new Map(data.rows.map((x) => [x.id, x]));
-    const how = (b) => b.from.map((f) => `<button type="button" class="od-from" data-od-dep="${f.id}" title="Open this deposit">${rs(f.amount)} on ${esc(S.fmtDate(row.get(f.id).date) || S.fmtMonth(row.get(f.id).month))}</button>${f.less ? `<small>${rs(f.less)} less, closed</small>` : ""}`).join("") + (b.hand ? `<small>${rs(b.hand)} marked paid by you</small>` : "");
-    const billRow = (b) => `<tr><th scope="row" data-l="Bill No.">${billNo(b)}${ui.dco ? "" : `<small>${esc(S.CO_NAME[b.co])}</small>`}${b.old ? `<small>Old bill</small>` : ""}</th><td data-l="Date">${esc(S.fmtDate(b.date))}${U.paid ? "" : `<small>${plural(daysOld(b.date), "day")} old</small>`}</td><td class="n" data-l="Bill amount">${rs(b.amount)}</td><td class="od-how" data-l="Received">${how(b) || '<span class="faint">—</span>'}</td>${U.paid ? "" : `<td class="n od-due" data-l="Outstanding">${rs(b.due)}</td>`}
-        <td class="od-act">${b.old ? `<button type="button" class="btn btn-sm" data-od-old="${b.old}">Change</button>` : ""}${b.hand ? `<button type="button" class="btn btn-sm" data-od-hand="${esc(b.key)}" data-on="0">Not paid</button>` : b.due > 0 ? `<button type="button" class="btn btn-sm" data-od-hand="${esc(b.key)}" data-on="1">Mark paid</button>` : ""}</td></tr>`;
+    const paidOn = (b) => { const f = b.from[b.from.length - 1], x = f && row.get(f.id); return x && x.date ? ` ${esc(S.fmtDate(x.date))}` : ""; };
+    const billRow = (b) => `<tr class="${b.due > 0 ? "" : "paid"}"><th scope="row">${billNo(b)}${ui.dco ? "" : `<small>${esc(S.CO_NAME[b.co])}</small>`}</th><td>${esc(S.fmtDate(b.date))}</td>
+        <td class="n">${rs(b.due > 0 ? b.due : b.amount)}${b.due > 0 && b.due < b.amount ? `<small>of ${rs(b.amount)}</small>` : ""}</td>
+        <td class="od-act">${b.old && b.due > 0 ? `<button type="button" class="btn btn-sm" data-od-old="${b.old}">Change</button>` : ""}${b.due > 0 ? `<button type="button" class="btn btn-sm" data-od-pay="${esc(b.key)}">Mark paid</button>` : `<span class="od-tick">Paid${paidOn(b)}</span><button type="button" class="quick-btn" data-od-undo="${esc(b.key)}">Undo</button>`}</td></tr>`;
     const party = (g) => {
-      const on = U.open === g.pk || (!!q && list.length === 1), oldest = g.bills[0];
-      return `<li class="od-party${on ? " open" : ""}"><button type="button" class="od-head" data-od-open="${esc(g.pk)}" aria-expanded="${on}">${ICON.right}<b>${esc(g.party)}</b><span>${plural(g.bills.length, "bill")}${U.paid ? "" : `, oldest ${plural(daysOld(oldest.date), "day")}`}</span><strong>${rs(sumOf(g))}</strong></button>
-        ${on ? `<div class="bk-tw"><table class="bk-table od-bills"><thead><tr><th>Bill No.</th><th>Date</th><th class="n">Bill amount</th><th>Received</th>${U.paid ? "" : '<th class="n">Outstanding</th>'}<th><span class="sr-only">Actions</span></th></tr></thead><tbody>${g.bills.map(billRow).join("")}</tbody></table></div>` : ""}</li>`;
+      const due = total(g.bills, "due"), open = g.bills.filter((b) => b.due > 0), paid = g.bills.filter((b) => !(b.due > 0)).reverse(), on = U.open === g.pk;
+      // money in the statement that names bills still open here: helps to know which ones to mark
+      const came = on ? all.deps.filter((x) => x.pk === g.pk && !x.skip && x.free > 0 && x.suggest.length && (!ui.dco || x.row.co === ui.dco)) : [];
+      const few = U.all ? paid : paid.slice(0, 5);
+      return `<li class="od-party${on ? " open" : ""}"><button type="button" class="od-head" data-od-open="${esc(g.pk)}" aria-expanded="${on}">${ICON.right}<b>${esc(g.party)}</b><span>${open.length ? `${num(open.length)} of ${plural(g.bills.length, "bill")} not paid` : plural(g.bills.length, "bill")}</span><strong class="${due ? "" : "ok"}">${due ? rs(due) : "All paid"}</strong></button>
+        ${on ? `<div class="od-in">${came.map((x) => `<p class="od-came"><b>${rs(x.free)}</b> came on ${esc(S.fmtDate(x.row.date) || S.fmtMonth(x.row.month))} for bill ${esc(x.row.bill)}</p>`).join("")}
+          <table class="bk-table od-bills"><thead class="sr-only"><tr><th>Bill No.</th><th>Date</th><th>Amount</th><th>Paid</th></tr></thead><tbody>${open.map(billRow).join("")}${few.map(billRow).join("")}</tbody></table>
+          ${paid.length > 5 ? `<button type="button" class="quick-btn od-all" data-od-all>${U.all ? "Show fewer paid bills" : `Show all ${num(paid.length)} paid bills`}</button>` : ""}</div>` : ""}</li>`;
     };
     box.innerHTML = `
       <div class="bk-cos" role="radiogroup" aria-label="Company">${tile("", "All companies", all.bills)}${S.COS.map((c) => tile(c, S.CO_NAME[c], all.bills.filter((b) => b.co === c))).join("")}</div>
-      <section class="bk-sum" aria-label="Outstanding">
-        ${fig("", "", "Billed", total(bills, "amount"), plural(bills.length, "bill"))}
-        ${fig("in", "−", "Received", got, plural(bills.length - open.length, "bill") + " paid")}
-        ${fig("", "−", "Less", less, "discount, closed bills")}
-        ${fig("bal", "=", "Outstanding", total(open, "due"), open.length ? plural(open.length, "bill") + " not paid" : "nothing pending")}
-      </section>
-      ${inbox}
-      <section class="bk-panel" aria-label="${U.paid ? "Paid bills" : "Bills not paid"}">
-        <header class="bk-ph"><div class="seg od-seg" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-od-paid="0" aria-checked="${!U.paid}" aria-pressed="${!U.paid}">Not paid</button><button type="button" role="radio" data-od-paid="1" aria-checked="${U.paid}" aria-pressed="${U.paid}">Paid</button></div>
-          <input class="input" type="search" id="odQ" value="${esc(U.q)}" placeholder="Party or bill no." aria-label="Find party or bill number"></header>
-        ${list.length ? `<ul class="od-list">${list.map(party).join("")}</ul>` : `<p class="bk-none">${q ? "Nothing matches the search." : U.paid ? "No paid bills yet." : "Nothing pending."}</p>`}
-      </section>`;
-  }
-
-  /** The window where one deposit is matched: tick the bills it paid. */
-  function openMatch(id) {
-    const row = data.rows.find((x) => x.id === id);
-    if (!row) return toast("That deposit is no longer in the list.", true);
-    const U = ui.due, x = ledger().deps.find((y) => y.row.id === id), mine = data.pays[id];
-    U.dep = id; U.party = x.pk; U.ticks = new Set(mine ? Object.keys(mine) : x.suggest);
-    U.close = !!mine && Object.values(mine).some((v) => v[1] > 0); U.guess = !mine && x.suggest.length > 0 && !x.exact;
-    drawMatch();
-    if (!$("#stDueDlg").open) $("#stDueDlg").showModal();
-  }
-  function drawMatch() {
-    const U = ui.due, row = data.rows.find((x) => x.id === U.dep);
-    const open = ledger(U.dep).bills.filter((b) => b.co === row.co && b.due > 0);
-    const names = new Map(open.map((b) => [b.pk, b.party]));
-    const show = open.filter((b) => b.pk === U.party || U.ticks.has(b.key));
-    const scroll = ($("#stDueForm .od-picks") || {}).scrollTop || 0;
-    $("#stDueForm").innerHTML = `
-      <div class="lt-dlg-head"><div><h2 id="stDueTitle">${rs(row.amount)} from ${esc(row.party)}</h2><p class="od-sub">${esc(S.CO_NAME[row.co])}, ${esc(S.fmtDate(row.date) || S.fmtMonth(row.month))}${row.bill ? `. Bill no. in statement: <b>${esc(row.bill)}</b>` : ""}</p></div><button type="button" class="icon-btn" data-od-close aria-label="Close">${ICON.x}</button></div>
-      <div class="lt-dlg-body">
-        <label class="field"><span class="field-label">Bills of</span><select class="input" id="odParty">${names.has(U.party) ? "" : '<option value="">Choose the party…</option>'}${[...names].sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => `<option value="${esc(k)}"${k === U.party ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
-        ${U.guess ? '<p class="st-warn">The amount does not fit these bills exactly. Check the ticks.</p>' : ""}
-        ${show.length ? `<div class="od-picks" role="group" aria-label="Bills not paid">${show.map((b) => `<label class="od-pick"><input type="checkbox" value="${esc(b.key)}"${U.ticks.has(b.key) ? " checked" : ""}><span><b>${b.no ? "Bill " : ""}${billNo(b)}</b><small>${esc(S.fmtDate(b.date))}${b.due < b.amount ? `, ${rs(b.amount - b.due)} already received` : ""}</small></span><b>${rs(b.due)}</b></label>`).join("")}</div>`
-          : `<p class="bk-none">${names.size ? "Choose the party to see its bills." : `${esc(S.CO_NAME[row.co])} has no unpaid bills.`}</p>`}
-        <div id="odSum"></div>
-      </div>
-      <div class="lt-dlg-foot">${data.pays[U.dep] ? `<button type="button" class="btn btn-danger" data-od-clear>Remove match</button>` : ""}<span class="lt-dlg-gap"></span><button type="button" class="btn" data-od-close>Cancel</button><button type="submit" class="btn btn-primary" id="odSave">Save</button></div>`;
-    if ($("#stDueForm .od-picks")) $("#stDueForm .od-picks").scrollTop = scroll;
-    drawMatchSum();
-  }
-  function drawMatchSum() {
-    const U = ui.due, row = data.rows.find((x) => x.id === U.dep);
-    const on = ledger(U.dep).bills.filter((b) => U.ticks.has(b.key) && b.due > 0), sum = Math.round(total(on, "due") * 100) / 100, gap = Math.round((sum - row.amount) * 100) / 100;
-    $("#odSave").disabled = !on.length;
-    $("#odSum").innerHTML = `<div class="od-calc"><span>Deposit <b>${rs(row.amount)}</b></span><span>${plural(on.length, "bill")} ticked <b>${rs(sum)}</b></span></div>
-      ${!on.length ? "" : gap === 0 ? '<p class="od-ok">Fits exactly.</p>' : gap < 0 ? `<p class="od-ok">${rs(-gap)} of the deposit is left over. Tick more bills, or save it like this.</p>`
-        : `<fieldset class="od-gap"><legend>${rs(gap)} less than the bills. What about it?</legend>
-          <label><input type="radio" name="odClose" value="0"${U.close ? "" : " checked"}> <span><b>Still to come</b><small>${rs(gap)} stays in Outstanding</small></span></label>
-          <label><input type="radio" name="odClose" value="1"${U.close ? " checked" : ""}> <span><b>Will not come</b><small>Discount or deduction, the bills are closed</small></span></label></fieldset>`}`;
+      ${list.length ? `<section class="bk-panel" aria-label="Money still to come"><header class="bk-ph"><h3>Money still to come</h3><b>${rs(list.reduce((n, g) => n + total(g.bills, "due"), 0))}</b></header><ul class="od-list">${list.map(party).join("")}</ul></section>` : `<div class="jb-empty"><h2>No bills for ${esc(S.CO_NAME[ui.dco])}</h2></div>`}`;
   }
   function drawOld(id) {
     const x = data.old.find((y) => y.id === id) || { co: ui.dco || "SA", party: "", bill: "", date: "", amount: "" };
-    ui.due.dep = ""; ui.due.old = id;
+    ui.due.old = id;
     const names = [...new Set(S.bills(data, J, jobLines()).map((b) => b.party))].sort();
     $("#stDueForm").innerHTML = `
       <div class="lt-dlg-head"><div><h2 id="stDueTitle">${id ? "Change old bill" : "Add old bill"}</h2><p class="od-sub">For a bill that is not in Jobwork, like one from last year.</p></div><button type="button" class="icon-btn" data-od-close aria-label="Close">${ICON.x}</button></div>
@@ -290,45 +224,23 @@
     $("#stDueDlg").showModal(); $("#odName").focus();
   }
   function dueClick(e) {
-    const hit = (s) => e.target.closest(s), U = ui.due;
+    const hit = (q) => e.target.closest(q), U = ui.due;
     let n;
-    if ((n = hit("[data-od-dep]"))) openMatch(n.dataset.odDep);
-    else if ((n = hit("[data-od-old]"))) drawOld(n.dataset.odOld);
-    else if ((n = hit("[data-od-open]"))) { U.open = U.open === n.dataset.odOpen ? "" : n.dataset.odOpen; render(); const b = $$("[data-od-open]").find((x) => x.dataset.odOpen === n.dataset.odOpen); if (b) b.focus(); }
-    else if ((n = hit("[data-od-paid]"))) { U.paid = n.dataset.odPaid === "1"; render(); }
+    if ((n = hit("[data-od-old]"))) drawOld(n.dataset.odOld);
+    else if ((n = hit("[data-od-open]"))) { const k = n.dataset.odOpen; U.open = U.open === k ? "" : k; U.all = false; render(); $$("[data-od-open]").find((x) => x.dataset.odOpen === k).focus(); }
     else if (hit("[data-od-all]")) { U.all = !U.all; render(); }
-    else if (hit("[data-od-skipped]")) { U.skipped = !U.skipped; render(); }
-    else if ((n = hit("[data-od-skip]"))) { const id = n.dataset.odSkip; if (data.skip[id]) delete data.skip[id]; else data.skip[id] = true; persist(); render(); }
-    else if (hit("[data-od-exact]")) { const k = S.matchExact(data, J, jobLines(), ui.dco); persist(); render(); toast(`${plural(k, "deposit")} matched. See them under Paid.`); }
-    else if ((n = hit("[data-od-hand]"))) { const on = n.dataset.on === "1"; S.setHand(data, J, jobLines(), n.dataset.odHand, on); persist(); render(); toast(on ? "Marked paid. It is under Paid now, where you can take it back." : "Back in Not paid."); }
+    else if ((n = hit("[data-od-pay]"))) { S.setHand(data, J, jobLines(), n.dataset.odPay, true); persist(); render(); }
+    else if ((n = hit("[data-od-undo]"))) { S.unpay(data, n.dataset.odUndo); persist(); render(); }
   }
   $("#page-bank").addEventListener("click", dueClick);
-  $("#page-bank").addEventListener("input", (e) => {
-    if (e.target.id !== "odQ") return;
-    ui.due.q = e.target.value; const at = e.target.selectionStart; renderDue(); const i = $("#odQ"); i.focus(); i.setSelectionRange(at, at);
-  });
   const dueDlg = $("#stDueDlg");
   dueDlg.addEventListener("click", (e) => {
     if (e.target.closest("[data-od-close]")) return dueDlg.close();
-    if (e.target.closest("[data-od-clear]")) { S.setMatch(data, J, jobLines(), ui.due.dep, [], false); persist(); dueDlg.close(); render(); toast("Match removed. The bills are open again."); }
     if (e.target.closest("[data-od-delete]") && confirm("Delete this old bill?\n\nIt cannot be undone.")) { S.removeOld(data, ui.due.old); persist(); dueDlg.close(); render(); }
-  });
-  dueDlg.addEventListener("change", (e) => {
-    const U = ui.due, t = e.target;
-    if (t.id === "odParty") { U.party = t.value; U.ticks = new Set(); U.guess = false; drawMatch(); $("#odParty").focus(); }
-    else if (t.type === "checkbox") { if (t.checked) U.ticks.add(t.value); else U.ticks.delete(t.value); drawMatchSum(); }
-    else if (t.name === "odClose") U.close = t.value === "1";
   });
   $("#stDueForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const U = ui.due;
-    if (U.dep) {
-      const r = S.setMatch(data, J, jobLines(), U.dep, [...U.ticks], U.close);
-      if (!r.ok) return toast(r.error, true);
-      persist(); dueDlg.close(); render(); toast(`Saved: ${plural(r.bills, "bill")} matched.`);
-      return;
-    }
-    const r = S.saveOld(data, J, jobLines(), { co: $("#odCo").value, party: $("#odName").value, bill: $("#odBill").value, date: $("#odDate").value, amount: $("#odAmount").value }, U.old);
+    const r = S.saveOld(data, J, jobLines(), { co: $("#odCo").value, party: $("#odName").value, bill: $("#odBill").value, date: $("#odDate").value, amount: $("#odAmount").value }, ui.due.old);
     if (!r.ok) { const err = $("#odErr"); err.hidden = false; err.textContent = r.error; $({ co: "#odCo", party: "#odName", bill: "#odBill", date: "#odDate", amount: "#odAmount" }[r.field]).focus(); return; }
     persist(); dueDlg.close(); render(); toast(`Saved: bill ${r.bill.bill}, ${rs(r.bill.amount)}.`);
   });
@@ -384,7 +296,7 @@
     }
     persist();
     ui.co = r.row.co; ui.month = r.row.month;
-    toast(`Saved: ${rs(r.row.amount)} ${r.row.party}, ${S.fmtDate(r.row.date)}.${r.unticked ? " Choose its bills again in Outstanding." : ""}`);
+    toast(`Saved: ${rs(r.row.amount)} ${r.row.party}, ${S.fmtDate(r.row.date)}.${r.unticked ? " Check its bills in Outstanding." : ""}`);
     if (next) { render(); openRow("", r.row.side); $("#seDate").value = r.row.date; return; }
     $("#stDlg").close(); render();
   }
