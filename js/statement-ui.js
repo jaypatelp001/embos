@@ -39,12 +39,33 @@
     $("#stTitle").textContent = "Statements";
     $("#stCount").textContent = ""; $("#stHeadActions").innerHTML = ""; $("#stKeys").innerHTML = ""; $("#stSheet").innerHTML = "";
     $("#stSheet").hidden = true; $("#stDash").hidden = false;
+    // Lock screen (owner, 27 Dec 2026): four boxes over one real password input, and a number pad for mouse and touch.
+    const back = svg('<path d="M21 5H9l-7 7 7 7h12z"/><path d="m16 9-6 6"/><path d="m10 9 6 6"/>');
+    const key = (k, text, label) => `<button type="button" class="lk-key${text === undefined ? "" : " alt"}" data-pin="${k}"${label ? ` aria-label="${label}"` : ""}>${text === undefined ? k : text}</button>`;
     $("#stDash").innerHTML = `<form class="st-lock" id="stLock" autocomplete="off" novalidate>
-        <label class="field"><span class="field-label">Password</span><input class="input" type="password" id="stPin" inputmode="numeric" autocomplete="off"></label>
-        <button type="submit" class="btn btn-primary">Open</button>
-        <p class="lt-err" id="stPinErr" role="alert" hidden>Wrong password.</p>
+        <span class="lk-ico">${svg('<rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M7.5 10.5V7.5a4.5 4.5 0 0 1 9 0v3"/><path d="M12 14.5v2.5"/>')}</span>
+        <h2>Statements are locked</h2>
+        <p id="stPinHint">Enter the ${PIN} digit password</p>
+        <label class="lk-boxes"><span class="sr-only">Password</span><input type="password" id="stPin" inputmode="numeric" maxlength="${PIN}" autocomplete="off" aria-describedby="stPinHint">${"<i></i>".repeat(PIN)}</label>
+        <p class="lk-err" id="stPinErr" role="alert"></p>
+        <div class="lk-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => key(k)).join("")}${key("clear", "Clear")}${key(0)}${key("del", back, "Delete last digit")}</div>
       </form>`;
-    setTimeout(() => { const i = $("#stPin"); if (i && !document.documentElement.classList.contains("picking")) i.focus(); }, 0);
+    pinDots();
+    setTimeout(pinFocus, 0);
+  }
+  const PIN = 4; // digits in the password
+  /** With a mouse the input is ready for typing; on a phone it is not focused, so the pad shows and not the keyboard. */
+  function pinFocus() { const i = $("#stPin"); if (i && matchMedia("(hover: hover)").matches && !document.documentElement.classList.contains("picking")) i.focus(); }
+  function pinDots() { const v = $("#stPin").value.length; $$("#stLock .lk-boxes i").forEach((d, i) => { d.className = i < v ? "on" : i === v ? "at" : ""; }); }
+  /** The password is checked by itself when the last digit is in. */
+  function pinTry() {
+    pinDots();
+    if ($("#stPin").value) $("#stPinErr").textContent = "";
+    if ($("#stPin").value.length < PIN) return;
+    if (hash($("#stPin").value) === LOCK) { unlocked = true; render(); return; }
+    const f = $("#stLock"); $("#stPin").value = ""; pinDots();
+    $("#stPinErr").textContent = "Wrong password. Try again.";
+    f.classList.remove("no"); void f.offsetWidth; f.classList.add("no"); // plays the shake again
   }
 
   /** The company and month the Sheet opens on: the newest month that has lines. */
@@ -291,8 +312,15 @@
   $("#page-bank").addEventListener("submit", (e) => {
     if (e.target.id !== "stLock") return;
     e.preventDefault();
-    if (hash($("#stPin").value) === LOCK) { unlocked = true; render(); return; }
-    $("#stPinErr").hidden = false; $("#stPin").value = ""; $("#stPin").focus();
+    if ($("#stPin").value.length < PIN) $("#stPinErr").textContent = `Enter all ${PIN} digits.`; else pinTry();
+  });
+  $("#page-bank").addEventListener("input", (e) => { if (e.target.id === "stPin") { e.target.value = e.target.value.replace(/\D/g, ""); pinTry(); } });
+  $("#page-bank").addEventListener("click", (e) => {
+    const k = e.target.closest("[data-pin]"), i = $("#stPin");
+    if (!k || !i) return;
+    const v = k.dataset.pin;
+    i.value = v === "clear" ? "" : v === "del" ? i.value.slice(0, -1) : (i.value + v).slice(0, PIN);
+    pinTry(); if (!unlocked) pinFocus();
   });
   window.addEventListener("hashchange", () => {
     if (location.hash.startsWith("#bank") || !unlocked) return;

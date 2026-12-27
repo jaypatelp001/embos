@@ -5,6 +5,8 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 27 Dec 2026
 
+- v=2026-12-27g · not live — Page tabs are folder tabs on a strip in the section colour; the open page joins the page below. Statements has a lock screen with 4 boxes and a number pad; it opens by itself after the 4th digit.
+
 - v=2026-12-27f · not live — Owner keeps the current theme (none of the three looks in design/reference.html). It is polished instead: text one step less bold and a little wider, headings no longer in capitals, every table white, and the line under page titles is plain text. Colours and printed pages unchanged.
 - v=2026-12-27e · repo — Added design/reference.html: three looks (Ink, Cobalt, Madder) on four screens for the owner to choose from. The app is not changed. `design` and `.impeccable` are never uploaded.
 - v=2026-12-27e · not live — Bold borders where they help: input boxes, buttons, tables, panels, windows, total rows, and a clear line where a new lot starts. Normal rows keep thin lines. Printed pages unchanged.

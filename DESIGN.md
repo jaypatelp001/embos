@@ -433,3 +433,8 @@ Replaces "Start page (20 Dec 2026)" above.
 - **Width:** titles wdth 92, tables and tabs 86, big figures 80.
 - **Case:** headings and labels in normal case. Capitals only for data (party names, designs).
 - **Tables are white,** panels around them pale mint, page mint.
+
+## Folder tabs and lock screen (27 Dec 2026, owner)
+
+- Row 2 of the top bar is a strip in the section colour. The open section joins it from above, the open page is a mint tab with an amber top edge that joins the page. Other tabs are white text on the strip.
+- Lock screen: plum card, amber lock tile, four boxes, number pad. Checked by itself after the 4th digit. A wrong password shakes the boxes and says so in words. It is a screen lock only; data is not encrypted.
