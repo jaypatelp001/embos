@@ -3772,3 +3772,14 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
   .st-bal span { display: flex; justify-content: space-between; align-items: baseline; padding-inline: 10px; }
   .st-bal .st-now { padding: 8px 10px; }
 }
+
+/* ---------- Upaad more than the pay (owner, 27 Dec 2026): the extra goes to the next month. Amber = moved between months. ---------- */
+.adv-sum-fig.owe { padding: 6px 12px; border-radius: var(--r); background: var(--amber-soft); }
+.adv-sum-fig.owe b, .adv-sum-fig.owe span { color: var(--amber-ink); }
+.adv-c-from { justify-self: start; padding: 3px 10px; border-radius: 99px; background: var(--amber-soft); border: 1px solid var(--amber); color: var(--amber-ink); font-size: 15px; font-weight: 650; }
+.adv-c-foot .adv-c-next { color: var(--red-ink); font-weight: 650; }
+.adv-dlg-figs .adv-owe { background: var(--amber-soft); }
+.adv-dlg-figs .adv-owe b, .adv-dlg-figs .adv-owe span { color: var(--amber-ink); }
+.dash.sal .adv-carry { display: block; color: var(--amber-ink); }
+.dash.sal .adv-next { display: block; font-size: 13px; font-weight: 650; color: var(--red-ink); white-space: nowrap; }
+@media (max-width: 520px) { .adv-dlg-figs div:nth-child(3):nth-last-child(2), .adv-dlg-figs div:nth-child(4) { padding-inline: 8px; } }

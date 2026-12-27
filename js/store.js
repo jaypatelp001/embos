@@ -384,7 +384,8 @@
     return map;
   }
 
-  function salary(state, y, m) {
+  /** Pay earned in one month, before any upaad is cut. */
+  function payOf(state, y, m) {
     const set = salarySettings(state);
     if (Engine.IS_SA) set.basis = "perDay"; // SA: no "Full month" (pay is per shift)
     const dim = daysInMonth(y, m);
@@ -393,8 +394,6 @@
     const worked = workedDates(state, y, m);
     const sa = Engine.IS_SA ? ratesFor(state, y, m).sa : null;
     const kinds = Engine.IS_SA ? seqShifts(state, y, m) : null;
-    const adv = new Map(); // advances (upaad) cut from this month's pay
-    for (const a of advancesIn(state, y, m)) adv.set(a.op, (adv.get(a.op) || 0) + a.amount);
     const out = rows.filter((r) => !isMarker(r.operator)).map((r) => {
       const base = Number.isFinite(set.perOp[r.operator]) ? set.perOp[r.operator] : set.base;
       const mine = worked.get(r.operator) || new Set();
@@ -425,16 +424,84 @@
         // (ST: ₹650 wage of 1-operator Fix shifts; SA: Multi / Sequence basic ÷ operators); bonus only = the rest.
         dayRate: sa ? leaveRate : base, shiftSalary: r.shiftSalary, salaryPay: pay + r.shiftSalary, bonusOnly: r.bonus - r.shiftSalary,
         extra, extraFull: ex.amount, extraDays, extraNote: ex.note, total: pay + r.bonus + extra,
-        advance: adv.get(r.operator) || 0, net: pay + r.bonus + extra - (adv.get(r.operator) || 0),
       };
     });
     const totals = out.reduce((t, r) => {
-      t.basePay += r.basePay; t.bonus += r.bonus; t.salaryPay += r.salaryPay; t.bonusOnly += r.bonusOnly; t.extra += r.extra; t.total += r.total; t.advance += r.advance; t.net += r.net; t.paidHolidays += r.paidHolidays; t.paidLeave += r.paidLeave;
+      t.basePay += r.basePay; t.bonus += r.bonus; t.salaryPay += r.salaryPay; t.bonusOnly += r.bonusOnly; t.extra += r.extra; t.total += r.total; t.paidHolidays += r.paidHolidays; t.paidLeave += r.paidLeave;
       if (r.daysAll) t.paid++;
       if (r.extra) t.extraCount++;
       return t;
-    }, { basePay: 0, bonus: 0, salaryPay: 0, bonusOnly: 0, extra: 0, total: 0, advance: 0, net: 0, paid: 0, extraCount: 0, paidHolidays: 0, paidLeave: 0 });
+    }, { basePay: 0, bonus: 0, salaryPay: 0, bonusOnly: 0, extra: 0, total: 0, paid: 0, extraCount: 0, paidHolidays: 0, paidLeave: 0 });
     return { rows: out, totals, settings: set, daysInMonth: dim, holidays: hol.length };
+  }
+
+  /**
+   * Upaad against pay for one operator and one month (owner, 27 Dec 2026).
+   * carry = extra upaad from the month before, advance = given this month, total = pay earned.
+   * net = what is paid out (never below 0), next = what the pay did not cover: it goes to the next month.
+   */
+  function settle(total, advance, carry) {
+    const rest = total - advance - carry;
+    return { advance, carry, net: Math.max(0, rest), next: Math.max(0, -rest) };
+  }
+
+  // Pay of past months, kept so it is not worked out again on every screen. The key is everything the pay is made
+  // from (that month's shifts and all settings), so any change to them works it out afresh.
+  const payCache = new Map(); // "YYYY-MM" → { key, pay }
+  function payOnce(state, month, entries, settingsKey) {
+    const key = settingsKey + JSON.stringify(entries), hit = payCache.get(month);
+    if (hit && hit.key === key) return hit.pay;
+    const [y, m] = month.split("-").map(Number);
+    const pay = new Map(payOf({ ...state, entries }, y, m).rows.map((r) => [r.operator, r.total]));
+    payCache.set(month, { key, pay });
+    return pay;
+  }
+
+  /**
+   * Extra upaad that comes into this month: Map(operator → ₹). Worked out from the first upaad month up to the
+   * month before, never stored, so a corrected shift or a deleted upaad corrects every later month by itself.
+   */
+  function carryInto(state, y, m) {
+    const key = ym(y, m), given = new Map();
+    for (const a of state.advances || []) {
+      const k = String((a && a.date) || "").slice(0, 7);
+      if (!k || k >= key) continue;
+      if (!given.has(k)) given.set(k, new Map());
+      given.get(k).set(a.op, (given.get(k).get(a.op) || 0) + a.amount);
+    }
+    let bal = new Map();
+    if (!given.size) return bal;
+    const shifts = new Map(); // entries by month, so each month reads only its own
+    for (const e of state.entries) { const k = String(e.date).slice(0, 7); if (k < key) { if (!shifts.has(k)) shifts.set(k, []); shifts.get(k).push(e); } }
+    const months = [...given.keys()].sort();
+    const settingsKey = JSON.stringify({ ...state, entries: 0, advances: 0 });
+    let cur = months[0];
+    while (cur && cur < key) {
+      const g = given.get(cur) || new Map();
+      if (!g.size && !bal.size) { cur = months.find((k) => k > cur); continue; }
+      const [cy, cm] = cur.split("-").map(Number);
+      const pay = shifts.has(cur) ? payOnce(state, cur, shifts.get(cur), settingsKey) : new Map();
+      const out = new Map();
+      for (const op of new Set([...bal.keys(), ...g.keys()])) {
+        const { next } = settle(pay.get(op) || 0, g.get(op) || 0, bal.get(op) || 0);
+        if (next > 0) out.set(op, next);
+      }
+      bal = out;
+      cur = cm === 12 ? ym(cy + 1, 1) : ym(cy, cm + 1);
+    }
+    return bal;
+  }
+
+  /** The month's pay with upaad cut: each row also has advance, carry, net and next (see settle). */
+  function salary(state, y, m) {
+    const sal = payOf(state, y, m), carry = carryInto(state, y, m), adv = new Map();
+    for (const a of advancesIn(state, y, m)) adv.set(a.op, (adv.get(a.op) || 0) + a.amount);
+    for (const k of ["advance", "carry", "net", "next"]) sal.totals[k] = 0;
+    for (const r of sal.rows) {
+      Object.assign(r, settle(r.total, adv.get(r.operator) || 0, carry.get(r.operator) || 0));
+      for (const k of ["advance", "carry", "net", "next"]) sal.totals[k] += r[k];
+    }
+    return sal;
   }
 
   // ---------------------------------------------------------------------------
@@ -642,9 +709,10 @@
   // ---------------------------------------------------------------------------
   // Advances / upaad (owner, 9 Dec 2026): cash an operator takes during the month.
   //   state.advances = [{ id, op, date: "YYYY-MM-DD", amount, note }]
-  //   It is cut from the pay of the month of its date (Option A). An advance can never be more than what the
-  //   operator has earned so far that month (salary + bonus + extra entered till now) minus advances already taken.
-  //   Net pay = total payable − advances. 60% or more of the earned amount taken = warning for the owner.
+  //   It is cut from the pay of the month of its date (Option A). More than the pay earned so far can be given
+  //   when the user says so (d.over); what the month's pay does not cover is cut from the next month, and on
+  //   until it is paid back (owner, 27 Dec 2026; before that it was refused). See settle and carryInto.
+  //   Net pay = total payable − advances − extra from last month. 60% or more of the pay taken = warning.
   // ---------------------------------------------------------------------------
   const ADVANCE_WARN = 0.6;
   const MAX_ADVANCE = 10000000;
@@ -662,30 +730,32 @@
 
   /** Earned this month so far by one operator: the Salary page total (salary + bonus + extra). */
   function earnedFor(state, op, y, m, sal) {
-    const r = (sal || salary(state, y, m)).rows.find((x) => x.operator === op);
+    const r = (sal || payOf(state, y, m)).rows.find((x) => x.operator === op);
     return r ? r.total : 0;
   }
 
-  /** Every operator with earnings or advances this month: earned, advance, left to give, percent taken, net pay. */
+  /** Every operator with earnings, advances or extra from last month: earned, advance, carry, left to give, percent taken, net, next. */
   function advanceSummary(state, y, m) {
-    const sal = salary(state, y, m);
+    const sal = payOf(state, y, m), carry = carryInto(state, y, m);
     const map = new Map();
     for (const r of sal.rows) map.set(r.operator, { op: r.operator, earned: r.total, advance: 0, count: 0, last: "" });
+    for (const op of carry.keys()) if (!map.has(op)) map.set(op, { op, earned: 0, advance: 0, count: 0, last: "" });
     for (const a of advancesIn(state, y, m)) {
       if (!map.has(a.op)) map.set(a.op, { op: a.op, earned: 0, advance: 0, count: 0, last: "" });
       const o = map.get(a.op);
       o.advance += a.amount; o.count++; if (a.date > o.last) o.last = a.date;
     }
     const rows = [...map.values()].map((o) => {
-      const pct = o.earned > 0 ? o.advance / o.earned : (o.advance > 0 ? 1 : 0);
-      return { ...o, left: Math.max(0, o.earned - o.advance), net: o.earned - o.advance, pct, warn: o.advance > 0 && pct >= ADVANCE_WARN };
+      const s = settle(o.earned, o.advance, carry.get(o.op) || 0), cut = s.advance + s.carry;
+      const pct = o.earned > 0 ? cut / o.earned : (cut > 0 ? 1 : 0);
+      return { ...o, ...s, left: s.net, pct, warn: cut > 0 && pct >= ADVANCE_WARN };
     });
-    const totals = rows.reduce((t, r) => { t.earned += r.earned; t.advance += r.advance; t.net += r.net; if (r.count) t.people++; if (r.warn) t.warn++; t.count += r.count; return t; },
-      { earned: 0, advance: 0, net: 0, people: 0, warn: 0, count: 0 });
+    const totals = rows.reduce((t, r) => { t.earned += r.earned; t.advance += r.advance; t.net += r.net; t.carry += r.carry; t.next += r.next; if (r.next) t.over++; if (r.count) t.people++; if (r.warn) t.warn++; t.count += r.count; return t; },
+      { earned: 0, advance: 0, net: 0, carry: 0, next: 0, over: 0, people: 0, warn: 0, count: 0 });
     return { rows, totals };
   }
 
-  /** Add or change (d.id) one advance. Returns { ok, error?, field?, id? }. */
+  /** Add or change (d.id) one advance. More than the pay left needs d.over = true, else { ok: false, over: ₹ extra }. */
   function saveAdvance(state, d) {
     ensureShape(state);
     const op = cleanName(d.op);
@@ -700,9 +770,10 @@
     const [y, m] = date.split("-").map(Number);
     const earned = earnedFor(state, op, y, m);
     const taken = advanceTotal(state, op, y, m, d.id);
-    const left = Math.max(0, earned - taken);
-    if (a > left) {
-      return { ok: false, field: "amount", earned, taken, left,
+    const carry = carryInto(state, y, m).get(op) || 0;
+    const left = Math.max(0, earned - taken - carry);
+    if (a > left && !d.over) {
+      return { ok: false, field: "amount", earned, taken, carry, left, over: a - left,
         error: earned <= 0 ? `${op} has earned nothing yet in this month. No advance can be given.`
           : `Too much. ${op} has earned ₹${earned.toLocaleString("en-IN")} so far${taken ? ` and already took ₹${taken.toLocaleString("en-IN")}` : ""}. At most ₹${left.toLocaleString("en-IN")} can be given.` };
     }
@@ -727,7 +798,7 @@
     ratesFor, setRates, removeRates, bonus, ym,
     STAFF_GROUPS, DEFAULT_STAFF, ensureShape, addStaff, updateStaff, removeStaff, setDaysWorked, staffPay, staffSalary, payroll, cleanName,
     PAY_GROUPS, extraFor, extraPaid, setExtraPay, holidaysIn, setHoliday, removeHoliday, workedDates,
-    ADVANCE_WARN, advancesIn, advanceTotal, earnedFor, advanceSummary, saveAdvance, removeAdvance,
+    ADVANCE_WARN, advancesIn, advanceTotal, earnedFor, carryInto, settle, advanceSummary, saveAdvance, removeAdvance,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Store = api;

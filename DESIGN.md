@@ -446,3 +446,9 @@ Replaces "Start page (20 Dec 2026)" above.
 - **Company is a tile with its balance,** not a code button. A company with no statement says so in the tile and gets no empty table row.
 - The latest month has an amber row. Money from / Money to carry their total in the heading and list ten names, then "n more names".
 - The Sheet uses the same colours: green Deposit side, red Withdraw side, plum balance.
+
+## Upaad more than the pay (27 Dec 2026, owner)
+
+- Extra upaad is worked out from the shifts and upaad of the earlier months, never stored. Correcting a shift, a day rate or an upaad corrects every later month (`carryInto` and `settle` in store.js).
+- Amber means money moved from another month ("₹10,000 extra from June"). Red means more than the pay ("₹10,000 goes to July"). The month is always named.
+- Giving more than the pay left asks once, with the extra amount and the month it will be cut from.

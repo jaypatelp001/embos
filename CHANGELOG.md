@@ -5,6 +5,7 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 27 Dec 2026
 
+- v=2026-12-27i · not live — Upaad can be more than the pay (it was refused before). The app asks first; the extra is cut from next month, and on until it is paid back. Pay 20,000 and upaad 30,000: pay is 0 and 10,000 goes to next month. Shown on the Upaad cards, the Give window, Salary, the Upaad slip and the Excel Advances sheet (new columns From Last Month and To Next Month). Net pay never goes below 0.
 - v=2026-12-27h · live — Statements dashboard redesigned. Each company is a tile with its balance. The totals read as one sum: Opening + Deposit − Withdraw = Balance. Green is money in, red is money out, plum is the balance. The Companies table shows only when two or more companies have a statement. Money from and Money to show their total. The Sheet page uses the same colours.
 - v=2026-12-27g · live — Page tabs are folder tabs on a strip in the section colour; the open page joins the page below. Statements has a lock screen with 4 boxes and a number pad; it opens by itself after the 4th digit.
 

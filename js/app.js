@@ -1628,8 +1628,8 @@
 
     const missing = pay.supervisors.totals.missing + pay.designers.totals.missing;
     $("#salKpis").innerHTML = `
-      <div class="card kpi k-main"><div class="k-label">Total salary payable</div><div class="k-value">${rupee(pay.total)}</div><div class="k-sub">everyone, ${MONTHS[m - 1]} ${y}${pay.extra ? ` · includes ${rupee(pay.extra)} extra pay for ${pay.extraCount} ${pay.extraCount === 1 ? "person" : "people"}` : ""}${totals.advance ? `<br>after upaad ${rupee(pay.total - totals.advance)}` : ""}</div></div>
-      <div class="card kpi"><div class="k-label">Operators</div><div class="k-value">${rupee(totals.total)}</div><div class="k-sub">${totals.paid} paid<br>Salary ${rupee(totals.salaryPay)} + Bonus ${rupee(totals.bonusOnly)}${totals.extra ? ` + Extra ${rupee(totals.extra)}` : ""}${totals.advance ? `<br>Upaad − ${rupee(totals.advance)} = <b>net ${rupee(totals.net)}</b>` : ""}</div></div>
+      <div class="card kpi k-main"><div class="k-label">Total salary payable</div><div class="k-value">${rupee(pay.total)}</div><div class="k-sub">everyone, ${MONTHS[m - 1]} ${y}${pay.extra ? ` · includes ${rupee(pay.extra)} extra pay for ${pay.extraCount} ${pay.extraCount === 1 ? "person" : "people"}` : ""}${totals.advance || totals.carry ? `<br>after upaad ${rupee(pay.total - totals.total + totals.net)}` : ""}</div></div>
+      <div class="card kpi"><div class="k-label">Operators</div><div class="k-value">${rupee(totals.total)}</div><div class="k-sub">${totals.paid} paid<br>Salary ${rupee(totals.salaryPay)} + Bonus ${rupee(totals.bonusOnly)}${totals.extra ? ` + Extra ${rupee(totals.extra)}` : ""}${totals.advance || totals.carry ? `<br>Upaad ${rupee(totals.advance)}${totals.carry ? ` + ${rupee(totals.carry)} from ${monthBefore(y, m)}` : ""}, <b>net ${rupee(totals.net)}</b>${totals.next ? `<br>${rupee(totals.next)} goes to ${monthAfter(y, m)}` : ""}` : ""}</div></div>
       <div class="card kpi"><div class="k-label">Supervisors</div><div class="k-value">${rupee(pay.supervisors.totals.total)}</div><div class="k-sub">${staffSub(pay.supervisors.totals)}</div></div>
       <div class="card kpi"><div class="k-label">Designers</div><div class="k-value">${rupee(pay.designers.totals.total)}</div><div class="k-sub">${staffSub(pay.designers.totals)}</div></div>`;
 
@@ -1645,7 +1645,7 @@
     const showIdle = $("#salShowIdle").checked;
     const { key, dir } = ui.salSort;
     const list = rows
-      .filter((r) => (showIdle || r.daysAll || r.extraFull || r.extraNote || r.advance) && (!find || r.operator.toUpperCase().includes(find)))
+      .filter((r) => (showIdle || r.daysAll || r.extraFull || r.extraNote || r.advance || r.carry) && (!find || r.operator.toUpperCase().includes(find)))
       .sort((a, b) => key === "name" ? a.operator.localeCompare(b.operator) * dir : ((a[key] - b[key]) * dir || a.operator.localeCompare(b.operator)));
 
     if (!list.length) {
@@ -1659,13 +1659,13 @@
     const nil = `<span class="zero">–</span>`;
     const n0 = (v, f = (x) => x) => (v ? f(v) : nil);
     // Order (owner, 3 Dec 2026): name, then what is paid (Total = Salary + Bonus + Extra), then the day counts behind it.
-    const head = `<tr><th class="sr">Sr.</th>${th("name", "Employee name", "name l")}${th("total", "Total payable", "tot")}${th("advance", `<span title="Upaad (advance) given this month, cut from pay. Give it on Dashboard → Upaad.">Upaad</span>`, "money")}${th("net", `<span title="Total payable − advance">Net pay</span>`, "net-col")}${th("salaryPay", `<span title="${SA ? "Basic salary inside each shift's pay (Multi / Sequence ÷ operators) + paid holidays and paid leave." : "Day rate × days + paid holidays + paid leave + ₹650 day wage of 1-operator Fix shifts."}">Salary</span>`, "money")}${th("bonusOnly", `<span title="Shift pay above the basic salary">Bonus</span>`, "money")}${th("extra", "Extra pay")}<th class="l">Reason</th>${th("daysPresent", `<span title="${SA ? "Dates worked on any machine." : "Dates on M-1 to M-9. Days only on M-10 to M-14 are bonus only."}">Days present</span>`, "grp")}${SA ? th("dayRate", `<span title="Basic salary a day (1-operator basic): Multi or Sequence, whichever the operator worked more shifts on this month (tie = Multi). Paid holidays and paid leave are paid at this rate.">Salary / day</span>`) : th("base", `<span title="Day rate: salary for each day present">Salary / day</span>`)}${th("fixDays", "1-op Fix days")}${th("paidHolidays", "Paid holidays")}${th("paidLeave", "Paid leave")}</tr>`;
+    const head = `<tr><th class="sr">Sr.</th>${th("name", "Employee name", "name l")}${th("total", "Total payable", "tot")}${th("advance", `<span title="Upaad (advance) given this month, cut from pay. Give it on Dashboard → Upaad.">Upaad</span>`, "money")}${th("net", `<span title="Total payable − upaad − extra upaad from last month. Never below 0: the rest goes to next month.">Net pay</span>`, "net-col")}${th("salaryPay", `<span title="${SA ? "Basic salary inside each shift's pay (Multi / Sequence ÷ operators) + paid holidays and paid leave." : "Day rate × days + paid holidays + paid leave + ₹650 day wage of 1-operator Fix shifts."}">Salary</span>`, "money")}${th("bonusOnly", `<span title="Shift pay above the basic salary">Bonus</span>`, "money")}${th("extra", "Extra pay")}<th class="l">Reason</th>${th("daysPresent", `<span title="${SA ? "Dates worked on any machine." : "Dates on M-1 to M-9. Days only on M-10 to M-14 are bonus only."}">Days present</span>`, "grp")}${SA ? th("dayRate", `<span title="Basic salary a day (1-operator basic): Multi or Sequence, whichever the operator worked more shifts on this month (tie = Multi). Paid holidays and paid leave are paid at this rate.">Salary / day</span>`) : th("base", `<span title="Day rate: salary for each day present">Salary / day</span>`)}${th("fixDays", "1-op Fix days")}${th("paidHolidays", "Paid holidays")}${th("paidLeave", "Paid leave")}</tr>`;
     const body = list.map((r, i) => `<tr class="${r.daysAll ? "" : "idle"}">
         <td class="sr">${i + 1}</td>
         <td class="name l"><button type="button" data-op="${esc(r.operator)}">${esc(r.operator)}</button></td>
         <td class="tot pay">${rupee(r.total)}</td>
-        <td class="money adv-cell">${r.advance ? `<a href="#advances" class="adv-link" title="See upaad">− ${rupee(r.advance)}</a>` : nil}</td>
-        <td class="net-col">${rupee(r.net)}</td>
+        <td class="money adv-cell">${r.advance ? `<a href="#advances" class="adv-link" title="See upaad">− ${rupee(r.advance)}</a>` : r.carry ? "" : nil}${r.carry ? `<a href="#advances" class="adv-link adv-carry" title="Extra upaad from ${monthBefore(y, m)}, cut from this pay">− ${rupee(r.carry)} <small>from ${monthBefore(y, m)}</small></a>` : ""}</td>
+        <td class="net-col">${rupee(r.net)}${r.next ? `<small class="adv-next" title="Upaad is more than the pay. The rest is cut from ${monthAfter(y, m)} pay.">${rupee(r.next)} goes to ${monthAfter(y, m)}</small>` : ""}</td>
         <td class="money" title="${r.shiftSalary ? `Base pay ₹${inr(r.basePay)} + salary inside shift pay ₹${inr(r.shiftSalary)}` : ""}">${n0(r.salaryPay, rupee)}</td>
         <td class="money" title="${r.bonus ? `Total shift pay ₹${inr(r.bonus)} − salary part ₹${inr(r.shiftSalary)}` : ""}">${n0(r.bonusOnly, rupee)}</td>
         ${extraCells("operators", r.operator, r)}
@@ -1675,7 +1675,7 @@
         <td class="num">${r.paidHolidays ? `<span class="hol-count">${r.paidHolidays}</span>` : nil}</td>
         <td class="num" title="${r.daysPresent ? `Absent ${r.absent} day${r.absent === 1 ? "" : "s"}` : ""}">${r.paidLeave ? `<span class="hol-count leave">${r.paidLeave}</span>` : nil}</td></tr>`).join("");
     const sum = (k) => list.reduce((s, r) => s + r[k], 0);
-    const foot = `<tr><td></td><td class="name l">All ${list.length} operators</td><td class="tot">${rupee(sum("total"))}</td><td class="money">${sum("advance") ? "− " + rupee(sum("advance")) : nil}</td><td class="net-col">${rupee(sum("net"))}</td><td class="money">${rupee(sum("salaryPay"))}</td><td class="money">${rupee(sum("bonusOnly"))}</td><td>${rupee(sum("extra"))}</td><td></td><td class="grp num">${sum("daysPresent")}</td><td></td><td class="num">${sum("fixDays")}</td><td class="num">${sum("paidHolidays")}</td><td class="num">${sum("paidLeave")}</td></tr>`;
+    const foot = `<tr><td></td><td class="name l">All ${list.length} operators</td><td class="tot">${rupee(sum("total"))}</td><td class="money">${sum("advance") + sum("carry") ? "− " + rupee(sum("advance") + sum("carry")) : nil}</td><td class="net-col">${rupee(sum("net"))}</td><td class="money">${rupee(sum("salaryPay"))}</td><td class="money">${rupee(sum("bonusOnly"))}</td><td>${rupee(sum("extra"))}</td><td></td><td class="grp num">${sum("daysPresent")}</td><td></td><td class="num">${sum("fixDays")}</td><td class="num">${sum("paidHolidays")}</td><td class="num">${sum("paidLeave")}</td></tr>`;
     $("#salTable").innerHTML = `<table class="dash sal"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table>`;
   }
 
@@ -1944,10 +1944,11 @@
 
   // =====================================================================
   // UPAAD / ADVANCES (owner, 9 Dec 2026): cash taken during the month, cut from that month's pay.
-  // Never more than earned so far. 60% or more of the earned pay taken = red warning for the owner.
+  // More than earned can be given after a question; the extra is cut from the next month (owner, 27 Dec 2026). 60% or more of the earned pay taken = red warning for the owner.
   // Simple flow (owner, 9 Dec 2026): tap an operator card → type amount → Give. Date defaults to today.
   // =====================================================================
   ui.adv = { range: "month", find: "", only60: false, op: "" };
+  const monthBefore = (y, m) => MONTHS[m === 1 ? 11 : m - 2], monthAfter = (y, m) => MONTHS[m === 12 ? 0 : m];
   const pctTxt = (p) => `${Math.round(p * 100)}%`;
   const dFull = (iso) => { const [yy, mm, dd] = iso.split("-").map(Number); return `${String(dd).padStart(2, "0")} ${SHORT[mm - 1]} ${yy}`; };
   const opsSorted = () => state.operators.filter((o) => !Store.isMarker(o)).slice().sort((a, b) => a.localeCompare(b));
@@ -1968,28 +1969,32 @@
     const sum = Store.advanceSummary(state, y, m), t = sum.totals;
     $("#advMonth").textContent = `${MONTHS[m - 1]} ${y}`;
     // One plain summary line
-    $("#advSum").innerHTML = t.count
+    const moved = (t.carry ? `<div class="adv-sum-fig owe"><b>${rupee(t.carry)}</b><span>extra from ${monthBefore(y, m)}, cut now</span></div>` : "")
+      + (t.next ? `<div class="adv-sum-fig owe"><b>${rupee(t.next)}</b><span>extra goes to ${monthAfter(y, m)} (${t.over} operator${t.over === 1 ? "" : "s"})</span></div>` : "");
+    $("#advSum").innerHTML = (t.count
       ? `<div class="adv-sum-fig"><b>${rupee(t.advance)}</b><span>upaad given in ${MONTHS[m - 1]}</span></div>
          <div class="adv-sum-fig"><b>${t.people}</b><span>operator${t.people === 1 ? "" : "s"} took upaad</span></div>
          ${t.warn ? `<button type="button" class="adv-sum-fig bad" id="advSum60" title="Show only operators who crossed 60%"><b>${t.warn}</b><span>crossed 60%</span></button>` : `<div class="adv-sum-fig"><b>0</b><span>crossed 60%</span></div>`}`
-      : `<div class="adv-sum-empty">No upaad given in ${MONTHS[m - 1]} ${y} yet.</div>`;
+      : `<div class="adv-sum-empty">No upaad given in ${MONTHS[m - 1]} ${y} yet.</div>`) + moved;
 
     // Operator cards: A to Z, operators with no pay yet at the end
     const byOp = new Map(sum.rows.map((r) => [r.op, r]));
     const find = A.find.trim().toUpperCase();
     $("#advOnly60").checked = A.only60;
-    const cards = opsSorted().concat(sum.rows.filter((r) => r.advance && !state.operators.includes(r.op)).map((r) => r.op))
-      .map((op) => byOp.get(op) || { op, earned: 0, advance: 0, left: 0, pct: 0, warn: false, count: 0 })
+    const cards = opsSorted().concat(sum.rows.filter((r) => (r.advance || r.carry) && !state.operators.includes(r.op)).map((r) => r.op))
+      .map((op) => byOp.get(op) || { op, earned: 0, advance: 0, carry: 0, next: 0, left: 0, pct: 0, warn: false, count: 0 })
       .filter((r) => (!find || r.op.includes(find)) && (!A.only60 || r.warn))
-      .sort((a, b) => b.warn - a.warn || (b.earned > 0) - (a.earned > 0) || a.op.localeCompare(b.op)); // 60% crossed first, then A to Z
+      .sort((a, b) => (b.next > 0) - (a.next > 0) || b.warn - a.warn || (b.earned > 0) - (a.earned > 0) || a.op.localeCompare(b.op)); // more than pay first, then 60% crossed, then A to Z
     $("#advGrid").innerHTML = cards.length ? cards.map((r) => {
-      const none = r.earned <= 0;
-      return `<button type="button" class="adv-card${r.warn ? " bad" : ""}${none ? " none" : ""}${r.advance ? " took" : ""}" data-adv-open="${esc(r.op)}">
-        <span class="adv-c-top"><b class="adv-c-name">${esc(r.op)}</b>${r.warn ? `<span class="adv-flag">60% crossed</span>` : r.advance ? `<span class="adv-c-pct">${pctTxt(r.pct)}</span>` : ""}</span>
+      const none = r.earned <= 0, took = r.advance + r.carry;
+      const from = r.carry ? `<span class="adv-c-from">${rupee(r.carry)} extra from ${monthBefore(y, m)}</span>` : "";
+      return `<button type="button" class="adv-card${r.warn ? " bad" : ""}${none && !took ? " none" : ""}${took ? " took" : ""}" data-adv-open="${esc(r.op)}">
+        <span class="adv-c-top"><b class="adv-c-name">${esc(r.op)}</b>${r.next ? `<span class="adv-flag">More than pay</span>` : r.warn ? `<span class="adv-flag">60% crossed</span>` : took ? `<span class="adv-c-pct">${pctTxt(r.pct)}</span>` : ""}</span>
         ${none ? `<span class="adv-c-line">No pay earned yet${r.advance ? ` · took ${rupee(r.advance)}` : ""}</span>`
           : `<span class="adv-c-line">${r.advance ? `Took <b>${rupee(r.advance)}</b> of ${rupee(r.earned)}` : `Earned ${rupee(r.earned)} · no upaad`}</span>
-             ${r.advance ? meter(r.pct) : ""}
-             <span class="adv-c-foot"><span>Can give <b>${rupee(r.left)}</b></span><span class="adv-c-go">Give<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span></span>`}
+             ${took ? meter(r.pct) : ""}`}
+        ${from}
+        ${none && !took ? "" : `<span class="adv-c-foot">${r.next ? `<span class="adv-c-next"><b>${rupee(r.next)}</b> goes to ${monthAfter(y, m)}</span>` : `<span>Can give <b>${rupee(r.left)}</b></span>`}<span class="adv-c-go">Give<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span></span>`}
       </button>`;
     }).join("") : `<div class="empty-state"><b>No operator found</b>${A.only60 ? "No one has crossed 60% this month." : "Check the spelling or clear the search."}</div>`;
 
@@ -2024,17 +2029,23 @@
   }
 
   // ---------- Give dialog ----------
+  /** Pay, upaad and extra from last month of one operator. */
+  function advFacts(op, y, m) {
+    const earned = Store.earnedFor(state, op, y, m), taken = Store.advanceTotal(state, op, y, m), carry = Store.carryInto(state, y, m).get(op) || 0;
+    return { earned, taken, carry, left: Store.settle(earned, taken, carry).net };
+  }
+  let advNow = null; // the figures of the open window, so typing an amount does not work them out again
   function advDialog() {
     const op = ui.adv.op, date = $("#advDate").value || advDefaultDate();
     const [y, m] = date.split("-").map(Number);
-    const earned = Store.earnedFor(state, op, y, m), taken = Store.advanceTotal(state, op, y, m);
-    const left = Math.max(0, earned - taken);
+    const { earned, taken, carry, left } = advNow = advFacts(op, y, m);
     $("#advDlgName").innerHTML = `Upaad for <b>${esc(op)}</b>`;
     $("#advFigs").innerHTML = `
       <div><span>Earned in ${SHORT[m - 1]}</span><b>${rupee(earned)}</b></div>
+      ${carry ? `<div class="adv-owe"><span>Extra from ${monthBefore(y, m)}</span><b>${rupee(carry)}</b></div>` : ""}
       <div><span>Already took</span><b>${rupee(taken)}</b></div>
-      <div class="adv-can${left ? "" : " zero"}"><span>Can give</span><b>${rupee(left)}</b></div>`;
-    $("#advBody").classList.toggle("blocked", !left);
+      <div class="adv-can${left ? "" : " zero"}"><span>Pay left</span><b>${rupee(left)}</b></div>`;
+    $("#advFigs").style.gridTemplateColumns = `repeat(${carry ? 4 : 3}, minmax(0, 1fr))`;
     const all = (state.advances || []).filter((a) => a.op === op).sort((a, b) => b.date.localeCompare(a.date));
     $("#advMine").innerHTML = all.length ? `<h3>${esc(op)}'s upaad · ${rupee(all.reduce((s, a) => s + a.amount, 0))} in all</h3>${advListHtml(all, false)}` : "";
     advLive();
@@ -2043,23 +2054,20 @@
     const op = ui.adv.op, date = $("#advDate").value, amt = parseNum($("#advAmt").value);
     if (!op || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
     const [y, m] = date.split("-").map(Number);
-    const earned = Store.earnedFor(state, op, y, m), taken = Store.advanceTotal(state, op, y, m);
-    const left = Math.max(0, earned - taken), a = Number.isFinite(amt) && amt > 0 ? amt : 0;
-    const base = earned > 0 ? taken / earned : 0, add = earned > 0 ? a / earned : 0, after = base + add;
-    const over = a > left;
-    $("#advAmt").classList.toggle("invalid", over);
+    const { earned, taken, carry, left } = advNow, a = Number.isFinite(amt) && amt > 0 ? amt : 0;
+    const base = earned > 0 ? (taken + carry) / earned : 0, add = earned > 0 ? a / earned : 0, after = base + add;
+    const over = a > left, next = Store.settle(earned, taken + a, carry).next; // extra after this upaad
     $("#advQuick").innerHTML = left ? [500, 1000, 2000, 5000].filter((v) => v < left).map((v) => `<button type="button" class="quick-chip${a === v ? " on" : ""}" data-adv-amt="${v}">${rupee(v)}</button>`).join("") + `<button type="button" class="quick-chip max${a === left ? " on" : ""}" data-adv-amt="${left}">All ${rupee(left)}</button>` : "";
-    $("#advAfter").innerHTML = earned > 0 ? `${meter(base, over ? 0 : add)}<span class="adv-after-txt">${a && !over ? `After this <b>${pctTxt(after)}</b> taken` : `<b>${pctTxt(base)}</b> taken`}</span>` : "";
+    $("#advAfter").innerHTML = earned > 0 ? `${meter(base, add)}<span class="adv-after-txt">${a ? `After this <b>${pctTxt(after)}</b> taken` : `<b>${pctTxt(base)}</b> taken`}</span>` : "";
     const msg = $("#advMsg");
-    msg.className = "adv-msg" + (over || !left ? " bad" : a && after >= Store.ADVANCE_WARN ? " warn" : a ? " ok" : "");
-    msg.textContent = earned <= 0 ? `${op} has no pay in ${MONTHS[m - 1]} ${y} yet. Upaad can only come out of pay already earned.`
-      : !left ? `Nothing left to give. ${op} already took all pay earned so far.`
-      : over ? `Too much. You can give at most ${rupee(left)}.`
-      : a ? `${op} will get ${rupee(earned - taken - a)} at salary time${after >= Store.ADVANCE_WARN ? ". This crosses 60%." : "."}`
+    msg.className = "adv-msg" + (over ? " bad" : a && after >= Store.ADVANCE_WARN ? " warn" : a ? " ok" : "");
+    msg.textContent = over ? `${rupee(next)} more than ${MONTHS[m - 1]} pay so far. What ${MONTHS[m - 1]} pay does not cover is cut from ${monthAfter(y, m)} pay.`
+      : a ? `${op} will get ${rupee(left - a)} at salary time${after >= Store.ADVANCE_WARN ? ". This crosses 60%." : "."}`
+      : !left ? `No pay left in ${MONTHS[m - 1]}. Upaad given now is cut from ${monthAfter(y, m)} pay.`
       : `Type the amount or tap a button.`;
     const save = $("#advSave");
-    save.disabled = !a || over || !left;
-    save.textContent = a && !over ? `Give ${rupee(a)}` : "Give upaad";
+    save.disabled = !a;
+    save.textContent = a ? `Give ${rupee(a)}` : "Give upaad";
     $("#advDate").title = y !== Y() || m !== M() ? `Cut from ${MONTHS[m - 1]} ${y} pay` : "";
   }
   function openAdv(op) {
@@ -2079,7 +2087,7 @@
     const list = Store.advancesIn(state, y, m, op);
     const total = list.reduce((s, a) => s + a.amount, 0);
     const earned = Store.earnedFor(state, op, y, m);
-    const left = earned - total;
+    const carry = Store.carryInto(state, y, m).get(op) || 0, { net: left, next } = Store.settle(earned, total, carry);
     const rows = list.map((a, i) => `<tr><td class="n">${i + 1}</td><td>${dFull(a.date)}</td><td>${weekday(a.date)}</td><td class="note">${a.note ? esc(a.note) : ""}</td><td class="amt">${rupee(a.amount)}</td></tr>`).join("");
     return `<article class="p-doc p-upaad">
       <header class="pu-head">
@@ -2088,17 +2096,18 @@
       </header>
       <div class="pu-name"><span>Operator</span><b>${esc(op)}</b></div>
       ${slipWorkHtml(op, y, m)}
-      <div class="pu-figs">
+      <div class="pu-figs"${carry ? ' style="grid-template-columns: repeat(4, 1fr)"' : ""}>
         <div><span>Pay earned so far</span><b>${rupee(earned)}</b></div>
+        ${carry ? `<div><span>Extra from ${monthBefore(y, m)}</span><b>${rupee(carry)}</b></div>` : ""}
         <div class="pu-took"><span>Upaad taken${list.length ? ` (${list.length} time${list.length === 1 ? "" : "s"})` : ""}</span><b>${rupee(total)}</b></div>
-        <div class="pu-left"><span>Pay left</span><b>${rupee(left)}</b></div>
+        ${next ? `<div class="pu-left"><span>Goes to ${monthAfter(y, m)}</span><b>${rupee(next)}</b></div>` : `<div class="pu-left"><span>Pay left</span><b>${rupee(left)}</b></div>`}
       </div>
       <table class="pu-table">
         <thead><tr><th class="n">No.</th><th>Date</th><th>Day</th><th>Note</th><th class="amt">Amount</th></tr></thead>
         <tbody>${rows || `<tr><td colspan="5" class="pu-none">No upaad taken in ${MONTHS[m - 1]} ${y}.</td></tr>`}</tbody>
         <tfoot><tr><td colspan="4">Total upaad</td><td class="amt">${rupee(total)}</td></tr></tfoot>
       </table>
-      <p class="pu-rule">Upaad is cut from ${MONTHS[m - 1]} ${y} pay. Pay earned counts the shifts entered till the print date.</p>
+      <p class="pu-rule">Upaad is cut from ${MONTHS[m - 1]} ${y} pay. Pay earned counts the shifts entered till the print date.${next ? ` Upaad is ${rupee(next)} more than the pay so far. What the pay does not cover is cut from ${monthAfter(y, m)} pay.` : ""}</p>
     </article>`;
   }
   /** Upaad slip (owner, 20 Dec 2026): which machines the operator worked this month, and the pay those days made. */
@@ -2141,14 +2150,20 @@
   $("#advForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const amt = parseNum($("#advAmt").value), op = ui.adv.op, d = $("#advDate").value;
-    const res = Store.saveAdvance(state, { op, date: d, amount: amt === null || Number.isNaN(amt) ? "" : amt, note: $("#advNote").value });
+    const rec = { op, date: d, amount: amt === null || Number.isNaN(amt) ? "" : amt, note: $("#advNote").value };
+    let res = Store.saveAdvance(state, rec);
+    if (!res.ok && res.over) { // more than the pay: ask once, then the extra goes to the next month
+      const [oy, om] = d.split("-").map(Number), next = Store.settle(res.earned, res.taken + amt, res.carry).next;
+      if (!confirm(`Give ${op} ${rupee(amt)}?\n\n${MONTHS[om - 1]} pay left: ${rupee(res.left)}\nExtra: ${rupee(next)}. It will be cut from ${monthAfter(oy, om)} pay.`)) return;
+      res = Store.saveAdvance(state, { ...rec, over: true });
+    }
     if (!res.ok) { const msg = $("#advMsg"); msg.className = "adv-msg bad"; msg.textContent = res.error; return; }
     persist();
     const [yy, mm] = d.split("-").map(Number);
     const r = Store.advanceSummary(state, yy, mm).rows.find((x) => x.op === op);
     closeAdv();
     renderAdvances();
-    toast(`Upaad given: ${op} ${rupee(Math.round(amt))} on ${dFull(d)}.${r && r.warn ? ` ${op} has now taken ${pctTxt(r.pct)} (60% crossed).` : ""}${yy !== Y() || mm !== M() ? ` Cut from ${MONTHS[mm - 1]} ${yy} pay.` : ""}`);
+    toast(`Upaad given: ${op} ${rupee(Math.round(amt))} on ${dFull(d)}.${r && r.next ? ` ${rupee(r.next)} goes to ${monthAfter(yy, mm)}.` : r && r.warn ? ` ${op} has now taken ${pctTxt(r.pct)} (60% crossed).` : ""}${yy !== Y() || mm !== M() ? ` Cut from ${MONTHS[mm - 1]} ${yy} pay.` : ""}`);
   });
   $("#advFind").addEventListener("input", (e) => { ui.adv.find = e.target.value; renderAdvances(); });
   $("#advFind").addEventListener("keydown", (e) => {

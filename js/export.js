@@ -377,18 +377,19 @@
 
   /**
    * "Advances": upaad given this month (owner, 9 Dec 2026). Top: one row per operator (total payable from the
-   * Salary - Operator sheet, advance = SUMIF of the list below, net pay = total - advance). Below: every advance.
+   * Salary - Operator sheet, advance = SUMIF of the list below, extra from last month, net pay, extra to next month).
+   * Below: every advance.
    */
   function advancesSheet(state, y, m) {
     const ws = {};
     const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     const sum = Store.advanceSummary(state, y, m);
-    const people = sum.rows.filter((r) => r.advance > 0).sort((a, b) => a.op.localeCompare(b.op));
+    const people = sum.rows.filter((r) => r.advance > 0 || r.carry > 0).sort((a, b) => a.op.localeCompare(b.op));
     const list = Store.advancesIn(state, y, m);
     ws.A1 = { t: "s", v: "ADVANCES (UPAAD)" };
     ws.A2 = { t: "s", v: "Period:" }; ws.B2 = { t: "s", v: `${MONTHS[m - 1]} ${y}` };
-    ws.D2 = { t: "s", v: "Cut from this month's pay. Never more than earned so far. 60% or more taken is marked." };
-    ws.A4 = { t: "s", v: "Operator" }; ws.B4 = { t: "s", v: "Total Payable" }; ws.C4 = { t: "s", v: "Advance" }; ws.D4 = { t: "s", v: "Net Pay" }; ws.E4 = { t: "s", v: "% Taken" }; ws.F4 = { t: "s", v: "60% Reached" };
+    ws.D2 = { t: "s", v: "Cut from this month's pay. What the pay does not cover is cut from next month. 60% or more taken is marked." };
+    ws.A4 = { t: "s", v: "Operator" }; ws.B4 = { t: "s", v: "Total Payable" }; ws.C4 = { t: "s", v: "Advance" }; ws.D4 = { t: "s", v: "From Last Month" }; ws.E4 = { t: "s", v: "Net Pay" }; ws.F4 = { t: "s", v: "To Next Month" }; ws.G4 = { t: "s", v: "% Taken" }; ws.H4 = { t: "s", v: "60% Reached" };
     const top = 5, pr = Math.max(people.length, 1);
     const lHead = top + pr + 3, lFirst = lHead + 1, lLast = lHead + Math.max(list.length, 1);
     people.forEach((r, i) => {
@@ -396,14 +397,16 @@
       ws["A" + row] = { t: "s", v: r.op };
       ws["B" + row] = { t: "n", v: r.earned };
       ws["C" + row] = { t: "n", f: `SUMIF($B$${lFirst}:$B$${lLast},A${row},$D$${lFirst}:$D$${lLast})`, v: r.advance };
-      ws["D" + row] = { t: "n", f: `B${row}-C${row}`, v: r.net };
-      ws["E" + row] = { t: "n", f: `IF(B${row}>0,C${row}/B${row},0)`, v: r.earned > 0 ? r.advance / r.earned : 0, z: "0%" };
-      ws["F" + row] = { t: "s", f: `IF(E${row}>=0.6,"YES","")`, v: r.warn ? "YES" : "" };
+      ws["D" + row] = { t: "n", v: r.carry };
+      ws["E" + row] = { t: "n", f: `MAX(0,B${row}-C${row}-D${row})`, v: r.net };
+      ws["F" + row] = { t: "n", f: `MAX(0,C${row}+D${row}-B${row})`, v: r.next };
+      ws["G" + row] = { t: "n", f: `IF(B${row}>0,(C${row}+D${row})/B${row},1)`, v: r.pct, z: "0%" };
+      ws["H" + row] = { t: "s", f: `IF(G${row}>=0.6,"YES","")`, v: r.warn ? "YES" : "" };
     });
     if (!people.length) ws["A" + top] = { t: "s", v: "No advance this month." };
     const tr = top + pr;
     ws["A" + tr] = { t: "s", v: "Total" };
-    if (people.length) for (const c of ["B", "C", "D"]) ws[c + tr] = { t: "n", f: `SUM(${c}${top}:${c}${tr - 1})`, v: people.reduce((s, r) => s + (c === "B" ? r.earned : c === "C" ? r.advance : r.net), 0) };
+    if (people.length) for (const [c, k] of [["B", "earned"], ["C", "advance"], ["D", "carry"], ["E", "net"], ["F", "next"]]) ws[c + tr] = { t: "n", f: `SUM(${c}${top}:${c}${tr - 1})`, v: people.reduce((s, r) => s + r[k], 0) };
     ws["A" + lHead] = { t: "s", v: "Date" }; ws["B" + lHead] = { t: "s", v: "Operator" }; ws["C" + lHead] = { t: "s", v: "Day" }; ws["D" + lHead] = { t: "s", v: "Amount" }; ws["E" + lHead] = { t: "s", v: "Note" };
     list.forEach((a, i) => {
       const r = lFirst + i, d = Number(a.date.slice(8));
@@ -414,8 +417,8 @@
       ws["E" + r] = { t: "s", v: a.note || "" };
     });
     if (!list.length) ws["A" + lFirst] = { t: "s", v: "No advance this month." };
-    ws["!ref"] = `A1:F${lLast}`;
-    ws["!cols"] = [{ wch: 14 }, { wch: 16 }, { wch: 12 }, { wch: 12 }, { wch: 30 }, { wch: 12 }];
+    ws["!ref"] = `A1:H${lLast}`;
+    ws["!cols"] = [{ wch: 14 }, { wch: 16 }, { wch: 12 }, { wch: 16 }, { wch: 30 }, { wch: 14 }, { wch: 10 }, { wch: 12 }];
     return ws;
   }
 

@@ -968,7 +968,52 @@ section = "28. Advances / upaad (owner, 9 Dec 2026)";
   const ev = workbookEvaluator({ Advances: ws });
   const first = 5;
   check("Excel Advances: SUMIF advance = app", ev("Advances", "C" + first), Store.advanceSummary(st, 2026, 6).rows.filter((r) => r.advance).sort((a, b) => a.op.localeCompare(b.op))[0].advance);
-  check("Excel Advances: net = total − advance", ev("Advances", "D" + first), ws["B" + first].v - ws["C" + first].v);
+  check("Excel Advances: net = total − advance", ev("Advances", "E" + first), ws["B" + first].v - ws["C" + first].v);
+}
+
+section = "29. Upaad more than pay goes to the next month (owner, 27 Dec 2026)";
+{
+  const st = Store.fromSeed(seedBox.SEED_JUNE_2026); Store.ensureShape(st);
+  const row = (y, m, op) => Store.salary(st, y, m).rows.find((r) => r.operator === op) || {};
+  const card = (y, m, op) => Store.advanceSummary(st, y, m).rows.find((r) => r.op === op) || {};
+  const jun = st.entries.slice(), pay = Store.earnedFor(st, "TUNA", 2026, 6), only = pay + 10000;
+  const july = jun.map((e) => ({ ...e, id: "j" + e.id, date: e.date.replace("2026-06", "2026-07") }));
+  check("Owner's example: pay 20,000, upaad 30,000 = nothing paid, 10,000 to next month", Store.settle(20000, 30000, 0), { advance: 30000, carry: 0, net: 0, next: 10000 });
+  check("Next month: pay 20,000 less the 10,000 = 10,000 paid", Store.settle(20000, 0, 10000), { advance: 0, carry: 10000, net: 10000, next: 0 });
+  const ask = Store.saveAdvance(st, { op: "TUNA", date: "2026-06-20", amount: only });
+  check("More than the pay is not saved until it is confirmed", [ask.ok, ask.over, st.advances.length], [false, 10000, 0]);
+  check("Confirmed: saved", Store.saveAdvance(st, { op: "TUNA", date: "2026-06-20", amount: only, over: true }).ok, true);
+  check("June: net 0, 10,000 to July", [row(2026, 6, "TUNA").net, row(2026, 6, "TUNA").next, card(2026, 6, "TUNA").next], [0, 10000, 10000]);
+  check("May has nothing carried", Store.carryInto(st, 2026, 5).size, 0);
+  check("July without shifts: 10,000 still waits, and shows on the Upaad page", [card(2026, 7, "TUNA").carry, card(2026, 7, "TUNA").next], [10000, 10000]);
+  check("August too, once and not twice", [...Store.carryInto(st, 2026, 8)], [["TUNA", 10000]]);
+  st.entries = jun.concat(july);
+  const jp = Store.earnedFor(st, "TUNA", 2026, 7);
+  check("July pay is cut by 10,000", [row(2026, 7, "TUNA").carry, row(2026, 7, "TUNA").net], [10000, jp - 10000]);
+  check("Paid back in July: August has nothing", Store.carryInto(st, 2026, 8).size, 0);
+  check("July pay left counts the extra", Store.saveAdvance(st, { op: "TUNA", date: "2026-07-20", amount: jp - 9999 }).over, 1);
+  Store.saveAdvance(st, { op: "TUNA", date: "2026-07-20", amount: jp, over: true });
+  check("Extra adds up over two months", Store.carryInto(st, 2026, 8).get("TUNA"), 10000);
+  const s = Store.salary(st, 2026, 7).totals;
+  check("July totals: pay − upaad − from June + to August = net", s.total - s.advance - s.carry + s.next, s.net);
+  const ws = Exporter.advancesSheet(st, 2026, 7), ev = workbookEvaluator({ Advances: ws });
+  check("Excel Advances: from last month, net, to next month", ["D5", "E5", "F5", "H5"].map((c) => ev("Advances", c)), [10000, 0, 10000, "YES"]);
+  Store.removeAdvance(st, st.advances[0].id);
+  check("June upaad deleted: July is right by itself", [row(2026, 7, "TUNA").carry, row(2026, 7, "TUNA").net], [0, 0]);
+  const dec = Store.fromSeed(seedBox.SEED_JUNE_2026); Store.ensureShape(dec);
+  Store.saveAdvance(dec, { op: "TUNA", date: "2026-12-05", amount: 700, over: true });
+  check("December goes to January of the next year", [...Store.carryInto(dec, 2027, 1)], [["TUNA", 700]]);
+  dec.entries = []; for (let k = 1; k <= 12; k++) dec.entries.push(...jun.map((e) => ({ ...e, date: e.date.replace("2026-06", Store.ym(2026, k)) })));
+  dec.advances = []; for (let k = 1; k <= 12; k++) dec.advances.push({ id: "a" + k, op: "TUNA", date: Store.ym(2026, k) + "-05", amount: 5000 });
+  const time = () => { const t0 = Date.now(); Store.carryInto(dec, 2027, 1); return Date.now() - t0; };
+  console.log(`  12 full months of carry: first ${time()} ms, again ${time()} ms`);
+  const decPay = () => Store.earnedFor(dec, "PRAKASH", 2026, 12), extra = () => Store.carryInto(dec, 2027, 1).get("PRAKASH") || 0;
+  dec.advances = [{ id: "x", op: "PRAKASH", date: "2026-12-05", amount: 90000 }];
+  const p1 = decPay(), x1 = extra();
+  dec.salary = { ...Store.DEFAULT_SALARY, unit: "day", base: 900, perOp: {} };
+  const p2 = decPay(), x2 = extra();
+  dec.entries = dec.entries.filter((e) => !e.date.startsWith("2026-12"));
+  check("A changed day rate or removed shifts change the extra at once", [x1, x2, p1 !== p2, extra()], [90000 - p1, 90000 - p2, true, 90000]);
 }
 
 section = "11. Excel safety — values typed into the exported file later";
