@@ -398,3 +398,13 @@ This replaces the "square corners" rules above. The last section of `css/styles.
 - **Full-screen tables:** add class `fill` to a `.page`. Its parts keep their height, the table takes the rest, and only the table scrolls (from 821px wide and 520px high).
 - **Short screens (800px high or less):** smaller head, 44px rows, no key hints.
 - **Class names:** do not style a bare common word such as `.pick`; the start page once covered New entry that way. Use `div.pick` or an id.
+
+## Navigation in the top bar (27 Dec 2026, owner)
+
+Replaces "Section rail" and "Top bar shell" above.
+
+- **Computer:** two rows, no left menu. Row 1 (dark #0c1322): logo (start page), four sections, Find, Backup. The open section is filled with its colour and an amber edge. Row 2 (light): pages of the open section; at the right firm, month and import (Production only) and save status.
+- **Why:** row 1 was half empty, so the sections fit without extra height. All sections stay visible and one click away; a menu button would need two.
+- **Smaller windows:** up to 1290px the save status hides unless there is a problem; up to 1100px Production page icons hide; up to 1000px the firm shows only its badge and import only its icon.
+- **Phone (820px or less):** the same buttons are the bottom bar.
+- The markup keeps the names `rail`, `#sectSwitch`, `#railFind`, `#railBackup`, because the scripts use them.
