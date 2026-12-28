@@ -53,7 +53,7 @@
 
     const rows = lots.map((l) => {
       const own = Array.isArray(l.deliveries) ? l.deliveries : [], st = Lots.status(l), co = coName(l.company || l.lotIn);
-      const r = { lot: l, line: null, key: same(l), party: up(l.party), names: [...names.get(partyOf(l.party))], dno: up(l.dno), po: up(l.po), pcs: l.pcs, date: l.date || "", khata: up(l.khata),
+      const r = { lot: l, line: null, pk: partyOf(l.party), key: same(l), party: up(l.party), dno: up(l.dno), po: up(l.po), pcs: l.pcs, date: l.date || "", khata: up(l.khata),
         state: st, sent: Lots.deliveredPcs(l), bills: [] };
       if (st === "program" && r.sent) r.state = "part";
       const add = (c, no) => { if (!r.bills.some((x) => x.co === c && x.no === no)) r.bills.push({ co: c, no }); };
@@ -88,36 +88,93 @@
     for (const [key, list] of billsOf) for (const b of list) {
       if (b.used || !b.left) continue;
       const l = b.line, id = [key, b.co, b.no, b.no ? "" : l.id].join("|");
-      const r = lone.get(id) || { lot: null, line: l, key, party: up(l.party), names: [...names.get(partyOf(l.party))], dno: up(l.dno), po: "", pcs: 0, date: l.date || "", khata: "", state: "delivered", sent: 0, bills: [{ co: b.co, no: b.no }] };
+      const r = lone.get(id) || { lot: null, line: l, pk: partyOf(l.party), key, party: up(l.party), dno: up(l.dno), po: "", pcs: 0, date: l.date || "", khata: "", state: "delivered", sent: 0, bills: [{ co: b.co, no: b.no }] };
       r.pcs += pieces(l); r.sent = r.pcs; lone.set(id, r);
     }
     for (const r of rows) delete r.add;
-    return { rows: [...rows, ...lone.values()] };
+    // every party once, with all its spellings, ready for comparing
+    const parties = new Map([...names].map(([k, set]) => [k, { key: k, name: [...set][0], rows: 0, keys: [...set].flatMap((n) => [n, ...n.split(" ")].map((x, i) => ({ s: squash(x), ph: sound(x), full: !i }))).filter((x) => x.s) }]));
+    const all = [...rows, ...lone.values()];
+    for (const r of all) parties.get(r.pk).rows++;
+    return { rows: all, parties };
   }
 
-  /** How well one typed word fits a row: 0 = a whole number or name, 1 = the start of it, 2 = inside a name; -1 = not. */
-  function fit(r, w) {
-    const t = squash(w);
-    if (!t) return 0;
-    let best = 9;
-    const see = (v, start, inside) => { const s = squash(v); if (s && s === t) best = 0; else if (start && s.startsWith(t)) best = Math.min(best, 1); else if (inside && t.length >= 3 && s.includes(t)) best = Math.min(best, 2); };
-    see(r.dno, true); see(baseDno(r.dno), true); see(r.po, true);
-    for (const b of r.bills) see(b.no);
-    for (const n of r.names) { see(n, true, true); for (const x of n.split(" ")) see(x, true); }
-    return best === 9 ? -1 : best;
+  /** A name as it sounds, so spellings of one name become the same: LACCHU, LACHU and LAACHU → LACU. */
+  function sound(v) {
+    return squash(v).replace(/PH/g, "F").replace(/([CKGTDBSJ])H/g, "$1").replace(/W/g, "V").replace(/Z/g, "J").replace(/Q|CK/g, "K").replace(/X/g, "KS")
+      .replace(/EE/g, "I").replace(/OO/g, "U").replace(/Y/g, "I").replace(/(.)\1+/g, "$1");
+  }
+  /** Letters to change so that `a` becomes the start of `b` (missing, extra, wrong or swapped letters). */
+  function typos(a, b) {
+    let before = null, prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const row = [i];
+      for (let j = 1; j <= b.length; j++) {
+        row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (before && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1);
+      }
+      before = prev; prev = row;
+    }
+    return Math.min(...prev);
+  }
+  const NO = 9, CLOSE = 3; // CLOSE and above: not written like that, only similar
+  /** How well a typed word fits a party name: 0 whole, 1 start, 2 inside, 3 sounds the same, 4 one or two wrong letters. */
+  function fitName(p, t) {
+    let best = NO;
+    for (const k of p.keys) best = Math.min(best, k.s === t ? 0 : k.s.startsWith(t) ? 1 : k.full && t.length >= 3 && k.s.includes(t) ? 2 : NO);
+    if (best < NO || /\d/.test(t)) return best;
+    const h = sound(t);
+    if (h.length < 3) return NO;
+    if (p.keys.some((k) => k.ph.startsWith(h))) return CLOSE;
+    const allow = h.length >= 7 ? 2 : h.length >= 4 ? 1 : 0;
+    const near = (x, y, n) => x[0] === y[0] && typos(x, y) <= n; // the first letter is nearly always right
+    return p.keys.some((k) => (allow && near(h, k.ph, allow)) || (t.length >= 5 && near(t, k.s, 1))) ? CLOSE + 1 : NO;
+  }
+  /** How well a typed word fits the numbers of a row: design and party challan by their start, a bill only whole. */
+  function fitNumber(r, t) {
+    let best = NO;
+    for (const v of [r.dno, baseDno(r.dno), r.po]) { const x = squash(v); if (x) best = Math.min(best, x === t ? 0 : x.startsWith(t) ? 1 : NO); }
+    return r.bills.some((b) => squash(b.no) === t) ? 0 : best;
   }
   /** Rows where every typed word fits ("romshay 2888"), best first, then the newest lot. */
   function find(ix, text) {
-    const q = up(text), words = q.split(" ").filter(Boolean);
+    const words = up(text).split(" ").map(squash).filter(Boolean), whole = squash(text);
     if (!words.length) return [];
+    const names = new Map(); // each party is compared once per word, not once per lot
+    const name = (pk, t) => { const k = pk + "|" + t; if (!names.has(k)) names.set(k, fitName(ix.parties.get(pk), t)); return names.get(k); };
+    const fit = (r, t) => Math.min(fitNumber(r, t), name(r.pk, t));
     const out = [];
     for (const r of ix.rows) {
-      const each = words.map((w) => fit(r, w)), whole = words.length > 1 ? fit(r, q) : -1; // "2887 LIGHT" as one name
-      const rank = each.every((x) => x >= 0) ? Math.max(...each) : whole;
-      if (rank >= 0) out.push({ r, rank });
+      const rank = Math.min(Math.max(...words.map((t) => fit(r, t))), words.length > 1 ? fit(r, whole) : NO); // "2887 LIGHT" as one name
+      if (rank < NO) out.push({ r, rank });
     }
-    return out.sort((a, b) => a.rank - b.rank || b.r.date.localeCompare(a.r.date) || a.r.party.localeCompare(b.r.party)).map((x) => x.r);
+    const best = Math.min(...out.map((x) => x.rank)); // similar names only when nothing is written like that
+    return out.filter((x) => best >= CLOSE || x.rank < CLOSE).sort((a, b) => a.rank - b.rank || b.r.date.localeCompare(a.r.date) || a.r.party.localeCompare(b.r.party))
+      .map((x) => Object.assign(x.r, { similar: x.rank >= CLOSE }));
+  }
+  /**
+   * What the user may be typing: [{ text, kind, lots }]. Letters → party names; a number → the designs that start
+   * with it, with the party in front when one is typed too ("lacch 28" → "LACCHU FASHION 2888").
+   */
+  function suggest(ix, text, limit = 6) {
+    const words = up(text).split(" ").filter((w) => squash(w)), nums = words.filter((w) => /\d/.test(w)), alpha = words.filter((w) => !/\d/.test(w));
+    if (!words.length) return [];
+    let out = [];
+    const ranked = [...ix.parties.values()].map((p) => ({ p, rank: alpha.length ? Math.min(Math.max(...alpha.map((w) => fitName(p, squash(w)))), fitName(p, squash(alpha.join("")))) : 0 })).filter((x) => x.rank < NO);
+    const best = Math.min(...ranked.map((x) => x.rank)), parties = ranked.filter((x) => best >= CLOSE || x.rank < CLOSE).sort((a, b) => a.rank - b.rank || b.p.rows - a.p.rows);
+    if (!nums.length) out = parties.map((x) => ({ text: x.p.name, kind: "Party", lots: x.p.rows }));
+    else {
+      const t = squash(nums.join("")), ok = new Map(parties.map((x) => [x.p.key, x.p.name])), by = new Map();
+      for (const r of ix.rows) {
+        const d = baseDno(r.dno);
+        if (!ok.has(r.pk) || !squash(d).startsWith(t)) continue;
+        const label = alpha.length ? `${ok.get(r.pk)} ${d}` : d;
+        by.set(label, (by.get(label) || 0) + 1);
+      }
+      out = [...by].map(([label, lots]) => ({ text: label, kind: "Design", lots })).sort((a, b) => a.text.length - b.text.length || a.text.localeCompare(b.text, undefined, { numeric: true }));
+    }
+    return out.filter((x) => squash(x.text) !== squash(text)).slice(0, limit);
   }
 
-  return { build, find, baseDno };
+  return { build, find, suggest, sound, baseDno };
 });

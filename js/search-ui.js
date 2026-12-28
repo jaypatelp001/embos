@@ -35,9 +35,12 @@
   function draw() {
     const box = $("#fdList"), q = $("#fdQ").value.trim();
     $("#fdClear").hidden = !q;
+    const sug = q ? S.suggest(ix, q) : [];
+    $("#fdSug").hidden = !sug.length;
+    $("#fdSug").innerHTML = sug.map((x) => `<button type="button" data-sug="${esc(x.text)}">${esc(x.text)} <small>${num(x.lots)}</small></button>`).join("");
     if (!q) { box.innerHTML = '<p class="fs-none">Type a party name, a design number, a challan or a bill number.</p>'; return; }
     if (!found.length) { box.innerHTML = `<p class="fs-none">Nothing found for <b>${esc(q)}</b>.</p>`; return; }
-    box.innerHTML = `<table class="fs-table"><thead><tr><th>Party</th><th>Design</th><th>Lot position</th><th>Company and bill no.</th></tr></thead><tbody>${found.slice(0, limit).map(rowHtml).join("")}</tbody></table>
+    box.innerHTML = `${found[0].similar ? `<p class="fs-near">No name is written like <b>${esc(q)}</b>. These sound or look similar.</p>` : ""}<table class="fs-table"><thead><tr><th>Party</th><th>Design</th><th>Lot position</th><th>Company and bill no.</th></tr></thead><tbody>${found.slice(0, limit).map(rowHtml).join("")}</tbody></table>
       ${found.length > limit ? `<button type="button" class="btn fs-more" id="fsMore">Show more (${num(found.length - limit)})</button>` : ""}`;
   }
   function run() { limit = PAGE; found = S.find(ix, $("#fdQ").value); draw(); $("#fdList").scrollTop = 0; }
@@ -63,6 +66,7 @@
     const t = e.target;
     if (t === dlg || t.closest("#fdClose")) return close();
     if (t.closest("#fdClear")) { $("#fdQ").value = ""; run(); return $("#fdQ").focus(); }
+    const sg = t.closest("[data-sug]"); if (sg) { $("#fdQ").value = sg.dataset.sug; run(); return $("#fdQ").focus(); }
     if (t.closest("#fsMore")) { const y = $("#fdList").scrollTop; limit += PAGE * 4; draw(); $("#fdList").scrollTop = y; return; }
     const tr = t.closest("tr[data-i]"); if (tr) go(found[Number(tr.dataset.i)]);
   });

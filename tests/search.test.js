@@ -52,6 +52,19 @@ check("find: a bill number must be whole", ids("28").includes("L1") && !ids("7")
 check("find: nothing", [ids("  "), ids("zzz")], [[], []]);
 check("lots before the bill only", show(S.build({ lots: { lots: [lot("X", "A B", "5", 10, { ...CO, date: "2026-11-01" })] }, jobwork: { lines: [line("K", "MC", "A B", "5", 10, 1)] } }).rows[0]), ["program", 0, []]);
 
+// spelling and suggestions (owner, 28 Dec 2026)
+const nx = S.build({ lots: { lots: [["N1", "LACCHU FASHION", "2888"], ["N2", "LACCHU FASHION", "2891"], ["N3", "ROMSHAY", "2888"], ["N4", "RATNARAJ", "3101"], ["N5", "SAHAJANAND", "77"], ["N6", "LAXMI TEX", "5"]].map(([id, p, no]) => lot(id, p, no, 10)) }, jobwork: { lines: [] } });
+const who = (t) => [...new Set(S.find(nx, t).map((r) => r.party))], sug = (t) => S.suggest(nx, t).map((x) => x.text);
+for (const t of ["lacch", "laachu", "lachu", "lacchu fashion", "laccu fasion", "lacchufashion", "lachhu", "lcachu", "fashion lacchu", "laxhu"]) check(`name typed as "${t}"`, who(t), t === "laxhu" ? who(t) : ["LACCHU FASHION"]);
+check("other names with mistakes", ["romshai", "ratnaraaj", "sahjanand", "laxmi"].map((t) => who(t)[0]), ["ROMSHAY", "RATNARAJ", "SAHAJANAND", "LAXMI TEX"]);
+check("wrong spelling with a design number", S.find(nx, "laachu 2888").map((r) => [r.lot.id, r.similar]), [["N1", true]]);
+check("a name written right brings no similar ones", S.find(nx, "lacchu").every((r) => !r.similar), true);
+check("numbers are never guessed", [S.find(nx, "2889").length, S.find(nx, "3110").length], [0, 0]);
+check("suggest: parties", [sug("lacch"), sug("laachu"), sug("la").sort()], [["LACCHU FASHION"], ["LACCHU FASHION"], ["LACCHU FASHION", "LAXMI TEX"]]);
+check("suggest: designs, and with a party", [sug("28"), sug("lacch 28")], [["2888", "2891"], ["LACCHU FASHION 2888", "LACCHU FASHION 2891"]]);
+check("suggest: a suggestion finds its rows", S.find(nx, "LACCHU FASHION 2891").map((r) => r.lot.id), ["N2"]);
+check("suggest: nothing when it is already typed", sug("lacchu fashion"), []);
+
 const lf = "C:/Users/jay/Downloads/LOT UPDATE 2026-27.xlsx", jd = "C:/Users/jay/Downloads/vihar";
 if (fs.existsSync(lf) && fs.existsSync(jd)) {
   const jw = J.empty();

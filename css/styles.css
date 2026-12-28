@@ -3823,8 +3823,15 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
 }
 
 /* ---------- Search, one simple list (owner, 28 Dec 2026) ---------- */
-.fd-dlg[open] { grid-template-rows: auto minmax(0, 1fr); }
-.fs-body { grid-row: 2; min-height: 0; overflow: auto; border-top: 2px solid var(--edge); background: #fff; overscroll-behavior: contain; scrollbar-color: var(--rule-strong) transparent; }
+.fd-dlg[open] { grid-template-rows: auto auto minmax(0, 1fr); }
+.fs-sug { grid-row: 2; display: flex; gap: 8px; padding: 0 20px 12px; overflow-x: auto; scrollbar-width: none; }
+.fs-sug[hidden] { display: none; }
+.fs-sug button { flex: none; height: 38px; padding: 0 14px; border: 2px solid var(--edge); border-radius: 99px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.fs-sug button:hover { background: var(--amber-soft); border-color: var(--ink); }
+.fs-sug button:focus-visible { outline: 3px solid var(--amber); outline-offset: 1px; }
+.fs-sug small { margin-left: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.fs-near { margin: 0; padding: 10px 20px; background: var(--amber-soft); color: var(--amber-ink); font-size: 15px; }
+.fs-body { grid-row: 3; min-height: 0; overflow: auto; border-top: 2px solid var(--edge); background: #fff; overscroll-behavior: contain; scrollbar-color: var(--rule-strong) transparent; }
 .fs-none { margin: 0; padding: 28px 24px; font-size: 17px; color: var(--ink-2); }
 .fs-table { width: 100%; border-collapse: separate; border-spacing: 0; font-variation-settings: var(--narrow); }
 .fs-table th { position: sticky; top: 0; z-index: 1; padding: 11px 20px; background: var(--ink); color: #fff; text-align: left; font-size: 15px; font-weight: 700; white-space: nowrap; }
@@ -3850,3 +3857,4 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
   .fs-dno { text-align: right; }
   .fs-bill { text-align: right; }
 }
+@media (max-width: 820px) { .fs-sug { padding: 0 12px 10px; } }
