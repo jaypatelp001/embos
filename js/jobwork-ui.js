@@ -374,7 +374,7 @@
         <td class="jy-rank">${n + 1}</td>
         <td class="jy-party"><b>${esc(p.party)}</b></td>
         <td class="n">${num(p.lines)}</td><td class="n">${num(p.work)}</td>
-        <td class="n"><b>${rs(p.sale)}</b></td><td class="n">${rs(p.cost)}</td></tr>`).join("");
+        <td class="n"><b>${rs(p.sale)}</b></td></tr>`).join("");
 
     box.innerHTML = `
       <div class="jb-bar jy-bar">
@@ -402,9 +402,9 @@
         <section class="jy-panel" aria-label="Parties">
           <header class="jy-ph"><h3>Parties</h3><span class="jy-hn">${plural(s.parties.length, "party", "parties")}, biggest sale first · click to filter</span></header>
           <div class="jy-tw"><table class="jb-table jy-table">
-            <thead><tr><th class="jy-rank">#</th><th>Party</th><th class="n">Lines</th><th class="n">Pieces</th><th class="n">Sale</th><th class="n">Purchase</th></tr></thead>
+            <thead><tr><th class="jy-rank">#</th><th>Party</th><th class="n">Lines</th><th class="n">Pieces</th><th class="n">Sale</th></tr></thead>
             <tbody>${partyRows}</tbody>
-            <tfoot><tr><td></td><td>${s.parties.length > LIMIT ? `<button type="button" class="quick-btn" id="jyAll">${ui.yAll ? `Show top ${LIMIT}` : `Show all ${num(s.parties.length)} parties`}</button>` : "Total"}</td><td class="n">${num(t.lines)}</td><td class="n">${num(t.work)}</td><td class="n">${rs(t.sale)}</td><td class="n">${rs(t.cost)}</td></tr></tfoot>
+            <tfoot><tr><td></td><td>${s.parties.length > LIMIT ? `<button type="button" class="quick-btn" id="jyAll">${ui.yAll ? `Show top ${LIMIT}` : `Show all ${num(s.parties.length)} parties`}</button>` : "Total"}</td><td class="n">${num(t.lines)}</td><td class="n">${num(t.work)}</td><td class="n">${rs(t.sale)}</td></tr></tfoot>
           </table></div>
         </section>
       </div>`}`;
