@@ -88,7 +88,7 @@
   // ---------------------------------------------------------------------------
   const XLMON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
   const xlMonth = (ym) => { const [y, m] = ym.split("-").map(Number); return `${XLMON[m - 1]}-${String(y).slice(2)}`; };
-  const xlDate = (iso) => { if (!iso) return ""; const [y, m, d] = iso.split("-"); return `${d}-${m}-${y.slice(2)}`; };
+  const xlDate = J.dmy;
   const shiftMonth = (ym, n) => { const [y, m] = ym.split("-").map(Number); const t = new Date(Date.UTC(y, m - 1 + n, 1)); return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}`; };
   const costOf = (l, k) => l.costs.find((c) => c.kind === k);
   const nz = (n) => (n ? num(n) : "");
@@ -350,7 +350,7 @@
       const sum = (ls) => ls.reduce((a, l) => ({ work: a.work + l.work, plain: a.plain + l.plain, short: a.short + l.short, sale: a.sale + J.saleAmt(l) }), { work: 0, plain: 0, short: 0, sale: 0 });
       const zero = (n) => (n ? num(n) : '<span class="faint">–</span>');
       const row = (l) => `<tr class="jb-row" data-id="${esc(l.id)}" tabindex="0" title="Open this bill line">
-          <td class="jb-date">${esc(J.fmtDate(l.date)) || esc(J.fmtMonth(l.month))}</td><td>${esc(l.bill) || '<span class="faint">–</span>'}</td><td>${esc(l.eb) || '<span class="faint">–</span>'}</td>
+          <td class="jb-date">${esc(J.dmy(l.date)) || esc(J.fmtMonth(l.month))}</td><td>${esc(l.bill) || '<span class="faint">–</span>'}</td><td>${esc(l.eb) || '<span class="faint">–</span>'}</td>
           <td><b>${esc(l.dno)}</b></td><td class="jb-dim">${esc(l.product)}</td>
           <td class="n">${num(l.work)}</td><td class="n">${zero(l.plain)}</td><td class="n">${zero(l.short)}</td>
           <td class="n">${l.rateText ? esc(l.rateText) : num(l.rate)}</td><td class="n"><b>${rs(J.saleAmt(l))}</b>${typeof l.amt === "number" ? "<small>typed</small>" : ""}</td></tr>`;
@@ -440,7 +440,7 @@
         <fieldset class="jb-fs"><legend>Bill</legend>
           <div class="jb-row4">
             <div class="field jb-span2"><span class="field-label" id="jbCoLbl">Company that bills</span>${coSeg("eco", v.co, false, "Company that bills")}</div>
-            <label class="field"><span class="field-label">Delivery date</span><input class="input" type="date" id="jeDate" value="${esc(v.date)}"></label>
+            <label class="field"><span class="field-label">Delivery date</span><input class="input" id="jeDate" value="${esc(J.dmy(v.date))}" placeholder="DDMMYY" inputmode="numeric" maxlength="10" autocomplete="off"></label>
             <label class="field"><span class="field-label">Bill No.</span><input class="input up" id="jeBill" value="${esc(v.bill)}" placeholder="${l ? "–" : esc(J.nextBill(data, v.co, v.date))}"></label>
           </div>
           <div class="jb-row4">
@@ -490,8 +490,10 @@
       return { kind: g("kind").value, worker: g("worker").value, challan: g("challan").value, work: g("work").value, rate: g("rate").value, amount: g("amount").value, paid: tr.dataset.paid === "1" };
     });
   }
+  /** The delivery date typed in the form (DDMMYY) as a stored date; "" when it is empty or not a date. */
+  const formDate = () => J.parseDay($("#jeDate").value, todayIso().slice(0, 7)) || "";
   function readForm() {
-    return { id: ui.edit || undefined, co: formCo(), date: $("#jeDate").value, bill: $("#jeBill").value, eb: $("#jeEb").value, party: $("#jeParty").value, from: $("#jeFrom").value,
+    return { id: ui.edit || undefined, co: formCo(), date: formDate(), bill: $("#jeBill").value, eb: $("#jeEb").value, party: $("#jeParty").value, from: $("#jeFrom").value,
       dno: $("#jeDno").value, product: $("#jeProduct").value, work: $("#jeWork").value, plain: $("#jePlain").value, short: $("#jeShort").value,
       rate: $("#jeRate").value, amount: $("#jeAmount").value, note: $("#jeNote").value, costs: readCosts() };
   }
@@ -649,7 +651,7 @@
       if (co) {
         $$("#jbDlgForm [data-eco]").forEach((b) => b.setAttribute("aria-checked", String(b === co)));
         if (!ui.edit) {
-          $("#jeBill").placeholder = J.nextBill(data, co.dataset.eco, $("#jeDate").value);
+          $("#jeBill").placeholder = J.nextBill(data, co.dataset.eco, formDate());
           const cs = readCosts();
           if (!cs.some((c) => c.worker || c.rate)) $("#jeCosts").innerHTML = J.DEFAULT_KINDS[co.dataset.eco].map((k, i) => costRow({ kind: k }, i, $("#jeWork").value)).join("");
         }
@@ -666,12 +668,17 @@
       if (cd) { const cs = readCosts(); cs.splice(Number(cd.dataset.cdel), 1); $("#jeCosts").innerHTML = cs.map((c, i) => costRow(c, i, $("#jeWork").value)).join(""); live(); return; }
       if (t.closest("#jeDelete")) {
         const l = data.lines.find((x) => x.id === ui.edit);
-        if (!l || !confirm(`Delete this bill line?\n\n${l.co} · ${l.party} · D.No ${l.dno} · ${J.fmtDate(l.date)} · sale ${rs(J.saleAmt(l))}\n\nThis cannot be undone.`)) return;
+        if (!l || !confirm(`Delete this bill line?\n\n${l.co} · ${l.party} · D.No ${l.dno} · ${J.dmy(l.date)} · sale ${rs(J.saleAmt(l))}\n\nThis cannot be undone.`)) return;
         J.removeLine(data, ui.edit); persist(); dlg.close(); toast("Bill line deleted."); render();
       }
     });
     $("#jbDlgForm").addEventListener("input", live);
-    $("#jbDlgForm").addEventListener("change", (e) => { if (e.target.id === "jeDate" && !ui.edit) $("#jeBill").placeholder = J.nextBill(data, formCo(), e.target.value); live(); });
+    $("#jbDlgForm").addEventListener("change", (e) => { if (e.target.id === "jeDate") {
+        const iso = formDate();
+        if (iso) e.target.value = J.dmy(iso); // 281226 becomes 28-12-26, so it can be checked
+        if (!ui.edit) $("#jeBill").placeholder = J.nextBill(data, formCo(), iso || todayIso());
+      }
+      live(); });
     $("#jbDlgForm").addEventListener("submit", (e) => { e.preventDefault(); saveForm(); });
     $("#jbImpDlg").addEventListener("click", (e) => { if (e.target === e.currentTarget || e.target.closest("[data-jimp-close]")) $("#jbImpDlg").close(); });
     dlg.addEventListener("close", () => { const id = ui.edit; ui.edit = null; if (id) { const tr = $(`#page-jobs tr[data-id="${id}"]`); if (tr) tr.focus({ preventScroll: true }); } });

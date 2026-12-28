@@ -76,7 +76,7 @@ section("B. Names, rates, checks, add / change / delete");
     costs: [{ kind: "job", worker: "Khodal", challan: "8", rate: "1180" }, { kind: "cutwork", worker: "Nitin", rate: "50" }, { kind: "stone", worker: "", rate: "" }] };
   const err = (o) => J.checkLine({ ...base, ...o }).error;
   check("No company", err({ co: "" }), "Choose the company that bills: ST, SI, SA, MC or VF.");
-  check("No date", err({ date: "" }), "Choose the delivery date.");
+  check("No date", err({ date: "" }), "Delivery date: type day, month, year, like 281226.");
   check("No party", err({ party: " " }), "Type the party name.");
   check("No design", err({ dno: "" }), "Type the design number.");
   check("Pieces must be whole", err({ work: "7.5" }), "Work: whole pieces only, like 56.");
@@ -200,6 +200,9 @@ section("D. Sheet view: one cell at a time, like the Jobwork books (owner, 22 De
   check("Blocks: company's usual ones", [J.sheetKinds(d, "MC", "2026-11"), J.sheetKinds(d, "SA", "2026-11")], [["job", "cutwork", "stone"], ["saroski"]]);
   J.setCell(d, l2.id, "fitting.worker", "CHIRAG");
   check("Blocks: another kind used that month is added", J.sheetKinds(d, "MC", "2026-11"), ["job", "cutwork", "stone", "fitting"]);
+  check("Dates typed as DDMMYY", ["281226", "28122026", "2812", "28", "28-12-26", "28/12/26", "311126", "321226", "28122"].map((t) => J.parseDay(t, "2026-12")), ["2026-12-28", "2026-12-28", "2026-12-28", "2026-12-28", "2026-12-28", "2026-12-28", null, null, null]);
+  check("Date cell: shown and edited as DD-MM-YY", [set("date", "071126").ok, J.cellText(row(), "date"), set("date", J.cellText(row(), "date")).ok, row().date], [true, "07-11-26", true, "2026-11-07"]);
+  set("date", "");
   check("parseDay", [J.parseDay("5-11", "2026-11"), J.parseDay("2026-12-01", "2026-11"), J.parseDay("abc", "2026-11")], ["2026-11-05", "2026-12-01", null]);
 }
 

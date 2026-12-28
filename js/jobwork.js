@@ -151,7 +151,7 @@
   function checkLine(src) {
     const s = src || {};
     if (!COS.includes(s.co)) return fail("co", "Choose the company that bills: ST, SI, SA, MC or VF.");
-    if (!isIso(clean(s.date))) return fail("date", "Choose the delivery date.");
+    if (!isIso(clean(s.date))) return fail("date", "Delivery date: type day, month, year, like 281226.");
     const { party, from } = splitParty(s.party);
     if (!party) return fail("party", "Type the party name.");
     if (party.length > MAX_TEXT) return fail("party", `Party name is too long (${MAX_TEXT} letters at most).`);
@@ -252,13 +252,15 @@
     d.lines.push(l);
     return l;
   }
-  /** A date typed in a sheet cell: "5" (day of the sheet month), "5-11", "05/11/26", "2026-11-05". "" = none. */
+  /** How Jobwork writes a date: DD-MM-YY, "28-12-26". */
+  const dmy = (iso) => (isIso(iso) ? `${iso.slice(8)}-${iso.slice(5, 7)}-${iso.slice(2, 4)}` : "");
+  /** A date typed by hand, DDMMYY (owner, 28 Dec 2026): "051126", "05-11-26", "05/11/2026", "0511", "5" (day of the sheet month). "" = none. */
   function parseDay(v, month) {
     const t = clean(v);
     if (!t) return "";
     if (isIso(t)) return t;
     const [y0, m0] = isMonth(month) ? month.split("-").map(Number) : [new Date().getFullYear(), new Date().getMonth() + 1];
-    const m = /^(\d{1,2})(?:[-/. ](\d{1,2})(?:[-/. ](\d{2}|\d{4}))?)?$/.exec(t);
+    const m = /^(\d{2})(\d{2})(\d{2}|\d{4})?$/.exec(t) || /^(\d{1,2})(?:[-/. ](\d{1,2})(?:[-/. ](\d{2}|\d{4}))?)?$/.exec(t);
     if (!m) return null;
     const dd = Number(m[1]), mm = m[2] ? Number(m[2]) : m0, yy = m[3] ? (m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])) : y0;
     const iso = `${yy}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
@@ -271,6 +273,7 @@
     if (!src) return "";
     if (b === "party") return l.party + (l.from ? ` (${l.from})` : "");
     if (b === "rate") return src.rateText ? src.rateText.replace(/ /g, "") : src.rate ? String(src.rate) : "";
+    if (b === "date") return dmy(src.date);
     if (["plain", "short", "work"].includes(b)) return src[b] ? String(src[b]) : "";
     return String(src[b] ?? "");
   }
@@ -289,7 +292,7 @@
     if (!kind) {
       if (!SALE_FIELDS.includes(f)) return fail(field, "This cell is copied from another block; change it there.");
       if (f === "party") { const p = splitParty(v); if (p.party.length > MAX_TEXT) return fail(f, `Party name is too long (${MAX_TEXT} letters at most).`); l.party = p.party; l.from = p.from; }
-      else if (f === "date") { const iso = parseDay(v, l.month); if (iso === null) return fail(f, "Date: type the day (5), day-month (5-11) or a full date (05-11-26)."); l.date = iso; }
+      else if (f === "date") { const iso = parseDay(v, l.month); if (iso === null) return fail(f, "Date: type day, month, year, like 281226. Only the day (28) also works."); l.date = iso; }
       else if (["plain", "short", "work"].includes(f)) {
         if (!wholeOk(v)) return fail(f, "Whole pieces only, like 56.");
         const old = l[f], nw = pcs(v);
@@ -590,7 +593,7 @@
     saleAmt, costAmt, costsAmt, billText,
     checkLine, saveLine, removeLine, nextBill, fyOf,
     names, months, years, filter, totals, monthSheet, yearSheet, yearChoices, rateIndex, partyKey,
-    sheetLines, sheetKinds, addRow, parseDay, cellText, setCell,
+    sheetLines, sheetKinds, addRow, parseDay, dmy, cellText, setCell,
     sheetMonth, coFromFile, sheetList, parseBook, applyBook, fmtMonth, fmtDate,
   };
 });
