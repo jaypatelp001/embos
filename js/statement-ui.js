@@ -77,8 +77,8 @@
 
   function render() {
     data = S.load();
-    if (!unlocked) return renderLock();
-    $("#stCount").textContent = data.rows.length ? num(data.rows.length) : "";
+    if (!unlocked && ui.tab !== "due") return renderLock(); // Outstanding opens without the password (owner, 28 Dec 2026)
+    $("#stCount").textContent = unlocked && data.rows.length ? num(data.rows.length) : "";
     $("#stTitle").textContent = TABS[ui.tab];
     const ys = S.years(data);
     if (!ys.includes(ui.fy)) ui.fy = ys[0];
@@ -87,7 +87,7 @@
       : `${yearPick}<button type="button" class="btn" data-st-import>${ICON.up}Import statement</button><button type="button" class="btn btn-primary" data-st-new="dep">${ICON.plus}New entry</button>`;
     $$(".nav-bank [data-stab]").forEach((a) => { const on = a.dataset.stab === ui.tab; a.classList.toggle("active", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     $("#stSheet").hidden = ui.tab !== "sheet"; $("#stDash").hidden = ui.tab !== "dash"; $("#stDue").hidden = ui.tab !== "due";
-    $("#stParties").innerHTML = [...new Set(data.rows.map((x) => x.party).filter(Boolean))].sort().map((v) => `<option value="${esc(v)}">`).join("");
+    $("#stParties").innerHTML = !unlocked ? "" : [...new Set(data.rows.map((x) => x.party).filter(Boolean))].sort().map((v) => `<option value="${esc(v)}">`).join("");
     $("#stKeys").innerHTML = ui.tab === "sheet" ? "<kbd>←</kbd><kbd>→</kbd> month · <kbd>N</kbd> new entry · click a line or <kbd>Enter</kbd> to change it · <kbd>1</kbd>–<kbd>2</kbd> pages" : ui.tab === "due" ? "" : "<kbd>N</kbd> new entry · <kbd>1</kbd>–<kbd>2</kbd> pages";
     if ($("#stLock")) $("#stDash").innerHTML = ""; // the lock screen hides the page head while it is there
     if (ui.tab === "sheet") renderSheet(); else if (ui.tab === "due") renderDue(); else renderDash();
@@ -196,8 +196,8 @@
         <td class="od-act">${b.old && b.due > 0 ? `<button type="button" class="btn btn-sm" data-od-old="${b.old}">Change</button>` : ""}${b.due > 0 ? `<button type="button" class="btn btn-sm" data-od-pay="${esc(b.key)}">Mark paid</button>` : `<span class="od-tick">Paid${paidOn(b)}</span><button type="button" class="quick-btn" data-od-undo="${esc(b.key)}">Undo</button>`}</td></tr>`;
     const party = (g) => {
       const due = total(g.bills, "due"), open = g.bills.filter((b) => b.due > 0), paid = g.bills.filter((b) => !(b.due > 0)).reverse(), on = U.open === g.pk;
-      // money in the statement that names bills still open here: helps to know which ones to mark
-      const came = on ? all.deps.filter((x) => x.pk === g.pk && !x.skip && x.free > 0 && x.suggest.length && (!ui.dco || x.row.co === ui.dco)) : [];
+      // (only after the password: a bank amount) money in the statement that names bills still open here: helps to know which ones to mark
+      const came = on && unlocked ? all.deps.filter((x) => x.pk === g.pk && !x.skip && x.free > 0 && x.suggest.length && (!ui.dco || x.row.co === ui.dco)) : [];
       const few = U.all ? paid : paid.slice(0, 5);
       return `<li class="od-party${on ? " open" : ""}"><button type="button" class="od-head" data-od-open="${esc(g.pk)}" aria-expanded="${on}">${ICON.right}<b>${esc(g.party)}</b><span>${open.length ? `${num(open.length)} of ${plural(g.bills.length, "bill")} not paid` : plural(g.bills.length, "bill")}</span><strong class="${due ? "" : "ok"}">${due ? rs(due) : "All paid"}</strong></button>
         ${on ? `<div class="od-in">${came.map((x) => `<p class="od-came"><b>${rs(x.free)}</b> came on ${esc(S.fmtDate(x.row.date) || S.fmtMonth(x.row.month))} for bill ${esc(x.row.bill)}</p>`).join("")}
