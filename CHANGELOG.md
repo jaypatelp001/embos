@@ -5,6 +5,8 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 28 Dec 2026
 
+- v=2026-12-28h · not live — Search icon in the top bar, right after Statements (owner). It opens the same search as Ctrl+K. The phone keeps Search in its bottom bar.
+
 - v=2026-12-28g · not live — Search suggests while typing: party names ("lacch" shows LACCHU FASHION) and design numbers ("lacch 28" shows its designs starting with 28). Names spelled differently are found too: laachu, lachu, lacchufashion, fashion lacchu. A line says so when the name is only similar. Numbers are never guessed.
 
 - v=2026-12-28f · not live — Search made simple (owner). One list, one row for each lot: party, design number, lot position (Waiting, On program with the khata, Part delivered, Delivered, returned) and, when delivered, the company and bill number. Search by party, design, party challan or bill number. When a lot has no delivery typed in Lot update, its bill is found in Jobwork by party and design. A click opens the lot. Removed from search: tabs, answer panel, jobworkers, job challans, thread colours, notes, statements and the "check this" lists.

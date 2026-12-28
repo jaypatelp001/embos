@@ -86,8 +86,7 @@
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) { e.preventDefault(); open(); }
   });
-  const top = document.getElementById("railFind");
-  if (top) top.addEventListener("click", () => open());
+  for (const id of ["topFind", "railFind"]) { const b = document.getElementById(id); if (b) b.addEventListener("click", () => open()); } // top bar, phone bottom bar
 
   // Start page box: the first letter opens the search with it; examples come from this browser's data.
   const pq = document.getElementById("pickQ"), tries = document.getElementById("pickTry");
