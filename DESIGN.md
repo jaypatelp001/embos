@@ -459,3 +459,9 @@ Replaces "Start page (20 Dec 2026)" above.
 - One list: party, "3 of 5 bills not paid", amount. A click opens its bills in place. Unpaid bills first in red, paid ones below in green. One button per bill: Mark paid, or Undo.
 - The app marks a bill paid by itself only when party, bill number and amount all agree with a deposit. If a deposit only names open bills ("4*10"), a green line says so and the user decides.
 - Data in the statement store: `pays`, `hand`, `skip`, `old` (see `empty` in statement.js). `outstanding()` works everything out; Jobwork data is never changed.
+
+## Search (28 Dec 2026, owner) replaces the 27 Dec search window
+
+- One table, four columns: Party, Design, Lot position, Company and bill no. Do not add tabs, panels or other kinds of results back.
+- The position is a coloured word: amber Waiting, blue On program (khata under it), green Delivered, amber-green Part delivered, grey closed.
+- A lot without a typed delivery takes its bill from Jobwork by party and design, oldest lot first (`build` in search.js). This is only for showing; Lot update is not changed.

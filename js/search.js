@@ -1,33 +1,37 @@
 /**
- * EmbOS — Find (owner, 26 Dec 2026). One search over Lot update, Jobwork and Thread cards. See SEARCH_PLAN.md.
+ * EmbOS — Search (owner, 26 Dec 2026; made simple 28 Dec 2026). The owner wants four things for every lot:
+ * party, design number, where the lot is now, and, when it is delivered, the company and its bill number.
  * Pure functions: they only read the data given to them and never save anything.
  */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./lots.js"), require("./jobwork.js"), require("./cards.js"));
-  else root.Search = factory(root.Lots, root.Jobwork, root.Cards);
-})(typeof self !== "undefined" ? self : this, function (Lots, J, Cards) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./lots.js"), require("./jobwork.js"));
+  else root.Search = factory(root.Lots, root.Jobwork);
+})(typeof self !== "undefined" ? self : this, function (Lots, J) {
   "use strict";
 
   const up = (v) => String(v ?? "").replace(/\s+/g, " ").trim().toUpperCase();
   const squash = (v) => up(v).replace(/[^A-Z0-9]/g, "");
-  const r2 = (n) => Math.round(n * 100) / 100;
   /** "2887 LIGHT" shows under 2887 (owner, 26 Dec 2026): a number followed by words belongs to that number. */
   const baseDno = (v) => { const m = /^(\d+)[\s-]+\D.*$/.exec(up(v)); return m ? m[1] : up(v); };
-  const nums = (l) => (typeof l.pcs === "number" ? l.pcs : 0);
-  const billed = (l) => l.work + l.plain + l.short;
-  const newestLot = (a, b) => (b.date || "").localeCompare(a.date || "");
-  const newestBill = (a, b) => (b.date || b.month || "").localeCompare(a.date || a.month || "") || (Number(b.bill) || 0) - (Number(a.bill) || 0);
+  const pieces = (l) => l.work + l.plain + l.short;
   const push = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
+  const CO = new Map(J.COS.map((c) => [up(J.CO_NAME[c]), J.CO_NAME[c]]));
+  const coName = (v) => CO.get(up(v)) || up(v);
 
-  /** Build once per opening of the search box. src = { lots, jobwork, cards } as their load() returns. */
+  /**
+   * One row for every lot, and one for every bill that has no lot here.
+   *   { lot, line, party, names, dno, po, pcs, date, state, sent, khata, bills: [{ co, no }] }
+   *   state — "waiting" | "program" | "part" (some pieces delivered) | "delivered" | "closed"
+   *
+   * A lot is delivered by the deliveries typed in Lot update. Most lots have none, because the bill was only written
+   * in the Jobwork books: then the bills of the same party and design are given to its lots, oldest first, never a
+   * bill dated before the lot came in. One bill line = one delivery (see lots.js).
+   */
   function build(src) {
     const lots = (src.lots && src.lots.lots) || [], lines = (src.jobwork && src.jobwork.lines) || [];
-    const cards = Object.values((src.cards && src.cards.designs) || {});
-
     // One company, many spellings: the same linking the Rate column uses (Jobwork.partyKey), then a unique prefix.
     const gk = (v) => J.partyKey(v).replace(/LIMITED$/, "").replace(/S$/, "");
-    const jwKeys = [...new Set(lines.map((l) => gk(l.party)))];
-    const cache = new Map();
+    const jwKeys = [...new Set(lines.map((l) => gk(l.party)))], cache = new Map();
     const partyOf = (name) => {
       const n = up(name);
       if (cache.has(n)) return cache.get(n);
@@ -39,211 +43,81 @@
       cache.set(n, k);
       return k;
     };
-    const parties = new Map(); // key → { key, name, names:Set, lots, lines }
-    const party = (name) => {
-      const k = partyOf(name);
-      if (!parties.has(k)) parties.set(k, { key: k, name: up(name), names: new Set(), lots: [], lines: [] });
-      const p = parties.get(k); p.names.add(up(name)); return p;
-    };
-    for (const l of lines) party(l.party).lines.push(l);
-    for (const l of lots) party(l.party).lots.push(l);
+    const names = new Map();
+    for (const l of [...lines, ...lots]) { const k = partyOf(l.party); if (!names.has(k)) names.set(k, new Set()); names.get(k).add(up(l.party)); }
 
-    const designs = new Map(); // base number → { dno, variants:Set, lots, lines, cards }
-    const design = (no) => {
-      const k = baseDno(no);
-      if (!designs.has(k)) designs.set(k, { dno: k, variants: new Set(), lots: [], lines: [], cards: [] });
-      const d = designs.get(k); d.variants.add(up(no)); return d;
-    };
-    for (const l of lots) if (l.dno) design(l.dno).lots.push(l);
-    for (const l of lines) if (l.dno) design(l.dno).lines.push(l);
-    for (const c of cards) design(c.no).cards.push(c);
+    const same = (l) => partyOf(l.party) + "|" + baseDno(l.dno);
+    const billsOf = new Map();
+    for (const l of lines) push(billsOf, same(l), { line: l, no: J.billText(l), co: J.CO_NAME[l.co] || l.co, left: pieces(l), date: l.date || (l.month ? l.month + "-31" : "") });
+    for (const b of billsOf.values()) b.sort((x, y) => x.date.localeCompare(y.date));
 
-    return { lots, lines, cards, parties, designs, partyOf };
-  }
-
-  const nameOf = (ix, l) => (ix.parties.get(ix.partyOf(l.party)) || {}).name || up(l.party);
-
-  /** Everything about one design number, split by party. */
-  function designPage(ix, dno) {
-    const d = ix.designs.get(baseDno(dno));
-    if (!d) return null;
-    const by = new Map();
-    const row = (l) => { const k = ix.partyOf(l.party); if (!by.has(k)) by.set(k, { key: k, name: nameOf(ix, l), lots: [], lines: [] }); return by.get(k); };
-    for (const l of d.lots) row(l).lots.push(l);
-    for (const l of d.lines) row(l).lines.push(l);
-    const parties = [...by.values()].map((p) => {
-      const lastBill = p.lines.filter((l) => l.rate > 0).sort(newestBill)[0] || null;
-      return { ...p, lots: p.lots.sort(newestLot), lines: p.lines.sort(newestBill), pcsIn: p.lots.reduce((a, l) => a + nums(l), 0),
-        billed: p.lines.reduce((a, l) => a + billed(l), 0), sale: r2(p.lines.reduce((a, l) => a + J.saleAmt(l), 0)),
-        waiting: p.lots.filter((l) => Lots.status(l) === "waiting").length, rate: lastBill ? lastBill.rate : null,
-        rates: [...new Set(p.lines.map((l) => l.rate).filter((r) => r > 0))] };
-    }).sort((a, b) => b.lots.length + b.lines.length - (a.lots.length + a.lines.length));
-    return { dno: d.dno, variants: [...d.variants].sort(), parties, cards: d.cards, workers: workersOf(d.lines),
-      pcsIn: parties.reduce((a, p) => a + p.pcsIn, 0), billed: parties.reduce((a, p) => a + p.billed, 0),
-      lots: d.lots.length, lines: d.lines.length };
-  }
-
-  /**
-   * Where the pieces of these lots are (owner, 27 Dec 2026): in = waiting + program + delivered + closed.
-   * A part delivery counts as delivered; the rest of that lot stays on program. A lot closed by its last delivery
-   * is delivered in full. Pieces typed as words cannot be counted (text = how many such lots).
-   */
-  function flow(lots, lines) {
-    const f = { lots: lots.length, in: 0, waiting: 0, program: 0, delivered: 0, closed: 0, text: 0, billed: (lines || []).reduce((a, l) => a + billed(l), 0) };
-    for (const l of lots) {
-      if (typeof l.pcs !== "number") { f.text++; continue; }
-      const st = Lots.status(l), sent = Math.min(l.pcs, Lots.deliveredPcs(l));
-      f.in += l.pcs;
-      if (st === "program") { f.delivered += sent; f.program += l.pcs - sent; } else f[st] += l.pcs;
-    }
-    return f;
-  }
-
-  /** Jobworkers of a list of bill lines, biggest purchase first. */
-  function workersOf(lines) {
-    const m = new Map();
-    for (const l of lines) for (const c of l.costs) {
-      if (!c.worker) continue;
-      const w = m.get(c.worker) || { worker: c.worker, amount: 0, work: 0, lines: 0 };
-      w.amount = r2(w.amount + J.costAmt(c)); w.work += c.work; w.lines++;
-      m.set(c.worker, w);
-    }
-    return [...m.values()].sort((a, b) => b.amount - a.amount);
-  }
-
-  function partyPage(ix, key) {
-    const p = ix.parties.get(key);
-    if (!p) return null;
-    const st = { waiting: 0, program: 0, delivered: 0, closed: 0 };
-    for (const l of p.lots) st[Lots.status(l)]++;
-    const t = J.totals(p.lines);
-    const by = new Map();
-    const row = (no) => { const k = baseDno(no); if (!by.has(k)) by.set(k, { dno: k, lots: 0, pcsIn: 0, billed: 0, sale: 0 }); return by.get(k); };
-    for (const l of p.lots) if (l.dno) { const x = row(l.dno); x.lots++; x.pcsIn += nums(l); }
-    for (const l of p.lines) if (l.dno) { const x = row(l.dno); x.billed += billed(l); x.sale = r2(x.sale + J.saleAmt(l)); }
-    return { key, name: p.name, names: [...p.names].sort(), status: st, pcsIn: p.lots.reduce((a, l) => a + nums(l), 0),
-      sale: t.sale, cost: t.cost, billed: p.lines.reduce((a, l) => a + billed(l), 0),
-      designs: [...by.values()].sort((a, b) => b.sale - a.sale || b.lots - a.lots),
-      lots: p.lots.slice().sort(newestLot), lines: p.lines.slice().sort(newestBill),
-      ledgerName: p.lines.length ? p.lines.slice().sort(newestBill)[0].party : "" };
-  }
-
-  /** A khata (who does the lot) or a jobworker (who was paid for work) with this name. */
-  function workerPage(ix, name) {
-    const n = up(name);
-    const lots = ix.lots.filter((l) => l.khata === n).sort(newestLot);
-    const lines = ix.lines.filter((l) => l.costs.some((c) => up(c.worker) === n)).sort(newestBill);
-    const costs = lines.flatMap((l) => l.costs.filter((c) => up(c.worker) === n));
-    return { name: n, lots, lines, pcs: lots.reduce((a, l) => a + nums(l), 0),
-      work: costs.reduce((a, c) => a + c.work, 0), amount: r2(costs.reduce((a, c) => a + J.costAmt(c), 0)),
-      challans: [...new Set(costs.map((c) => c.challan).filter(Boolean))] };
-  }
-
-  /** rank: 0 = the whole word, 1 = starts with it, 2 = somewhere inside (3 letters or more). */
-  const rank = (value, q) => {
-    const v = squash(value), t = squash(q);
-    if (!t || !v) return -1;
-    return v === t ? 0 : v.startsWith(t) ? 1 : t.length >= 3 && v.includes(t) ? 2 : -1;
-  };
-  const byRank = (a, b) => a.rank - b.rank || b.weight - a.weight;
-
-  /**
-   * Run a search. A word that names a party narrows the numbers typed with it ("romshay 2888").
-   * Returns groups, each a list of results, best first.
-   */
-  function query(ix, text) {
-    const q = up(text), out = { q, designs: [], parties: [], challans: [], bills: [], workers: [], jobChallans: [], colours: [], notes: [] };
-    if (!q) return out;
-    const words = q.split(" ");
-    const numeric = words.filter((w) => /\d/.test(w)), alpha = words.filter((w) => !/\d/.test(w));
-    const partyList = [...ix.parties.values()];
-    const named = (p, t) => [...p.names].some((n) => squash(n).includes(squash(t)));
-    let only = null; // party keys a number is narrowed to
-    if (numeric.length && alpha.length) {
-      const hit = partyList.filter((p) => alpha.every((t) => named(p, t)));
-      if (hit.length) only = new Set(hit.map((p) => p.key));
-    }
-    const mine = (l) => !only || only.has(ix.partyOf(l.party));
-    const num = only ? numeric.join(" ") : q;
-
-    for (const p of partyList) {
-      const r = Math.min(...[...p.names, p.key].map((n) => rank(n, only ? alpha.join(" ") : q)).filter((x) => x >= 0));
-      if (Number.isFinite(r)) out.parties.push({ rank: r, weight: p.lots.length + p.lines.length, key: p.key, name: p.name, names: [...p.names], lots: p.lots.length, lines: p.lines.length });
-    }
-    for (const d of ix.designs.values()) {
-      const lots = d.lots.filter(mine), lines = d.lines.filter(mine);
-      if (only && !lots.length && !lines.length) continue;
-      const r = Math.min(...[d.dno, ...d.variants].map((v) => rank(v, num)).filter((x) => x >= 0));
-      if (Number.isFinite(r)) out.designs.push({ rank: r, weight: lots.length + lines.length, dno: d.dno, lots: lots.length, lines: lines.length, cards: d.cards.length,
-        parties: [...new Set([...lots, ...lines].map((l) => nameOf(ix, l)))] });
-    }
-
-    // Numbers: challan, bill and job challan must be whole or start with what was typed
-    if (/\d/.test(num)) {
-      const po = new Map();
-      for (const l of ix.lots) if (l.po && mine(l) && rank(l.po, num) >= 0 && rank(l.po, num) < 2) push(po, `${l.po}|${ix.partyOf(l.party)}`, l);
-      for (const list of po.values()) {
-        const k = ix.partyOf(list[0].party), dnos = new Set(list.map((l) => baseDno(l.dno)));
-        out.challans.push({ rank: rank(list[0].po, num), weight: list.length, po: list[0].po, party: nameOf(ix, list[0]), lots: list.sort(newestLot),
-          lines: ix.lines.filter((x) => ix.partyOf(x.party) === k && dnos.has(baseDno(x.dno))).sort(newestBill) });
+    const rows = lots.map((l) => {
+      const own = Array.isArray(l.deliveries) ? l.deliveries : [], st = Lots.status(l), co = coName(l.company || l.lotIn);
+      const r = { lot: l, line: null, key: same(l), party: up(l.party), names: [...names.get(partyOf(l.party))], dno: up(l.dno), po: up(l.po), pcs: l.pcs, date: l.date || "", khata: up(l.khata),
+        state: st, sent: Lots.deliveredPcs(l), bills: [] };
+      if (st === "program" && r.sent) r.state = "part";
+      const add = (c, no) => { if (!r.bills.some((x) => x.co === c && x.no === no)) r.bills.push({ co: c, no }); };
+      for (const d of own) {
+        add(co, up(d.bill));
+        // the same delivery may also be in the Jobwork books: it is used up here
+        const twin = d.bill && (billsOf.get(r.key) || []).find((b) => b.left && b.co === co && squash(b.no) === squash(d.bill));
+        if (twin) twin.left = 0;
       }
-      const bills = new Map(), jc = new Map();
-      for (const l of ix.lines) {
-        if (!mine(l)) continue;
-        for (const [field, no] of [["Bill", l.bill], ["E.B.No", l.eb]]) if (no && squash(no) === squash(num)) push(bills, `${l.co}|${field}|${no}`, l);
-        for (const c of l.costs) if (c.challan && squash(c.challan) === squash(num)) out.jobChallans.push({ rank: 0, weight: 0, challan: c.challan, worker: c.worker, line: l });
-      }
-      for (const [k, list] of bills) { const [co, field, no] = k.split("|"); out.bills.push({ rank: 0, weight: list.length, co, field, no, lines: list }); }
+      r.add = add;
+      return r;
+    });
+    const take = (r, b, n) => { b.left -= n; b.used = true; r.sent += n; r.add(b.co, b.no); };
+    const open = rows.filter((r) => ["waiting", "program", "part"].includes(r.state)).sort((a, b) => a.date.localeCompare(b.date));
+    const fits = (r, b) => b.left > 0 && (!r.date || !b.date || b.date >= r.date);
+    const counted = (r) => typeof r.pcs === "number";
+    for (const r of open) { // a bill of exactly the lot's pieces belongs to it
+      const b = counted(r) && !r.sent && (billsOf.get(r.key) || []).find((x) => fits(r, x) && !x.used && x.left === r.pcs);
+      if (b) take(r, b, b.left);
     }
-
-    // Words: khata / jobworker, thread colour, notes and product names
-    if (!/^\d+$/.test(q)) {
-      const names = new Set([...ix.lots.map((l) => l.khata), ...ix.lines.flatMap((l) => l.costs.map((c) => up(c.worker)))].filter(Boolean));
-      for (const n of names) {
-        const r = rank(n, q);
-        if (r >= 0) out.workers.push({ rank: r, weight: ix.lots.filter((l) => l.khata === n).length, name: n });
+    for (const r of open) {
+      for (const b of billsOf.get(r.key) || []) {
+        if (!fits(r, b)) continue;
+        if (!counted(r)) { take(r, b, b.left); continue; } // pieces typed as words cannot be compared
+        const need = r.pcs - r.sent;
+        if (need > 0) take(r, b, Math.min(need, b.left));
       }
-      if (q.length >= 3) {
-        for (const c of ix.cards) {
-          const where = [];
-          if (up(c.bobbin).includes(q)) where.push("bobbin");
-          if ((c.rows || []).some((r) => Object.values(r).some((v) => up(v).includes(q)))) where.push("thread");
-          if (where.length) out.colours.push({ rank: 0, weight: 0, no: c.no, where });
-        }
-        const all = (s) => words.every((w) => s.includes(w));
-        for (const l of ix.lots) if (l.note && all(up(l.note))) out.notes.push({ rank: 0, weight: 0, lot: l, text: l.note });
-        for (const l of ix.lines) { const s = up(`${l.product} ${l.note || ""}`); if (all(s)) out.notes.push({ rank: 1, weight: 0, line: l, text: [l.product, l.note].filter(Boolean).join(" · ") }); }
-      }
+      if (r.sent && r.state !== "delivered") r.state = !counted(r) || r.sent >= r.pcs ? "delivered" : "part";
     }
-    for (const k of Object.keys(out)) if (Array.isArray(out[k])) out[k].sort(byRank);
-    return out;
+    // bills of no lot (an old lot, or one never typed)
+    const lone = new Map();
+    for (const [key, list] of billsOf) for (const b of list) {
+      if (b.used || !b.left) continue;
+      const l = b.line, id = [key, b.co, b.no, b.no ? "" : l.id].join("|");
+      const r = lone.get(id) || { lot: null, line: l, key, party: up(l.party), names: [...names.get(partyOf(l.party))], dno: up(l.dno), po: "", pcs: 0, date: l.date || "", khata: "", state: "delivered", sent: 0, bills: [{ co: b.co, no: b.no }] };
+      r.pcs += pieces(l); r.sent = r.pcs; lone.set(id, r);
+    }
+    for (const r of rows) delete r.add;
+    return { rows: [...rows, ...lone.values()] };
   }
 
-  /**
-   * "Check this" lists, by party and design. They are hints for a person, never "pending" work: the books may
-   * stop earlier than Lot update and repeat lots of one design are added together.
-   */
-  function checks(ix) {
-    const out = { less: [], more: [], waiting: [], noCard: [] };
-    for (const p of ix.parties.values()) {
-      const by = new Map();
-      for (const l of p.lots) if (l.dno && !l.done) push(by, baseDno(l.dno), l);
-      for (const [dno, lots] of by) {
-        const lines = p.lines.filter((l) => baseDno(l.dno) === dno);
-        if (!lines.length) continue;
-        const pcsIn = lots.reduce((a, l) => a + nums(l), 0), done = lines.reduce((a, l) => a + billed(l), 0);
-        const row = { key: p.key, party: p.name, dno, pcsIn, billed: done };
-        if (lots.every((l) => Lots.status(l) === "waiting")) out.waiting.push(row);
-        if (!lots.every((l) => typeof l.pcs === "number")) continue; // pieces typed as text cannot be compared
-        if (done < pcsIn) out.less.push(row); else if (done > pcsIn) out.more.push(row);
-      }
+  /** How well one typed word fits a row: 0 = a whole number or name, 1 = the start of it, 2 = inside a name; -1 = not. */
+  function fit(r, w) {
+    const t = squash(w);
+    if (!t) return 0;
+    let best = 9;
+    const see = (v, start, inside) => { const s = squash(v); if (s && s === t) best = 0; else if (start && s.startsWith(t)) best = Math.min(best, 1); else if (inside && t.length >= 3 && s.includes(t)) best = Math.min(best, 2); };
+    see(r.dno, true); see(baseDno(r.dno), true); see(r.po, true);
+    for (const b of r.bills) see(b.no);
+    for (const n of r.names) { see(n, true, true); for (const x of n.split(" ")) see(x, true); }
+    return best === 9 ? -1 : best;
+  }
+  /** Rows where every typed word fits ("romshay 2888"), best first, then the newest lot. */
+  function find(ix, text) {
+    const q = up(text), words = q.split(" ").filter(Boolean);
+    if (!words.length) return [];
+    const out = [];
+    for (const r of ix.rows) {
+      const each = words.map((w) => fit(r, w)), whole = words.length > 1 ? fit(r, q) : -1; // "2887 LIGHT" as one name
+      const rank = each.every((x) => x >= 0) ? Math.max(...each) : whole;
+      if (rank >= 0) out.push({ r, rank });
     }
-    for (const d of ix.designs.values()) if (d.lots.length && !d.cards.length) out.noCard.push({ dno: d.dno, lots: d.lots.length });
-    out.less.sort((a, b) => b.pcsIn - b.billed - (a.pcsIn - a.billed));
-    out.more.sort((a, b) => b.billed - b.pcsIn - (a.billed - a.pcsIn));
-    out.noCard.sort((a, b) => b.lots - a.lots);
-    return out;
+    return out.sort((a, b) => a.rank - b.rank || b.r.date.localeCompare(a.r.date) || a.r.party.localeCompare(b.r.party)).map((x) => x.r);
   }
 
-  return { build, query, flow, designPage, partyPage, workerPage, checks, baseDno };
+  return { build, find, baseDno };
 });

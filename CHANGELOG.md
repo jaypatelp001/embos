@@ -5,6 +5,8 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 28 Dec 2026
 
+- v=2026-12-28f · not live — Search made simple (owner). One list, one row for each lot: party, design number, lot position (Waiting, On program with the khata, Part delivered, Delivered, returned) and, when delivered, the company and bill number. Search by party, design, party challan or bill number. When a lot has no delivery typed in Lot update, its bill is found in Jobwork by party and design. A click opens the lot. Removed from search: tabs, answer panel, jobworkers, job challans, thread colours, notes, statements and the "check this" lists.
+
 - v=2026-12-28e · not live — Jobwork dashboard: the Purchase column is removed from the Parties table (owner). It was only shown there; the data, the Purchase total on top and the Sheet are unchanged.
 
 - v=2026-12-28d · not live — A design has a Note (last step of the design editor). It is saved with the design and prints in the NOTE box of every card of that design, also from Lot update. In Matching card it fills the Note box, where it can be changed for one card only. Copying a design copies it; loading MAIN.xlsx again keeps it.
