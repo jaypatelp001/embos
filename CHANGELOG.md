@@ -5,6 +5,8 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 28 Dec 2026
 
+- v=2026-12-28i · not live — Background of every section is the cream of the start page (owner; it was mint). Panels are pale cream, lines and borders warm brown. Tables stay white, section colours stay the same, printed pages are unchanged.
+
 - v=2026-12-28h · not live — Search icon in the top bar, right after Statements (owner). It opens the same search as Ctrl+K. The phone keeps Search in its bottom bar.
 
 - v=2026-12-28g · not live — Search suggests while typing: party names ("lacch" shows LACCHU FASHION) and design numbers ("lacch 28" shows its designs starting with 28). Names spelled differently are found too: laachu, lachu, lacchufashion, fashion lacchu. A line says so when the name is only similar. Numbers are never guessed.

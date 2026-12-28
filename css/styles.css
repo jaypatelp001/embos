@@ -15,15 +15,15 @@
 }
 :root {
   /* ground and ink */
-  --ground: #dcebe4;          /* mint */
-  --sheet: #eef6f2;            /* pale mint for cards and tables */
+  --ground: #ece4db;          /* cream, same as the start page (owner, 28 Dec 2026; was mint #dcebe4) */
+  --sheet: #faf7f2;            /* pale cream for cards and tables */
   --ink: #0f1a16;
   --ink-2: #2b3833;
   --muted: #4a5a53;
-  --faint: #6c7d75;
-  --rule: #b9d1c5;
-  --rule-strong: #86a898;
-  --head: #cfe3d9;            /* table sub-heads */
+  --faint: #5f6b65;
+  --rule: #d9cec1;
+  --rule-strong: #ab9c8b;
+  --head: #e3d8ca;            /* table sub-heads */
 
   /* shell */
   --rail: #1d3e8a;            /* railway blue */
@@ -1546,7 +1546,7 @@ th.ln { box-shadow: inset 0 -4px 0 var(--ln); }
 
 .adv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 12px; }
 .adv-card { display: grid; gap: 10px; align-content: start; text-align: left; padding: 14px 16px 12px; background: var(--sheet); border: 1px solid var(--rule-strong); border-top: 3px solid var(--rule-strong); font: inherit; color: var(--ink); cursor: pointer; transition: border-color .15s ease-out, background-color .15s ease-out, transform .2s cubic-bezier(.16,1,.3,1), box-shadow .2s ease-out; }
-.adv-card:hover { border-color: var(--ink); background: #f6fbf8; transform: translateY(-2px); box-shadow: 0 6px 14px -8px rgba(15,26,22,.45); }
+.adv-card:hover { border-color: var(--ink); background: #fdfaf5; transform: translateY(-2px); box-shadow: 0 6px 14px -8px rgba(15,26,22,.45); }
 .adv-card:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
 .adv-card.took { border-top-color: var(--m3); }
 .adv-card.bad { border-color: color-mix(in srgb, var(--red) 55%, var(--rule)); border-top-color: var(--red); background: color-mix(in srgb, var(--red-soft) 75%, var(--sheet)); }
@@ -2018,11 +2018,11 @@ a.btn:not(.btn-primary):not(:hover) { color: var(--ink); }
 .ms-sheet thead th { position: sticky; top: 0; z-index: 3; padding: 10px 12px 9px; background: var(--ground); color: var(--ink-2); font-size: 13px; font-weight: 700; line-height: 1.2; vertical-align: bottom; border-bottom: 2px solid var(--ink); }
 .ms-sheet .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* rows: a hairline between designs of one lot, a full rule between lots, a heavier rule where a new day starts */
-.ms-row td { border-top: 1px solid #edf3f0; }
+.ms-row td { border-top: 1px solid #efe8df; }
 .ms-row.first td { border-top: 1px solid var(--rule); }
 .ms-row.day td { border-top: 1px solid #8fb3a3; }
 .ms-block > .ms-row:first-child td, .ms-band + .ms-row td { border-top: 0; }
-.ms-row.g1 td { background: #f5faf7; }
+.ms-row.g1 td { background: #fbf7f1; }
 .ms-sheet .c-d b { display: block; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .ms-sheet .c-d small { display: block; font-size: 13px; font-weight: 600; color: var(--muted); }
 .ms-sheet td.c-p { font-weight: 700; font-size: 15px; }
@@ -2074,7 +2074,7 @@ a.btn:not(.btn-primary):not(:hover) { color: var(--ink); }
   /* DATE and PARTY stay on the left while the sheet scrolls sideways */
   .ms-sheet .c-d { position: sticky; left: 0; z-index: 1; background: #fff; }
   .ms-sheet .c-p { position: sticky; left: 92px; z-index: 1; background: #fff; box-shadow: 1px 0 0 var(--rule); }
-  .ms-row.g1 .c-d, .ms-row.g1 .c-p { background: #f5faf7; }
+  .ms-row.g1 .c-d, .ms-row.g1 .c-p { background: #fbf7f1; }
   .ms-sheet thead .c-d, .ms-sheet thead .c-p { z-index: 4; background: var(--ground); }
 }
 /* Allover card (owner, 13 Dec 2026): NO + Pallu ---- SKT only */
@@ -3097,7 +3097,7 @@ svg.ph { fill: currentColor !important; stroke: none !important; }
 .lt-table td small { line-height: 1.2; }
 .lt-table tfoot td { padding: 10px 14px; border-top: 1px solid var(--rule-strong); }
 .lt-table tbody tr:not(.cont) td { border-top: 0; }
-.lt-table tbody tr:has(+ tr.cont) td { border-bottom-color: #e4eee9; }
+.lt-table tbody tr:has(+ tr.cont) td { border-bottom-color: #efe8df; }
 .c-dno, .c-pcs { font-size: 17px; }
 .lt-table .c-rate, .lt-table .c-amt, .c-date, .c-po, .c-dno, .c-pcs, .c-khata, .c-prog, .c-status, .c-age, .c-act { width: 1%; white-space: nowrap; }
 .c-party { width: 34%; }
@@ -3469,7 +3469,7 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
 .fa-table th { padding: 9px 12px; background: var(--head); font-size: 13px; font-weight: 700; text-align: left; color: var(--ink-2); white-space: nowrap; }
 .fa-table td { height: 42px; padding: 5px 12px; border-top: 1px solid var(--rule); }
 .fa-table .n { text-align: right; white-space: nowrap; }
-.fa-table tbody tr:hover td { background: #f6fbf8; }
+.fa-table tbody tr:hover td { background: #fdfaf5; }
 .fa-link { padding: 0; border: 0; background: none; color: var(--rail); font: inherit; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-color: rgba(29,62,138,.35); text-underline-offset: 3px; cursor: pointer; }
 .fa-link:hover { text-decoration-color: currentColor; }
 .fa-open { height: 30px; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
@@ -3514,7 +3514,7 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
    Bold borders where they help (owner, 27 Dec 2026). --edge = 2px outline of tables, panels, windows' boxes and
    everything typed in or pressed; 2px ink = totals; a clear line where a new lot starts. Rows keep thin lines.
    ===================================================================================== */
-:root { --edge: #55776a; }
+:root { --edge: #75685a; }
 .input, .op-search .input, #msFy, .adv-search input, .jb-step, .sm-month, .seg, .lt-kpis, .adv-amt-box, .btn, .lt-mini, .fa-open, .fd-tab, .fd-back, .bob-chip,
 .side .firm-current, .side .side-foot .input, .side .side-foot .btn-link { border-width: 2px; border-color: var(--edge); }
 .btn-primary { border-color: var(--ink); }
@@ -3868,3 +3868,6 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
   .side .rail-find:hover { background: #f2b632; }
   .side .rail-find:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 }
+
+/* ---------- Cream background (owner, 28 Dec 2026): printed pages keep the colours they always had ---------- */
+#printArea, .tk, .tc { --ground: #dcebe4; --sheet: #eef6f2; --rule: #b9d1c5; --rule-strong: #86a898; --head: #cfe3d9; --faint: #6c7d75; --edge: #55776a; }

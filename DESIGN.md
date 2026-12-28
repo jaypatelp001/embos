@@ -465,3 +465,9 @@ Replaces "Start page (20 Dec 2026)" above.
 - One table, four columns: Party, Design, Lot position, Company and bill no. Do not add tabs, panels or other kinds of results back.
 - The position is a coloured word: amber Waiting, blue On program (khata under it), green Delivered, amber-green Part delivered, grey closed.
 - A lot without a typed delivery takes its bill from Jobwork by party and design, oldest lot first (`build` in search.js). This is only for showing; Lot update is not changed.
+
+## Cream background (28 Dec 2026, owner) replaces mint
+
+- Page `--ground` #ece4db (same as the start page), panels `--sheet` #faf7f2, table heads and totals `--head` #e3d8ca, lines `--rule` #d9cec1 / `--rule-strong` #ab9c8b, bold borders `--edge` #75685a. Where older notes here say mint, read cream.
+- Green stays only where it means something: money in, delivered, saved.
+- Printed pages (`#printArea`, `.tk`, `.tc`) keep the old values, set at the end of styles.css.
