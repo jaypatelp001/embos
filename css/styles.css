@@ -3907,3 +3907,7 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
   .side:has(#topDue[aria-current="page"]) .nav-bank [data-stab] { display: none; }
   .side:has(#topDue[aria-current="page"]) .nav-bank [data-stab="due"] { display: inline-flex; }
 }
+
+/* Outstanding: unpaid bill numbers on the party line (owner, 28 Dec 2026) */
+.od-head small { display: block; margin-top: 2px; font-size: 15px; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+@media (min-width: 821px) { .od-head { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1.3fr) 170px; } .od-head strong { text-align: right; } }

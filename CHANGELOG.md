@@ -5,6 +5,8 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 28 Dec 2026
 
+- v=2026-12-28p · not live — Outstanding shows the unpaid bill numbers on each party line, without opening it (owner).
+
 - v=2026-12-28o · not live — Outstanding opens without a password (owner). Statements Dashboard and Sheet stay locked. The line "₹… came on … for bill …" is a bank amount, so it shows only after the Statements password.
 
 - v=2026-12-28n · not live — Outstanding is no longer inside Statements (owner): it opens only from the top bar. Statements has Dashboard and Sheet. On the phone, where the bar has no place for it, it stays as a tab in Statements.

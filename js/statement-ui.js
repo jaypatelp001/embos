@@ -199,7 +199,9 @@
       // (only after the password: a bank amount) money in the statement that names bills still open here: helps to know which ones to mark
       const came = on && unlocked ? all.deps.filter((x) => x.pk === g.pk && !x.skip && x.free > 0 && x.suggest.length && (!ui.dco || x.row.co === ui.dco)) : [];
       const few = U.all ? paid : paid.slice(0, 5);
-      return `<li class="od-party${on ? " open" : ""}"><button type="button" class="od-head" data-od-open="${esc(g.pk)}" aria-expanded="${on}">${ICON.right}<b>${esc(g.party)}</b><span>${open.length ? `${num(open.length)} of ${plural(g.bills.length, "bill")} not paid` : plural(g.bills.length, "bill")}</span><strong class="${due ? "" : "ok"}">${due ? rs(due) : "All paid"}</strong></button>
+      // the unpaid bill numbers are on the line itself (owner, 28 Dec 2026), so nothing must be opened to read them
+      const NOS = 10, nos = open.slice(0, NOS).map((b) => esc(b.no || "no number")).join(", ") + (open.length > NOS ? ` and ${num(open.length - NOS)} more` : "");
+      return `<li class="od-party${on ? " open" : ""}"><button type="button" class="od-head" data-od-open="${esc(g.pk)}" aria-expanded="${on}">${ICON.right}<b>${esc(g.party)}</b><span>${open.length ? `${num(open.length)} of ${plural(g.bills.length, "bill")} not paid<small>Bill no. ${nos}</small>` : plural(g.bills.length, "bill")}</span><strong class="${due ? "" : "ok"}">${due ? rs(due) : "All paid"}</strong></button>
         ${on ? `<div class="od-in">${came.map((x) => `<p class="od-came"><b>${rs(x.free)}</b> came on ${esc(S.fmtDate(x.row.date) || S.fmtMonth(x.row.month))} for bill ${esc(x.row.bill)}</p>`).join("")}
           <table class="bk-table od-bills"><thead class="sr-only"><tr><th>Bill No.</th><th>Date</th><th>Amount</th><th>Paid</th></tr></thead><tbody>${open.map(billRow).join("")}${few.map(billRow).join("")}</tbody></table>
           ${paid.length > 5 ? `<button type="button" class="quick-btn od-all" data-od-all>${U.all ? "Show fewer paid bills" : `Show all ${num(paid.length)} paid bills`}</button>` : ""}</div>` : ""}</li>`;
