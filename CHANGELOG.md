@@ -5,6 +5,8 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 28 Dec 2026
 
+- v=2026-12-28l · not live — Outstanding uses quiet colours that suit the cream background (owner): black text on white and cream, thin borders, no plum, red or green blocks. Only the word Paid is green.
+
 - v=2026-12-28k · not live — Top bar order (owner): Lot update, Jobwork, Production, Statements, Outstanding, then the search icon.
 
 - v=2026-12-28j · not live — Outstanding is in the top bar, next to the search icon (owner): one click from any section. It asks for the Statements password as before. It also stays as a page inside Statements; on the phone it is only there.

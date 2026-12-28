@@ -3881,3 +3881,22 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
   .side .rail-sects:has(.rail-due[aria-current="page"]) .rail-btn[aria-pressed="true"]:not(:hover) { background: none; color: #c9d2e6; box-shadow: none; }
 }
 @media (min-width: 821px) and (max-width: 980px) { .side .rail-sects .rail-due > span { display: none; } }
+
+/* ---------- Outstanding, quiet colours (owner, 28 Dec 2026: "not too much colour, minimal, suits the background") ----------
+   Ink on cream and white. The only colour is a small green "Paid". */
+#stDue .bk-co { border-color: var(--rule-strong); }
+#stDue .bk-co b { color: var(--ink); }
+#stDue .bk-co.none b { color: var(--muted); }
+#stDue .bk-co:hover { background: var(--sheet); }
+#stDue .bk-co[aria-checked="true"], #stDue .bk-co[aria-checked="true"]:hover { border-color: var(--ink); background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+#stDue .bk-panel { border: 1px solid var(--rule-strong); }
+#stDue .bk-ph { background: var(--sheet); color: var(--ink); border-bottom: 1px solid var(--rule-strong); }
+#stDue .od-head strong { color: var(--ink); }
+#stDue .od-head strong.ok { color: var(--in); font-weight: 650; }
+#stDue .od-head:hover, #stDue .od-party.open { background: var(--sheet); }
+#stDue .od-in { border-color: var(--rule); }
+#stDue .od-came { background: none; color: var(--ink-2); border-bottom: 1px solid var(--rule); }
+#stDue .od-bills td.n { color: var(--ink); }
+#stDue .od-bills .paid > *, #stDue .od-bills tbody tr.paid { background: none; }
+#stDue .od-bills .paid th, #stDue .od-bills .paid td { color: var(--muted); }
+#stDue .od-bills .btn { border-width: 1px; border-color: var(--rule-strong); }
