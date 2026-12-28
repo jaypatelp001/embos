@@ -3875,7 +3875,7 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
 /* ---------- Outstanding beside the search icon (owner, 28 Dec 2026), computer only ---------- */
 .rail-sects .rail-due { display: none; }
 @media (min-width: 821px) {
-  .side .rail-sects .rail-due { display: flex; margin-left: 8px; text-decoration: none; }
+  .side .rail-sects .rail-due { display: flex; text-decoration: none; }
   .side .rail-sects .rail-due[aria-current="page"], .side .rail-sects .rail-due[aria-current="page"]:hover { background: #5b2a4e; color: #fff; box-shadow: inset 0 4px 0 #e7a415; }
   /* while it is open it is the lit one, not Statements too */
   .side .rail-sects:has(.rail-due[aria-current="page"]) .rail-btn[aria-pressed="true"]:not(:hover) { background: none; color: #c9d2e6; box-shadow: none; }
