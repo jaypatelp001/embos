@@ -1,5 +1,18 @@
 # Pending tasks
 
+## Jobwork: Paid / Pending mark (noted 28 Dec 2026, planned for 29 Dec 2026)
+
+**Need:** when a bill is paid, show it in Jobwork too. Today the status shows only in Outstanding.
+
+**Proposed change:**
+- A small Paid / Pending mark next to each bill number in Jobwork (Sheet and party ledger).
+- It is read from Outstanding (`Statement.outstanding`), never typed or stored in Jobwork. The bill's data does not change.
+
+**Know first:** Jobwork has no password, so everyone using the app sees which bills are paid. Payment details were
+removed from Jobwork on 25 Dec 2026 at the owner's request, so show only the mark, no payment amounts.
+
+**Status:** not built.
+
 ## Lot update: mark double entries (noted 26 Dec 2026, do later)
 
 **Need:** show when a lot looks entered twice, so the same work is not programmed or delivered twice.
