@@ -3,6 +3,10 @@
 Every change, newest first, in plain words. One line per change.
 Each entry says the date, the version (the `v=` tag in index.html) and whether it is live.
 
+## 28 Dec 2026
+
+- v=2026-12-28a · not live — Sections are in the owner's order: Lot update, Jobwork, Production, Statements. Same order in the top bar, the phone bar and on the start page. The keys follow it: Alt+1 Lot update, Alt+2 Jobwork, Alt+3 Production, Alt+4 Statements.
+
 ## 27 Dec 2026
 
 - v=2026-12-27k · live — Outstanding made simple (owner: "too complex"). One list: party, how many bills are not paid, and the amount. Click a party to see its bills, each with one button, Mark paid (or Undo). A bill is marked paid by itself when a deposit has the same party, bill number and amount. Removed: the deposit box, the choose-bills window, Billed / Received / Less, Paid tab and search.
