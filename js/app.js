@@ -118,7 +118,7 @@
   }
   $("#sectSwitch").addEventListener("click", (e) => {
     const b = e.target.closest("[data-sect]");
-    if (!b || b.getAttribute("aria-pressed") === "true") return;
+    if (!b || (b.getAttribute("aria-pressed") === "true" && location.hash !== "#bank/due")) return; // Outstanding runs inside Statements: its button must still open Statements
     location.hash = b.dataset.sect === "lots" ? "#lots/" + ((window.LotsUI && window.LotsUI.tab()) || "list")
       : b.dataset.sect === "bank" ? "#bank/" + ((window.BankUI && window.BankUI.tab()) || "dash")
       : b.dataset.sect === "jobs" ? "#jobs/" + ((window.JobsUI && window.JobsUI.tab()) || "year") : "#" + (ui.lastProd || "dashboard");

@@ -1,6 +1,6 @@
 /*
- * EmbOS · Statements page (owner, 26 Dec 2026). Three pages: Dashboard (#bank/dash, key 1), Sheet (#bank/sheet, key 2)
- * and Outstanding (#bank/due, key 3; owner, 27 Dec 2026: bills of Jobwork that are not paid yet),
+ * EmbOS · Statements page (owner, 26 Dec 2026). Two pages: Dashboard (#bank/dash, key 1) and Sheet (#bank/sheet, key 2).
+ * Outstanding (#bank/due) is its own button in the top bar and only on the phone a tab here (owner, 27 Dec 2026: bills of Jobwork that are not paid yet),
  * the Sheet laid out like the Excel: Deposit on the left, Withdraw on the right. Data and balances are in statement.js.
  */
 (function () {
@@ -88,7 +88,7 @@
     $$(".nav-bank [data-stab]").forEach((a) => { const on = a.dataset.stab === ui.tab; a.classList.toggle("active", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     $("#stSheet").hidden = ui.tab !== "sheet"; $("#stDash").hidden = ui.tab !== "dash"; $("#stDue").hidden = ui.tab !== "due";
     $("#stParties").innerHTML = [...new Set(data.rows.map((x) => x.party).filter(Boolean))].sort().map((v) => `<option value="${esc(v)}">`).join("");
-    $("#stKeys").innerHTML = ui.tab === "sheet" ? "<kbd>←</kbd><kbd>→</kbd> month · <kbd>N</kbd> new entry · click a line or <kbd>Enter</kbd> to change it · <kbd>1</kbd>–<kbd>3</kbd> pages" : ui.tab === "due" ? "<kbd>1</kbd>–<kbd>3</kbd> pages" : "<kbd>N</kbd> new entry · <kbd>1</kbd>–<kbd>3</kbd> pages";
+    $("#stKeys").innerHTML = ui.tab === "sheet" ? "<kbd>←</kbd><kbd>→</kbd> month · <kbd>N</kbd> new entry · click a line or <kbd>Enter</kbd> to change it · <kbd>1</kbd>–<kbd>2</kbd> pages" : ui.tab === "due" ? "" : "<kbd>N</kbd> new entry · <kbd>1</kbd>–<kbd>2</kbd> pages";
     if ($("#stLock")) $("#stDash").innerHTML = ""; // the lock screen hides the page head while it is there
     if (ui.tab === "sheet") renderSheet(); else if (ui.tab === "due") renderDue(); else renderDash();
   }
@@ -400,7 +400,7 @@
   document.addEventListener("keydown", (e) => {
     if (!onPage() || !unlocked || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]") || document.documentElement.classList.contains("picking")) return;
     if (e.target.closest("input, select, textarea")) return;
-    if (["1", "2", "3"].includes(e.key)) { e.preventDefault(); location.hash = "#bank/" + ["dash", "sheet", "due"][e.key - 1]; }
+    if (ui.tab !== "due" && ["1", "2"].includes(e.key)) { e.preventDefault(); location.hash = "#bank/" + ["dash", "sheet"][e.key - 1]; }
     else if (ui.tab !== "due" && (e.key === "n" || e.key === "N")) { e.preventDefault(); openRow("", "dep"); }
     else if (ui.tab === "sheet" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); ui.month = shift(ui.month, e.key === "ArrowLeft" ? -1 : 1); render(); }
   });
@@ -428,7 +428,7 @@
   const lightDue = () => { const a = $("#topDue"); if (location.hash === "#bank/due") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); };
   window.addEventListener("hashchange", lightDue); lightDue();
   window.BankUI = {
-    tab: () => ui.tab,
+    tab: () => (ui.tab === "due" ? "dash" : ui.tab), // the Statements button opens a page of Statements, never Outstanding
     unlocked: () => unlocked,
     show: (t) => { ui.tab = TABS[t] ? t : ui.tab; render(); },
     /** Open a line from Find: its company and month on the Sheet, then the line. */

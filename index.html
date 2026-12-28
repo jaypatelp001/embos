@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0c1322">
   <meta name="description" content="Embroidery production entry, machine sheets and operator bonus dashboard.">
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=2026-12-28m">
+  <link rel="stylesheet" href="css/styles.css?v=2026-12-28n">
 </head>
 <body>
   <!-- Icons: Phosphor duotone 2.1.1 (MIT, LICENSE-phosphor.txt), owner 26 Dec 2026. .ph2 = the second tone. -->
@@ -93,7 +93,7 @@
         </article>
         <article class="pick-card" style="--c:#5b2a4e">
           <button type="button" class="pick-main" data-pick="bank"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-bank"/></svg><b>Statements</b><span>Bank deposit and withdraw of each company</span></button>
-          <nav class="pick-pages" aria-label="Statements pages"><a href="#bank/dash" data-pick-page="bank">Dashboard</a><a href="#bank/sheet" data-pick-page="bank">Sheet</a><a href="#bank/due" data-pick-page="bank">Outstanding</a></nav>
+          <nav class="pick-pages" aria-label="Statements pages"><a href="#bank/dash" data-pick-page="bank">Dashboard</a><a href="#bank/sheet" data-pick-page="bank">Sheet</a></nav>
         </article>
       </div>
       <p class="pick-keys"><kbd>Alt</kbd> + <kbd>1</kbd> to <kbd>4</kbd> opens a section. The EmbOS logo at the top left brings you back here.</p>
@@ -112,7 +112,7 @@
         <button type="button" class="rail-btn" data-sect="jobs" aria-pressed="false" title="Jobwork (Alt+2)"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-receipt"/></svg><span>Jobwork</span></button>
         <button type="button" class="rail-btn" data-sect="prod" aria-pressed="true" title="Production (Alt+3)"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-factory"/></svg><span>Production</span></button>
         <button type="button" class="rail-btn" data-sect="bank" aria-pressed="false" title="Statements (Alt+4)"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-bank"/></svg><span>Statements</span></button>
-        <!-- Outstanding after Statements (owner, 28 Dec 2026): a page of Statements, so it asks for the same password -->
+        <!-- Outstanding after Statements (owner, 28 Dec 2026): its own section. It runs on the Statements code and asks for the same password -->
         <a class="rail-btn rail-due" id="topDue" href="#bank/due" title="Bills not paid yet"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-hourglass-medium"/></svg><span>Outstanding</span></a>
         <!-- Search beside the sections on a computer (owner, 28 Dec 2026); the phone has #railFind in its bottom bar -->
         <button type="button" class="rail-find" id="topFind" aria-label="Search" title="Search a lot: party, design, challan or bill number (Ctrl+K)"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-magnifying-glass"/></svg></button>
@@ -226,7 +226,7 @@
           <svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-table"/></svg>
           <span class="nav-text">Sheet</span><span class="nav-count" id="stCount"></span>
         </a>
-        <a href="#bank/due" data-stab="due" class="nav-link" title="Key 3">
+        <a href="#bank/due" data-stab="due" class="nav-link">
           <svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-hourglass-medium"/></svg>
           <span class="nav-text">Outstanding</span>
         </a>
@@ -1221,24 +1221,24 @@
     <div class="fs-body" id="fdList" aria-live="polite"></div>
   </dialog>
 
-  <script src="js/firm.js?v=2026-12-28m"></script>
+  <script src="js/firm.js?v=2026-12-28n"></script>
   <script src="js/vendor/xlsx.full.min.js"></script><!-- SheetJS 0.18.5 (Apache-2.0), kept locally so Excel export works offline -->
-  <script src="js/engine.js?v=2026-12-28m"></script>
-  <script src="js/store.js?v=2026-12-28m"></script>
-  <script src="js/seed-june-2026.js?v=2026-12-28m"></script>
-  <script src="js/export.js?v=2026-12-28m"></script>
-  <script src="js/import.js?v=2026-12-28m"></script>
-  <script src="js/sync.js?v=2026-12-28m"></script>
-  <script src="js/cards.js?v=2026-12-28m"></script>
-  <script src="js/cards-ui.js?v=2026-12-28m"></script>
-  <script src="js/lots.js?v=2026-12-28m"></script>
-  <script src="js/lots-ui.js?v=2026-12-28m"></script>
-  <script src="js/jobwork.js?v=2026-12-28m"></script>
-  <script src="js/jobwork-ui.js?v=2026-12-28m"></script>
-  <script src="js/statement.js?v=2026-12-28m"></script>
-  <script src="js/statement-ui.js?v=2026-12-28m"></script>
-  <script src="js/search.js?v=2026-12-28m"></script>
-  <script src="js/search-ui.js?v=2026-12-28m"></script>
-  <script src="js/app.js?v=2026-12-28m"></script>
+  <script src="js/engine.js?v=2026-12-28n"></script>
+  <script src="js/store.js?v=2026-12-28n"></script>
+  <script src="js/seed-june-2026.js?v=2026-12-28n"></script>
+  <script src="js/export.js?v=2026-12-28n"></script>
+  <script src="js/import.js?v=2026-12-28n"></script>
+  <script src="js/sync.js?v=2026-12-28n"></script>
+  <script src="js/cards.js?v=2026-12-28n"></script>
+  <script src="js/cards-ui.js?v=2026-12-28n"></script>
+  <script src="js/lots.js?v=2026-12-28n"></script>
+  <script src="js/lots-ui.js?v=2026-12-28n"></script>
+  <script src="js/jobwork.js?v=2026-12-28n"></script>
+  <script src="js/jobwork-ui.js?v=2026-12-28n"></script>
+  <script src="js/statement.js?v=2026-12-28n"></script>
+  <script src="js/statement-ui.js?v=2026-12-28n"></script>
+  <script src="js/search.js?v=2026-12-28n"></script>
+  <script src="js/search-ui.js?v=2026-12-28n"></script>
+  <script src="js/app.js?v=2026-12-28n"></script>
 </body>
 </html>

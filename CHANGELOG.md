@@ -5,6 +5,8 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 28 Dec 2026
 
+- v=2026-12-28n · not live — Outstanding is no longer inside Statements (owner): it opens only from the top bar. Statements has Dashboard and Sheet. On the phone, where the bar has no place for it, it stays as a tab in Statements.
+
 - v=2026-12-28m · live — The cream background is lighter everywhere, start page included (owner). Panels, total rows and lines are a little lighter with it.
 
 - v=2026-12-28l · live — Outstanding uses quiet colours that suit the cream background (owner): black text on white and cream, thin borders, no plum, red or green blocks. Only the word Paid is green.

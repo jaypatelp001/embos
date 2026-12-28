@@ -3900,3 +3900,10 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
 #stDue .od-bills .paid > *, #stDue .od-bills tbody tr.paid { background: none; }
 #stDue .od-bills .paid th, #stDue .od-bills .paid td { color: var(--muted); }
 #stDue .od-bills .btn { border-width: 1px; border-color: var(--rule-strong); }
+
+/* ---------- Outstanding is its own section on a computer (owner, 28 Dec 2026): not a tab of Statements ---------- */
+@media (min-width: 821px) {
+  .nav-bank [data-stab="due"] { display: none; }
+  .side:has(#topDue[aria-current="page"]) .nav-bank [data-stab] { display: none; }
+  .side:has(#topDue[aria-current="page"]) .nav-bank [data-stab="due"] { display: inline-flex; }
+}
