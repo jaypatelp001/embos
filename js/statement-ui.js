@@ -424,6 +424,9 @@
     if (dlg.open) dlg.close(); if (imp.open) imp.close(); if (dueDlg.open) dueDlg.close();
     $("#stDueForm").innerHTML = ""; $("#stDue").innerHTML = ""; $("#stDash").innerHTML = ""; $("#stSheet").innerHTML = ""; $("#stParties").innerHTML = ""; // nothing stays on the hidden page
   });
+  // Outstanding in the top bar is lit while its page is open
+  const lightDue = () => { const a = $("#topDue"); if (location.hash === "#bank/due") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); };
+  window.addEventListener("hashchange", lightDue); lightDue();
   window.BankUI = {
     tab: () => ui.tab,
     unlocked: () => unlocked,
