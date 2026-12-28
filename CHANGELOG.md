@@ -5,6 +5,8 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 28 Dec 2026
 
+- v=2026-12-28c · not live — Matching card has a Note box again (owner). What is typed there prints in the NOTE box of the card; left empty, the box prints empty for hand writing. Nothing fills it by itself, and choosing another design or New card clears it. Cards printed from Lot update still have an empty NOTE box.
+
 - v=2026-12-28b · not live — Jobwork dates are DDMMYY everywhere: type 281226 (or 28, 2812, 28-12-26) and it shows as 28-12-26. Same in the Sheet cell, the bill window (it had the browser's month-first date box) and the party ledger.
 
 - v=2026-12-28a · live — Sections are in the owner's order: Lot update, Jobwork, Production, Statements. Same order in the top bar, the phone bar and on the start page. The keys follow it: Alt+1 Lot update, Alt+2 Jobwork, Alt+3 Production, Alt+4 Statements.

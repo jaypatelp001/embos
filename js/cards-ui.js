@@ -96,7 +96,7 @@
     const side = sf.length ? `<div class="tk-side" style="--side-cols:${sf.length}"><table class="tc tc-side"><thead><tr>${sf.map((f) => `<th>${esc(f.label)}</th>`).join("")}</tr></thead><tbody>
       ${Array.from({ length: lay.sideRows }, (_, r) => `<tr>${sf.map((f) => `<td>${esc(((m.side || {})[f.id] || [])[r] || "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
     const nf = Cards.noteField(lay);
-    const note = nf ? `<div class="tk-note"><span class="tk-l">${esc(nf.label)}</span><span class="tk-nv"></span></div>` : ""; // always empty, written by hand (owner, 26 Dec 2026)
+    const note = nf ? `<div class="tk-note"><span class="tk-l">${esc(nf.label)}</span><span class="tk-nv">${esc(((m.vals || {})[nf.id] || "").trim())}</span></div>` : ""; // only what is typed in the Note box here; empty = written by hand (owner, 28 Dec 2026)
     // Note box sits under the needles (starts at NO); the side table runs down to the card bottom (owner, 13 Dec 2026).
     // Side table runs the full card height on the LEFT; the head (D. No., PARTY …, blouse), counts, needles and
     // note sit to its right (owner, 17 Dec 2026).
@@ -171,7 +171,7 @@
     dash: ["Design dashboard", "Every design from MAIN.xlsx. Search, add and change designs here. One list for both firms."],
   };
   function setTab(t) { ui.tab = t; render(); window.scrollTo(0, 0); }
-  function goMake(no) { const d = Cards.get(data, no); ui.tab = "make"; if (d) { ui.no = d.no; ui.blouse = d.blouse; $("#mkNo").value = d.no; } render(); window.scrollTo(0, 0); focusFirstField(); }
+  function goMake(no) { const d = Cards.get(data, no); ui.tab = "make"; if (d) { chooseMake(d); ui.blouse = d.blouse; $("#mkNo").value = d.no; } render(); window.scrollTo(0, 0); focusFirstField(); }
   function goDash(no, mode) { ui.tab = "dash"; ui.sel = no ? Cards.normNo(no) : null; ui.mode = mode || "view"; ui.draft = null; render(); }
 
   const emptyDesigns = (where) => `<div class="empty-state"><b>No designs yet</b>Load your MAIN.xlsx once and every design from its Master sheet comes in${where ? `. ${where}` : ""}.<br><br><button type="button" class="btn btn-primary" data-go-import>Load MAIN.xlsx</button></div>`;
@@ -183,7 +183,7 @@
   const form = () => ({ no: ui.no, blouse: ui.blouse, vals: ui.vals, side: ui.side });
   /** The first typed head field (usually PARTY), for the toast and the print title. */
   const firstText = (m) => { const f = Cards.headFields(data.layout).find((x) => x.kind === "text" && (m.vals || {})[x.id]); return f ? m.vals[f.id].trim() : ""; };
-  const typedFields = (lay) => lay.fields.filter((f) => ["text", "number", "date"].includes(f.kind)); // no NOTE input: the box prints empty (owner, 26 Dec 2026)
+  const typedFields = (lay) => lay.fields.filter((f) => ["text", "number", "date", "note"].includes(f.kind));
 
   /** Inputs for the fields the owner set up (Card fields). Built again only when the field list changes. */
   function renderFields(force) {
@@ -200,7 +200,7 @@
     };
     const tf = typedFields(lay);
     const auto = lay.fields.filter((f) => ["dno", "bobbin", "blank"].includes(f.kind)).map((f) => f.label);
-    $("#mkFields").innerHTML = (tf.length ? `<div class="mk-frow">${tf.map((f) => `<div class="field${f.kind === "note" || f.kind === "text" && tf.length % 2 ? " mk-wide" : ""}"><label class="field-label" for="mkF_${f.id}">${esc(f.label)}${f.kind === "note" ? ' <span class="opt">optional</span>' : ""}</label>${inp(f)}</div>`).join("")}</div>` : "")
+    $("#mkFields").innerHTML = (tf.length ? `<div class="mk-frow">${tf.map((f) => `<div class="field${f.kind === "note" || f.kind === "text" && tf.filter((x) => x.kind !== "note").length % 2 ? " mk-wide" : ""}"><label class="field-label" for="mkF_${f.id}">${esc(f.label)}${f.kind === "note" ? ' <span class="opt">optional, empty prints as a box to fill by hand</span>' : ""}</label>${inp(f)}</div>`).join("")}</div>` : "")
       + `<p class="hint">${auto.length ? `${auto.map(esc).join(", ")}: filled by the app or left empty to write by hand. ` : ""}Change what the card asks for with <b>Change card fields</b>.</p>`;
     const sf = Cards.sideFields(lay);
     for (const f of sf) ui.side[f.id] = Array.from({ length: lay.sideRows }, (_, r) => (ui.side[f.id] || [])[r] || "");
@@ -289,6 +289,9 @@
     const was = ui.no;
     ui.no = d ? d.no : "";
     if (d && d.no !== was) { ui.blouse = d.blouse; setSeg(); }
+    // a note belongs to one card: another design starts with an empty one
+    if (d && ui.noteFor && d.no !== ui.noteFor) { const f = Cards.noteField(data.layout), i = f && $("#mkF_" + f.id); if (f) delete ui.vals[f.id]; if (i) i.value = ""; }
+    if (d) ui.noteFor = d.no;
   }
 
   function pick(no) {
@@ -310,7 +313,7 @@
   }
 
   function clearMake() {
-    ui.no = ""; ui.vals = {}; ui.side = {};
+    ui.no = ""; ui.vals = {}; ui.side = {}; ui.noteFor = "";
     $("#mkNo").value = "";
     renderFields(true);
     $("#mkMatches").hidden = true;
