@@ -5,7 +5,7 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 28 Dec 2026
 
-- v=2026-12-28a · not live — Sections are in the owner's order: Lot update, Jobwork, Production, Statements. Same order in the top bar, the phone bar and on the start page. The keys follow it: Alt+1 Lot update, Alt+2 Jobwork, Alt+3 Production, Alt+4 Statements.
+- v=2026-12-28a · live — Sections are in the owner's order: Lot update, Jobwork, Production, Statements. Same order in the top bar, the phone bar and on the start page. The keys follow it: Alt+1 Lot update, Alt+2 Jobwork, Alt+3 Production, Alt+4 Statements.
 
 ## 27 Dec 2026
 
