@@ -91,6 +91,18 @@ section("B. Edit, copy, delete, blouse and card counts (owner, 5 Dec 2026)");
     const back = Cards.ensureShape(old);
     check("No design note: not saved, not copied, old one dropped on load", [saved, copied, "cardNote" in back.designs["600"]], [false, false, false]);
   }
+  { // note typed in the design editor (owner, 28 Dec 2026)
+    const e = Cards.empty(), mk = (x) => ({ ...base, qty: Q, no: "610", rows: [{ p: "A", pa: "X" }], ...x }), of = (no) => Cards.get(e, no).remark;
+    Cards.saveDesign(e, null, mk({ remark: "  use   gold  zari " }));
+    Cards.saveDesign(e, "610", mk({})); const kept = of("610");
+    Cards.copyDesign(e, "610", "611");
+    Cards.saveDesign(e, "610", mk({ no: "612", remark: "use gold zari" }));
+    check("Design note: saved, kept when not sent, copied, moves with a new number", [kept, of("611"), of("612")], ["use gold zari", "use gold zari", "use gold zari"]);
+    check("Design note: loads back", Cards.ensureShape(JSON.parse(JSON.stringify(e))).designs["611"].remark, "use gold zari");
+    Cards.applyImport(e, { designs: { "611": { no: "611", rows: [] }, "613": { no: "613", rows: [] } }, stats: {} }, "MAIN.xlsx");
+    check("Design note: stays when MAIN.xlsx is loaded again", [of("611"), of("613")], ["use gold zari", undefined]);
+    Cards.saveDesign(e, "611", mk({ no: "611", remark: " " })); check("Design note: cleared", "remark" in Cards.get(e, "611"), false);
+  }
   const r = Cards.saveDesign(d, null, { blouse: "Patta", qty: { cp: "2", b: " 1 ", pallu: 6, skt: "10" }, no: " 500 ", bobbin: "white", rows: [{ p: " R1 ", c: "C1", pa: "", b: "" }, { p: "", c: "", pa: "", b: "" }, { p: "R2", c: "", pa: "P1", b: "" }] });
   check("Saved, trimmed, empty line dropped", [r.ok, r.design.no, r.design.bobbin, r.design.rows.length, r.design.blouse, r.design.qty], [true, "500", "WHITE", 2, "Patta", { cp: 2, b: 1, pallu: 6, skt: 10 }]);
   check("The card prints the design's own counts", Cards.legend(Cards.get(d, 500)), ["C-PALLU = 2", "BLOUSE = 1", "PALLU = 6", "SKT = 10"]);

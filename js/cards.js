@@ -188,6 +188,9 @@
     return hasB && !hasPa ? "Back" : "Patta";
   }
 
+  const MAX_REMARK = 160;
+  const remarkOf = (v) => clean(v).slice(0, MAX_REMARK);
+
   function ensureShape(d) {
     if (!d || typeof d !== "object") return empty();
     if (!d.designs || typeof d.designs !== "object") d.designs = {};
@@ -200,7 +203,9 @@
       x.rows = x.rows.map(rowOf);
       x.blouse = BLOUSES.includes(x.blouse) ? x.blouse : guessBlouse(x);
       x.qty = normQty(x.qty);
-      delete x.cardNote; // the card NOTE box is always empty, for writing by hand (owner, 26 Dec 2026): old design notes are dropped
+      delete x.cardNote; // old design notes, some filled in by mistake (owner, 26 Dec 2026): dropped
+      x.remark = remarkOf(x.remark); // the note typed in the design editor (owner, 28 Dec 2026), printed in the card NOTE box
+      if (!x.remark) delete x.remark;
     }
     d.v = 2;
     return d;
@@ -300,7 +305,9 @@
 
   /** Put the designs read from MAIN.xlsx into the saved data (replaces the design list). */
   function applyImport(d, parsed, fileName) {
+    const before = d.designs || {};
     d.designs = parsed.designs;
+    for (const [no, x] of Object.entries(d.designs)) if (before[no] && before[no].remark) x.remark = before[no].remark; // the Excel has no design note: keep the typed one
     d.importedAt = new Date().toISOString();
     d.importInfo = { file: fileName || "MAIN.xlsx", designs: parsed.stats.designs, threadRows: parsed.stats.threadRows };
     return d;
@@ -402,6 +409,8 @@
     const design = { no, bobbin: clean(input.bobbin).toUpperCase(), blouse, qty, rows };
     if (needleCount(design) > MAX_NEEDLES) return { ok: false, error: `A card has ${MAX_NEEDLES} needles at most. This design has ${needleCount(design)}.` };
     const prev = old ? d.designs[old] : null;
+    const remark = remarkOf(input.remark === undefined ? prev && prev.remark : input.remark);
+    if (remark) design.remark = remark;
     if (prev && prev.note && no === old) design.note = prev.note;
     if (old && old !== no) delete d.designs[old];
     d.designs[no] = design;
@@ -414,7 +423,7 @@
   function copyDesign(d, fromNo, newNo) {
     const src = get(d, fromNo);
     if (!src) return { ok: false, error: "Design not found." };
-    return saveDesign(d, null, { no: newNo, bobbin: src.bobbin, blouse: src.blouse, qty: { ...src.qty }, rows: src.rows.map((r) => ({ ...r })) });
+    return saveDesign(d, null, { no: newNo, bobbin: src.bobbin, blouse: src.blouse, qty: { ...src.qty }, rows: src.rows.map((r) => ({ ...r })), remark: src.remark });
   }
 
   /** Bobbin colours used so far (for the pick list), A to Z. */
@@ -483,7 +492,7 @@
 
   return {
     KEY, BLOUSES, BLOUSE_LABEL, COLS, AB_COLS, MAX_NEEDLES, MAX_QTY, QTY, DEFAULT_QTY, LEGEND, empty, ensureShape, load, save, normNo,
-    KINDS, FIXED, HEAD, MAX_SIDE_ROWS, DEFAULT_FIELDS, defaultLayout, checkLayout, normLayout, headFields, sideFields, noteField, cardRows,
+    KINDS, FIXED, HEAD, MAX_REMARK, MAX_SIDE_ROWS, DEFAULT_FIELDS, defaultLayout, checkLayout, normLayout, headFields, sideFields, noteField, cardRows,
     parseMain, applyImport, card, column, needleCount, checks, legend, normQty, qtyVal, guessBlouse,
     list, get, search, saveDesign, deleteDesign, copyDesign, bobbins, bobbinChoices, DEFAULT_BOBBINS, threads, rankThreads, summary, fmtDate,
   };

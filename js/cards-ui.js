@@ -96,7 +96,7 @@
     const side = sf.length ? `<div class="tk-side" style="--side-cols:${sf.length}"><table class="tc tc-side"><thead><tr>${sf.map((f) => `<th>${esc(f.label)}</th>`).join("")}</tr></thead><tbody>
       ${Array.from({ length: lay.sideRows }, (_, r) => `<tr>${sf.map((f) => `<td>${esc(((m.side || {})[f.id] || [])[r] || "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
     const nf = Cards.noteField(lay);
-    const note = nf ? `<div class="tk-note"><span class="tk-l">${esc(nf.label)}</span><span class="tk-nv">${esc(((m.vals || {})[nf.id] || "").trim())}</span></div>` : ""; // only what is typed in the Note box here; empty = written by hand (owner, 28 Dec 2026)
+    const note = nf ? `<div class="tk-note"><span class="tk-l">${esc(nf.label)}</span><span class="tk-nv">${esc(((m.vals || {})[nf.id] ?? (design && design.remark) ?? "").trim())}</span></div>` : ""; // the note typed for this card, else the design's note; empty = written by hand (owner, 28 Dec 2026)
     // Note box sits under the needles (starts at NO); the side table runs down to the card bottom (owner, 13 Dec 2026).
     // Side table runs the full card height on the LEFT; the head (D. No., PARTY …, blouse), counts, needles and
     // note sit to its right (owner, 17 Dec 2026).
@@ -255,7 +255,13 @@
   }
 
   let lastFill = "";
+  /** The Note box follows the design's note until something is typed in it for this card. */
+  function syncNote() {
+    const f = Cards.noteField(data.layout), i = f && $("#mkF_" + f.id), d = ui.no ? Cards.get(data, ui.no) : null;
+    if (i && ui.vals[f.id] === undefined) i.value = (d && d.remark) || "";
+  }
   function renderPreview() {
+    syncNote();
     const m = form();
     const box = $("#mkPreview");
     box.innerHTML = cardHTML(m);
@@ -493,12 +499,12 @@
   /** The editor keeps what is typed in ui.draft so switching the blouse never loses text. */
   function startDraft(d) {
     ui.draft = d
-      ? { no: d.no, bobbin: d.bobbin, blouse: d.blouse, qty: { ...d.qty }, rows: d.rows.map((r) => ({ ...r })) }
-      : { no: "", bobbin: "", blouse: null, qty: { ...Cards.DEFAULT_QTY }, rows: Array.from({ length: 12 }, () => ({ p: "", c: "", pa: "", b: "", fb: "", s1: "", s2: "", ao: "" })) }; // new design opens with 12 needle lines (owner, 13 Dec 2026); empty lines are dropped on save
+      ? { no: d.no, bobbin: d.bobbin, blouse: d.blouse, qty: { ...d.qty }, rows: d.rows.map((r) => ({ ...r })), remark: d.remark || "" }
+      : { no: "", bobbin: "", remark: "", blouse: null, qty: { ...Cards.DEFAULT_QTY }, rows: Array.from({ length: 12 }, () => ({ p: "", c: "", pa: "", b: "", fb: "", s1: "", s2: "", ao: "" })) }; // new design opens with 12 needle lines (owner, 13 Dec 2026); empty lines are dropped on save
     ui.draftStart = draftKey(ui.draft);
   }
   /** The editor's values as text, ignoring extra spaces, to compare with how they started. */
-  const draftKey = (f) => JSON.stringify({ no: String(f.no || "").trim(), bobbin: String(f.bobbin || "").trim(), blouse: f.blouse,
+  const draftKey = (f) => JSON.stringify({ no: String(f.no || "").trim(), bobbin: String(f.bobbin || "").trim(), remark: String(f.remark || "").trim(), blouse: f.blouse,
     qty: Object.fromEntries(Object.entries(f.qty).map(([k, v]) => [k, String(v ?? "").trim()])),
     rows: f.rows.map((r) => Cards.COLS.map((k) => String(r[k] || "").trim())) });
   /** True only when something in the editor was really changed (owner, 6 Dec 2026: no "leave?" question otherwise). */
@@ -513,6 +519,7 @@
     if (!ui.draft || !$("#edNo")) return;
     ui.draft.no = $("#edNo").value;
     ui.draft.bobbin = $("#edBob").value;
+    ui.draft.remark = $("#edRemark").value;
     for (const [k] of Cards.QTY) ui.draft.qty[k] = $(`#edQ_${k}`).value;
     $$("#edRows tr").forEach((tr, i) => { $$(".ed-in", tr).forEach((inp) => (ui.draft.rows[i][inp.dataset.k] = inp.value)); });
   }
@@ -555,6 +562,10 @@
             <button type="button" class="btn" id="edAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add needle</button>
             <p class="hint">Top to bottom. Each box: pick a thread used before, or type a new one. Leave a box empty if that part has fewer needles.</p>`
           : `<p class="hint dd-wait">Choose the blouse first.</p>`}
+        </fieldset>
+        <fieldset class="dd-step"><legend><span>${f.blouse === "Allover" ? 4 : 5}</span>Note</legend>
+          <div class="field"><label class="sr-only" for="edRemark">Note</label><input class="input" id="edRemark" maxlength="${Cards.MAX_REMARK}" autocomplete="off" value="${esc(f.remark)}" placeholder="Optional"></div>
+          <p class="hint">Printed in the NOTE box of every card of this design. Leave it empty to write by hand.</p>
         </fieldset>
         <div class="ed-actions">
           <button type="button" class="btn btn-primary" id="edSave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>${isNew ? "Add design" : "Save changes"}</button>

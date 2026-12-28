@@ -5,7 +5,9 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 28 Dec 2026
 
-- v=2026-12-28c · not live — Matching card has a Note box again (owner). What is typed there prints in the NOTE box of the card; left empty, the box prints empty for hand writing. Nothing fills it by itself, and choosing another design or New card clears it. Cards printed from Lot update still have an empty NOTE box.
+- v=2026-12-28d · not live — A design has a Note (last step of the design editor). It is saved with the design and prints in the NOTE box of every card of that design, also from Lot update. In Matching card it fills the Note box, where it can be changed for one card only. Copying a design copies it; loading MAIN.xlsx again keeps it.
+
+- v=2026-12-28c · not live — Matching card has a Note box again (owner). What is typed there prints in the NOTE box of the card; left empty, the box prints empty for hand writing. Nothing fills it by itself, and choosing another design or New card clears it. Cards printed from Lot update have an empty NOTE box (28d: unless the design has a note).
 
 - v=2026-12-28b · not live — Jobwork dates are DDMMYY everywhere: type 281226 (or 28, 2812, 28-12-26) and it shows as 28-12-26. Same in the Sheet cell, the bill window (it had the browser's month-first date box) and the party ledger.
 
