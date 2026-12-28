@@ -5,6 +5,8 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 28 Dec 2026
 
+- v=2026-12-28m · not live — The cream background is lighter everywhere, start page included (owner). Panels, total rows and lines are a little lighter with it.
+
 - v=2026-12-28l · not live — Outstanding uses quiet colours that suit the cream background (owner): black text on white and cream, thin borders, no plum, red or green blocks. Only the word Paid is green.
 
 - v=2026-12-28k · not live — Top bar order (owner): Lot update, Jobwork, Production, Statements, Outstanding, then the search icon.

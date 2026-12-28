@@ -468,6 +468,6 @@ Replaces "Start page (20 Dec 2026)" above.
 
 ## Cream background (28 Dec 2026, owner) replaces mint
 
-- Page `--ground` #ece4db (same as the start page), panels `--sheet` #faf7f2, table heads and totals `--head` #e3d8ca, lines `--rule` #d9cec1 / `--rule-strong` #ab9c8b, bold borders `--edge` #75685a. Where older notes here say mint, read cream.
+- Page `--ground` #f5f0e9 (same as the start page; made lighter the same day), panels `--sheet` #fcfaf7, table heads and totals `--head` #ece3d8, lines `--rule` #e0d7cb / `--rule-strong` #ab9c8b, bold borders `--edge` #75685a. Where older notes here say mint, read cream.
 - Green stays only where it means something: money in, delivered, saved.
 - Printed pages (`#printArea`, `.tk`, `.tc`) keep the old values, set at the end of styles.css.
