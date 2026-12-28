@@ -5,29 +5,29 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 28 Dec 2026
 
-- v=2026-12-28m · not live — The cream background is lighter everywhere, start page included (owner). Panels, total rows and lines are a little lighter with it.
+- v=2026-12-28m · live — The cream background is lighter everywhere, start page included (owner). Panels, total rows and lines are a little lighter with it.
 
-- v=2026-12-28l · not live — Outstanding uses quiet colours that suit the cream background (owner): black text on white and cream, thin borders, no plum, red or green blocks. Only the word Paid is green.
+- v=2026-12-28l · live — Outstanding uses quiet colours that suit the cream background (owner): black text on white and cream, thin borders, no plum, red or green blocks. Only the word Paid is green.
 
-- v=2026-12-28k · not live — Top bar order (owner): Lot update, Jobwork, Production, Statements, Outstanding, then the search icon.
+- v=2026-12-28k · live — Top bar order (owner): Lot update, Jobwork, Production, Statements, Outstanding, then the search icon.
 
-- v=2026-12-28j · not live — Outstanding is in the top bar, next to the search icon (owner): one click from any section. It asks for the Statements password as before. It also stays as a page inside Statements; on the phone it is only there.
+- v=2026-12-28j · live — Outstanding is in the top bar, next to the search icon (owner): one click from any section. It asks for the Statements password as before. It also stays as a page inside Statements; on the phone it is only there.
 
-- v=2026-12-28i · not live — Background of every section is the cream of the start page (owner; it was mint). Panels are pale cream, lines and borders warm brown. Tables stay white, section colours stay the same, printed pages are unchanged.
+- v=2026-12-28i · live — Background of every section is the cream of the start page (owner; it was mint). Panels are pale cream, lines and borders warm brown. Tables stay white, section colours stay the same, printed pages are unchanged.
 
-- v=2026-12-28h · not live — Search icon in the top bar, right after Statements (owner). It opens the same search as Ctrl+K. The phone keeps Search in its bottom bar.
+- v=2026-12-28h · live — Search icon in the top bar, right after Statements (owner). It opens the same search as Ctrl+K. The phone keeps Search in its bottom bar.
 
-- v=2026-12-28g · not live — Search suggests while typing: party names ("lacch" shows LACCHU FASHION) and design numbers ("lacch 28" shows its designs starting with 28). Names spelled differently are found too: laachu, lachu, lacchufashion, fashion lacchu. A line says so when the name is only similar. Numbers are never guessed.
+- v=2026-12-28g · live — Search suggests while typing: party names ("lacch" shows LACCHU FASHION) and design numbers ("lacch 28" shows its designs starting with 28). Names spelled differently are found too: laachu, lachu, lacchufashion, fashion lacchu. A line says so when the name is only similar. Numbers are never guessed.
 
-- v=2026-12-28f · not live — Search made simple (owner). One list, one row for each lot: party, design number, lot position (Waiting, On program with the khata, Part delivered, Delivered, returned) and, when delivered, the company and bill number. Search by party, design, party challan or bill number. When a lot has no delivery typed in Lot update, its bill is found in Jobwork by party and design. A click opens the lot. Removed from search: tabs, answer panel, jobworkers, job challans, thread colours, notes, statements and the "check this" lists.
+- v=2026-12-28f · live — Search made simple (owner). One list, one row for each lot: party, design number, lot position (Waiting, On program with the khata, Part delivered, Delivered, returned) and, when delivered, the company and bill number. Search by party, design, party challan or bill number. When a lot has no delivery typed in Lot update, its bill is found in Jobwork by party and design. A click opens the lot. Removed from search: tabs, answer panel, jobworkers, job challans, thread colours, notes, statements and the "check this" lists.
 
-- v=2026-12-28e · not live — Jobwork dashboard: the Purchase column is removed from the Parties table (owner). It was only shown there; the data, the Purchase total on top and the Sheet are unchanged.
+- v=2026-12-28e · live — Jobwork dashboard: the Purchase column is removed from the Parties table (owner). It was only shown there; the data, the Purchase total on top and the Sheet are unchanged.
 
-- v=2026-12-28d · not live — A design has a Note (last step of the design editor). It is saved with the design and prints in the NOTE box of every card of that design, also from Lot update. In Matching card it fills the Note box, where it can be changed for one card only. Copying a design copies it; loading MAIN.xlsx again keeps it.
+- v=2026-12-28d · live — A design has a Note (last step of the design editor). It is saved with the design and prints in the NOTE box of every card of that design, also from Lot update. In Matching card it fills the Note box, where it can be changed for one card only. Copying a design copies it; loading MAIN.xlsx again keeps it.
 
-- v=2026-12-28c · not live — Matching card has a Note box again (owner). What is typed there prints in the NOTE box of the card; left empty, the box prints empty for hand writing. Nothing fills it by itself, and choosing another design or New card clears it. Cards printed from Lot update have an empty NOTE box (28d: unless the design has a note).
+- v=2026-12-28c · live — Matching card has a Note box again (owner). What is typed there prints in the NOTE box of the card; left empty, the box prints empty for hand writing. Nothing fills it by itself, and choosing another design or New card clears it. Cards printed from Lot update have an empty NOTE box (28d: unless the design has a note).
 
-- v=2026-12-28b · not live — Jobwork dates are DDMMYY everywhere: type 281226 (or 28, 2812, 28-12-26) and it shows as 28-12-26. Same in the Sheet cell, the bill window (it had the browser's month-first date box) and the party ledger.
+- v=2026-12-28b · live — Jobwork dates are DDMMYY everywhere: type 281226 (or 28, 2812, 28-12-26) and it shows as 28-12-26. Same in the Sheet cell, the bill window (it had the browser's month-first date box) and the party ledger.
 
 - v=2026-12-28a · live — Sections are in the owner's order: Lot update, Jobwork, Production, Statements. Same order in the top bar, the phone bar and on the start page. The keys follow it: Alt+1 Lot update, Alt+2 Jobwork, Alt+3 Production, Alt+4 Statements.
 
