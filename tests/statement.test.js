@@ -103,6 +103,23 @@ check("Remove a line", [S.removeRow(d, r.row.id), d.rows.length], [true, 6]);
     S.unpay(u, b().key);
     check("Matched by itself only with a bill number; Undo stays undone", [n, was, S.matchExact(u, J, L), b().due], [1, 0, 0, 50000]);
   }
+  { // the mark in Jobwork (owner, 29 Dec 2026)
+    const m = S.empty(), at = (no, co = "SA") => S.billStatus(m, J, L)(L.find((l) => l.bill === no && l.co === co));
+    const pay = (amount, bill) => S.saveRow(m, { co: "SA", side: "dep", amount, party: "VRATI ART", bill, date: "2026-06-01" }).row.id;
+    check("Mark: pending before any payment", at("137"), "pending");
+    const id = pay(50000, "137"), t0 = JSON.stringify(m);
+    check("Mark: paid by a deposit that fits, both lines of the bill, another company's bill not", [L.filter((l) => l.bill === "137").map(S.billStatus(m, J, L)), at("135", "ST")], [["paid", "paid"], "pending"]);
+    check("Mark: only read, nothing written", JSON.stringify(m), t0);
+    S.matchExact(m, J, L); S.unpay(m, S.outstanding(m, J, L).bills.find((b) => b.no === "137" && b.co === "SA").key);
+    check("Mark: Undo in Outstanding makes it pending", at("137"), "pending");
+    const p2 = pay(10000, ""); S.setMatch(m, J, L, p2, [S.outstanding(m, J, L).bills.find((b) => b.no === "138").key], false);
+    check("Mark: part paid", at("138"), "part");
+    S.setHand(m, J, L, S.outstanding(m, J, L).bills.find((b) => b.no === "139").key, true);
+    check("Mark: marked paid by hand", at("139"), "paid");
+    check("Mark: a line without an amount has none", S.billStatus(m, J, L)({ co: "SA", month: "2026-06", date: "", party: "VRATI ART", bill: "999", eb: "", work: 0, rate: 0 }), "");
+    const q = S.empty(); for (const n of [1, 2]) S.saveRow(q, { co: "SA", side: "dep", amount: 40000, party: "VRATI ART", bill: "135", date: "2026-05-0" + n });
+    check("Two deposits for one bill: only the first is matched", [S.matchExact(q, J, L), Object.keys(q.pays).length], [1, 1]);
+  }
   // import again keeps ticks
   const e = S.empty(); S.applyBook(e, p, "SA", "a.xlsx");
   const id = e.rows.find((x) => x.amount === 500).id; line("137", 500, "2026-04-26", "VRATI ART", "SA");

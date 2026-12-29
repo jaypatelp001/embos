@@ -263,15 +263,18 @@
   // Names and numbers are only compared, nothing in Jobwork is changed.
   // ---------------------------------------------------------------------------
   const squash = (v) => up(v).replace(/[^A-Z0-9]/g, "");
-  const nameKey = (J, v) => squash(J.splitParty(v).party);
+  const seen = new Map(); // a name always gives the same key: worked out once
+  const nameKey = (J, v) => { if (!seen.has(v)) seen.set(v, squash(J.splitParty(v).party)); return seen.get(v); };
   const byAge = (a, b) => a.date.localeCompare(b.date) || (parseInt(a.no, 10) || 0) - (parseInt(b.no, 10) || 0) || a.key.localeCompare(b.key);
+  /** The bill a Jobwork line belongs to. */
+  const billKey = (J, l) => { const month = l.month || l.date.slice(0, 7); return [l.co, fyOf(month), J.billText(l) || "~" + month, nameKey(J, l.party)].join("|"); };
   /** Every bill: lines with the same company, year, number and party are one bill. Lines without a number: one per month. */
   function bills(d, J, lines) {
     const map = new Map();
     for (const l of lines) {
       const amount = J.saleAmt(l), month = l.month || l.date.slice(0, 7);
       if (!amount || !isMonth(month)) continue;
-      const no = J.billText(l), pk = nameKey(J, l.party), key = [l.co, fyOf(month), no || "~" + month, pk].join("|");
+      const no = J.billText(l), pk = nameKey(J, l.party), key = billKey(J, l);
       const b = map.get(key) || { key, co: l.co, no, party: l.party, pk, date: "", month, amount: 0, old: "" };
       b.amount = r2(b.amount + amount);
       if (l.date && (!b.date || l.date < b.date)) b.date = l.date;
@@ -345,11 +348,25 @@
   /** Tick every deposit whose party, bill number and amount all agree with open bills. One at a time, so no bill is paid twice. */
   function matchExact(d, J, lines, co) {
     let n = 0;
-    for (;;) {
-      const x = outstanding(d, J, lines).deps.find((y) => y.exact && !y.skip && !y.used && (!co || y.row.co === co));
-      if (!x || !setMatch(d, J, lines, x.row.id, x.suggest, false).bills) return n;
-      n++;
+    for (;;) { // each round ticks every deposit that fits; one whose bill was taken in this round is looked at again
+      const { bills: list, deps } = outstanding(d, J, lines), due = new Map(list.map((b) => [b.key, b.due])), taken = new Set();
+      for (const x of deps) {
+        if (!x.exact || x.skip || x.used || (co && x.row.co !== co) || x.suggest.some((k) => taken.has(k))) continue;
+        d.pays[x.row.id] = Object.fromEntries(x.suggest.map((k) => [k, [due.get(k), 0]]));
+        x.suggest.forEach((k) => taken.add(k)); n++;
+      }
+      if (!taken.size) return n;
     }
+  }
+  /**
+   * The payment mark of Jobwork (owner, 29 Dec 2026): statusOf(line) → "paid", "part", "pending", or "" for a line
+   * without an amount. The same answer as the Outstanding page; nothing is written, not even the deposits that fit.
+   */
+  function billStatus(d, J, lines) {
+    const copy = { ...d, pays: { ...d.pays } };
+    matchExact(copy, J, lines);
+    const by = new Map(outstanding(copy, J, lines).bills.map((b) => [b.key, b.due <= 0 ? "paid" : b.due < b.amount ? "part" : "pending"]));
+    return (l) => by.get(billKey(J, l)) || "";
   }
   /** Take back "paid" from a bill. A deposit that paid it is set aside, so it is not matched by itself again. */
   function unpay(d, key) {
@@ -384,5 +401,5 @@
   }
 
   return { KEY, COS, CO_NAME, empty, ensureShape, load, save, money, fmtMonth, fmtDate, fyOf, saveRow, removeRow, months, monthSheet, balance, setOpening, years, year,
-    sheetMonth, coFromText, parseBook, doubles, applyBook, bills, billsNamed, outstanding, setMatch, matchExact, setHand, unpay, saveOld, removeOld };
+    sheetMonth, coFromText, parseBook, doubles, applyBook, bills, billsNamed, outstanding, setMatch, matchExact, billStatus, setHand, unpay, saveOld, removeOld };
 });

@@ -134,6 +134,17 @@
     }
     return blocks;
   }
+  // Paid / Pending beside a bill number (owner, 29 Dec 2026): read from Outstanding every time, never typed or saved here.
+  const PAY = { paid: ["Paid", "Paid: see Outstanding"], part: ["Part paid", "A part of this bill is paid: see Outstanding"], pending: ["Pending", "Not paid yet: see Outstanding"] };
+  function payMarks(co) { // co = only this company (the Sheet), so typing in it stays quick
+    const S = window.Statement; // loads after this file
+    if (!S) return () => "";
+    const st = S.load(), mine = (x) => !co || x.co === co;
+    const of = S.billStatus({ ...st, rows: st.rows.filter(mine) }, J, data.lines.filter(mine));
+    return (l) => { const p = PAY[of(l)]; return p ? ` <i class="jb-pay ${of(l)}" title="${p[1]}">${p[0]}</i>` : ""; };
+  }
+  /** The bill column that holds the line's number: Bill No., else E.B.No. */
+  const noField = (l) => (l.bill || !l.eb ? "bill" : "eb");
   let sheetCols = [], sheetRows = [];
   function sheetCos() { return J.COS; }
   function sheetMonths(co) { return [...new Set(data.lines.filter((l) => l.co === co).map((l) => l.month).filter(Boolean))].sort().reverse(); }
@@ -153,8 +164,9 @@
     const mon = xlMonth(ui.sMonth);
     const head1 = `<tr><th class="jx-rn" rowspan="2"></th>${blocks.map((b, bi) => `${bi ? '<th class="gap" rowspan="2"></th>' : ""}<th colspan="${b.cols.length}" class="jx-bt jx-${b.kind}">${esc(b.title)} ${mon}</th>`).join("")}</tr>`;
     const head2 = `<tr>${sheetCols.map((c) => (c.gap ? "" : `<th class="${c.edit ? "" : "cp"}">${esc(c.label)}</th>`)).join("")}</tr>`;
+    const pay = payMarks(ui.sCo);
     const body = lines.map((l, r) => `<tr data-id="${esc(l.id)}"><th class="jx-rn">${r + 1}</th>${sheetCols.map((c, ci) => c.gap ? '<td class="gap"></td>'
-      : `<td data-r="${r}" data-c="${ci}" class="${[c.cls, c.edit ? "ed" : "cp", r === ui.cur.r && ci === ui.cur.c ? "cur" : "", typeof (c.block === "sale" ? l.amt : (costOf(l, c.block) || {}).amt) === "number" && c.cls.includes("amt") ? "typed" : ""].filter(Boolean).join(" ")}"${c.cls.includes("amt") && typeof (c.block === "sale" ? l.amt : (costOf(l, c.block) || {}).amt) === "number" ? ' title="Amount typed in the Excel (not Work × Rate)"' : ""}>${esc(c.get(l))}</td>`).join("")}</tr>`).join("");
+      : `<td data-r="${r}" data-c="${ci}" class="${[c.cls, c.edit ? "ed" : "cp", r === ui.cur.r && ci === ui.cur.c ? "cur" : "", typeof (c.block === "sale" ? l.amt : (costOf(l, c.block) || {}).amt) === "number" && c.cls.includes("amt") ? "typed" : ""].filter(Boolean).join(" ")}"${c.cls.includes("amt") && typeof (c.block === "sale" ? l.amt : (costOf(l, c.block) || {}).amt) === "number" ? ' title="Amount typed in the Excel (not Work × Rate)"' : ""}>${esc(c.get(l))}${c.block === "sale" && c.edit === noField(l) ? pay(l) : ""}</td>`).join("")}</tr>`).join("");
     const sums = sheetCols.map((c) => (c.gap ? '<td class="gap"></td>' : c.sum ? `<td class="num">${num(lines.reduce((n, l) => n + (Number(String(c.get(l)).replace(/,/g, "")) || 0), 0))}</td>` : "<td></td>")).join("");
     const t = J.totals(lines);
     box.innerHTML = `
@@ -346,11 +358,12 @@
     // Party ledger (owner, 25 Dec 2026: "select a party → what each of the 5 firms sold, with design number and all
     // columns, like a ledger"). One block per firm that billed the party, oldest bill first, firm total, grand total.
     const ledger = ui.yParty ? (() => {
+      const pay = payMarks();
       const blocks = J.COS.map((co) => ({ co, ls: s.lines.filter((l) => l.co === co) })).filter((b) => b.ls.length);
       const sum = (ls) => ls.reduce((a, l) => ({ work: a.work + l.work, plain: a.plain + l.plain, short: a.short + l.short, sale: a.sale + J.saleAmt(l) }), { work: 0, plain: 0, short: 0, sale: 0 });
       const zero = (n) => (n ? num(n) : '<span class="faint">–</span>');
       const row = (l) => `<tr class="jb-row" data-id="${esc(l.id)}" tabindex="0" title="Open this bill line">
-          <td class="jb-date">${esc(J.dmy(l.date)) || esc(J.fmtMonth(l.month))}</td><td>${esc(l.bill) || '<span class="faint">–</span>'}</td><td>${esc(l.eb) || '<span class="faint">–</span>'}</td>
+          <td class="jb-date">${esc(J.dmy(l.date)) || esc(J.fmtMonth(l.month))}</td><td>${esc(l.bill) || '<span class="faint">–</span>'}${noField(l) === "bill" ? pay(l) : ""}</td><td>${esc(l.eb) || '<span class="faint">–</span>'}${noField(l) === "eb" ? pay(l) : ""}</td>
           <td><b>${esc(l.dno)}</b></td><td class="jb-dim">${esc(l.product)}</td>
           <td class="n">${num(l.work)}</td><td class="n">${zero(l.plain)}</td><td class="n">${zero(l.short)}</td>
           <td class="n">${l.rateText ? esc(l.rateText) : num(l.rate)}</td><td class="n"><b>${rs(J.saleAmt(l))}</b>${typeof l.amt === "number" ? "<small>typed</small>" : ""}</td></tr>`;
