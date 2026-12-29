@@ -5,8 +5,8 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 29 Dec 2026
 
-- v=2026-12-29e · not live — Jobwork shows Paid, Part paid or Pending beside each bill number, in the Sheet and in a party's ledger (owner). It is read from Outstanding every time, so a deposit that fits, Mark paid and Undo show at once. Nothing is typed or saved in Jobwork, and no payment amounts are shown.
-- v=2026-12-29e · not live — Outstanding opens quickly with many deposits: matching 150 deposits took 13 seconds, now 0.2.
+- v=2026-12-29e · live — Jobwork shows Paid, Part paid or Pending beside each bill number, in the Sheet and in a party's ledger (owner). It is read from Outstanding every time, so a deposit that fits, Mark paid and Undo show at once. Nothing is typed or saved in Jobwork, and no payment amounts are shown.
+- v=2026-12-29e · live — Outstanding opens quickly with many deposits: matching 150 deposits took 13 seconds, now 0.2.
 
 - v=2026-12-29d · live — One backup file holds both firms (owner). Download backup saves Production of ST and SA together with lots, jobwork, statements, outstanding and thread cards, whichever firm is open; before, it had only the open firm. Restore brings everything back at once and says what is in the file first. Older one-firm files still work and leave the other firm as it is. A damaged file changes nothing. The Excel backup is still Production of the open firm, and its name says so.
 
