@@ -471,3 +471,9 @@ Replaces "Start page (20 Dec 2026)" above.
 - Page `--ground` #f5f0e9 (same as the start page; made lighter the same day), panels `--sheet` #fcfaf7, table heads and totals `--head` #ece3d8, lines `--rule` #e0d7cb / `--rule-strong` #ab9c8b, bold borders `--edge` #75685a. Where older notes here say mint, read cream.
 - Green stays only where it means something: money in, delivered, saved.
 - Printed pages (`#printArea`, `.tk`, `.tc`) keep the old values, set at the end of styles.css.
+
+## Soft top bar (29 Dec 2026, owner: "too much contrast and brightness") replaces the dark bar
+
+- Row 1 `--bar` #e9e0d4, text `--bar-ink` #4b4239. Row 2 `--strip`: 14% of the section colour in cream. Text and icons on it `--sect-ink`. All at least 6:1.
+- Open section and open page: 3px top line in the section colour. No amber edges, no dark or full-colour blocks in the bar.
+- Pale amber (#f3dfae) only for the search icon and the Waiting count.

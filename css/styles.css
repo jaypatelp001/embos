@@ -3953,3 +3953,59 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
   #page-cards.fill { position: relative; }
   #page-cards.fill .dd-acts { position: absolute; top: 0; right: 0; margin: 0; } /* beside the title: one row of controls */
 }
+
+/* =====================================================================================
+   Soft top bar (owner, 29 Dec 2026: "too much contrast and brightness, colours that suit the background").
+   Row 1 is a deeper cream, row 2 a pale tint of the section's colour. Text and icons carry the section colour;
+   no dark blocks, no bright amber edges.
+   ===================================================================================== */
+.app { --bar: #e9e0d4; --bar-ink: #4b4239; --strip: color-mix(in srgb, var(--sect-c, #1d3e8a) 14%, #f1e9de); --sect-ink: color-mix(in srgb, var(--sect-c, #1d3e8a) 88%, #000); }
+.app > .side, .app[data-sect] > .side { background-color: var(--strip); }
+.side .nav-link { color: var(--sect-ink); font-weight: 650; }
+.side .nav-link svg.ph, .side .nav-link:hover svg { color: var(--sect-ink); --ic2: var(--sect-c, #1d3e8a); --ic2-o: .22; }
+.side .nav-link:hover { background: rgba(255, 255, 255, .5); color: var(--sect-ink); }
+.side .nav-link.active, .side .nav-link.active:hover { font-weight: 700; box-shadow: inset 0 3px 0 var(--sect-c, #1d3e8a); }
+.side .nav-link:focus-visible { outline-color: var(--sect-c, #1d3e8a); }
+.side .nav-count, .side .nav-link.active .nav-count { background: color-mix(in srgb, var(--sect-c, #1d3e8a) 16%, #fff); color: var(--sect-ink); }
+.side .nav-count-warn, .side .nav-link.active .nav-count-warn { background: #f3dfae; color: #5a3f05; }
+.side .nav-thread { border-left-color: color-mix(in srgb, var(--sect-c, #1d3e8a) 30%, transparent); }
+.rail .rail-btn { color: var(--bar-ink); }
+.rail .rail-btn .ph { --ic2: #c58a1a; --ic2-o: .45; }
+@media (min-width: 821px) {
+  .side::before { background: var(--bar); }
+  .side .rail-btn { color: var(--bar-ink); }
+  .side .rail-btn:hover { background: rgba(75, 66, 57, .09); color: var(--ink); }
+  .side .rail-btn:focus-visible { outline-color: var(--ink); }
+  .side .rail-sects .rail-btn[aria-pressed="true"], .side .rail-sects .rail-btn[aria-pressed="true"]:hover,
+  .side .rail-sects .rail-due[aria-current="page"], .side .rail-sects .rail-due[aria-current="page"]:hover { background: var(--strip); color: var(--sect-ink); font-weight: 700; box-shadow: inset 0 3px 0 var(--sect-c, #1d3e8a); }
+  .side .rail-sects .rail-btn[aria-pressed="true"] .ph, .side .rail-sects .rail-due[aria-current="page"] .ph { --ic2: var(--sect-c, #1d3e8a); --ic2-o: .22; }
+  .side .rail-sects:has(.rail-due[aria-current="page"]) .rail-btn[aria-pressed="true"]:not(:hover) { background: none; color: var(--bar-ink); font-weight: 650; box-shadow: none; }
+  .side .rail-find { background: #f3dfae; }
+  .side .rail-find:hover { background: #efd48f; }
+  .side .rail-find:focus-visible { outline-color: var(--ink); }
+  .side .rail:has(#backupInfo.warn) .rail-backup::after { box-shadow: 0 0 0 2px var(--bar); }
+  .side .side-foot .input, .side .side-foot .btn-link, .side .firm-current { border-color: color-mix(in srgb, var(--sect-c, #1d3e8a) 28%, transparent); }
+  .app[data-sect] > .side > .side-status .sync-status { color: var(--sect-ink); }
+  .app[data-sect] > .side > .side-status .sync-dot { background: #c58a1a; }
+  .app[data-sect] > .side > .side-status .sync-status[data-kind="error"] { color: var(--danger); }
+}
+@media (max-width: 820px) {
+  .app > .side, .app[data-sect] > .side { background-color: var(--sheet); }
+  .side > .side-tabs { background: var(--strip); }
+  .rail { background: var(--bar); border-top: 1px solid var(--rule-strong); }
+  .rail .rail-btn[aria-pressed="true"] { background: var(--strip); color: var(--sect-ink); box-shadow: inset 0 3px 0 var(--sect-c, #1d3e8a); }
+  .rail .rail-btn[aria-pressed="true"] .ph { --ic2: var(--sect-c, #1d3e8a); --ic2-o: .22; }
+  .rail #railFind svg.ph { background: #f3dfae; }
+  .rail .rail-ind { display: none; }
+  .rail-foot { border-left-color: var(--rule); }
+}
+.side .nav-link.active svg.ph { --ic2: var(--sect-c, #1d3e8a); --ic2-o: .22; }
+/* backup menu on the same light paper */
+.rail .rail-pop { background: var(--sheet); color: var(--ink); border: 1px solid var(--rule-strong); box-shadow: 0 18px 36px -18px rgba(60, 48, 34, .45); }
+.rail .rail-pop-head b { color: var(--ink); } .rail .rail-pop-head, .rail .rail-pop-head span { color: var(--muted); }
+.rail .rail-pop .btn-link, .rail .rail-pop .btn-link svg { color: var(--ink); }
+.rail .rail-pop .btn-link:hover { background: rgba(75, 66, 57, .09); color: var(--ink); }
+.rail .rail-pop > *, .rail .rail-pop .side-actions { border-color: var(--rule); }
+.rail .rail-pop .backup-info { color: var(--muted); } .rail .rail-pop .backup-info.warn { color: var(--amber-ink); }
+.rail #railFind { color: var(--bar-ink); }
+.rail:has(#backupInfo.warn) .rail-backup::after { box-shadow: 0 0 0 2px var(--bar); }

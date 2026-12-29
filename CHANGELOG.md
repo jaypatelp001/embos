@@ -5,6 +5,8 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 29 Dec 2026
 
+- v=2026-12-29c · not live — Soft top bar (owner: too much contrast and brightness). The first row is a deeper cream instead of dark blue, the second row a pale tint of the section colour, with text and icons in the section colour. The open tab has a thin line in the section colour, no bright yellow edge. Search icon and counts are pale. Same on the phone bar and the Backup menu.
+
 - v=2026-12-29b · not live — Design dashboard has more room (owner: it looked cluttered). The list fills the window down to the bottom, text is bigger with more space between lines and designs, and there are four wide columns. The Front, Sleeve and Allover columns, nearly always empty, are gone from the mixed list: an Allover Blouse design writes them with their names in its own lines. With the filter Allover Blouse they are columns as before. New design and Load MAIN.xlsx are beside the title.
 
 - v=2026-12-29a · not live — New lot has a Rate column (owner). Old design of the party: the rate fills by itself, from the last Jobwork bill or an earlier lot, the newest one. New design: the box is empty and says "New: type the rate"; that rate is remembered for the next lot. A typed rate is never written over; emptying the box brings the known rate back. The lot window has a Rate box too. The register, Waiting and Delivery use the typed rate; a rate that came from Jobwork keeps following Jobwork.
