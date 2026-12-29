@@ -163,6 +163,7 @@
     if (location.hash.startsWith("#cards") && location.hash !== "#cards/" + ui.tab) history.replaceState(null, "", location.pathname + location.search + "#cards/" + ui.tab);
     $("#ctMake").hidden = ui.tab !== "make";
     $("#ctDash").hidden = ui.tab !== "dash";
+    $("#page-cards").classList.toggle("fill", ui.tab === "dash"); // the list fills the window (owner, 29 Dec 2026)
     if (ui.tab === "make") renderMake();
     if (ui.tab === "dash") renderDash();
   }
@@ -457,28 +458,34 @@
     const shown = dashRows();
     if (!shown.length) { box.innerHTML = `<div class="empty-state"><b>No design matches</b>Clear the search or choose All.</div>`; return; }
     // Front Blouse, Sleeve 1, Sleeve 2 columns show only when a shown design is Allover Blouse or has them (owner, 19 Dec 2026)
-    const abOn = shown.some((d) => d.blouse === "AlloverBlouse" || d.rows.some((r) => r.fb || r.s1 || r.s2 || r.ao));
-    const ex = abOn ? [["fb", "Front Blouse"], ["s1", "Sleeve 1"], ["s2", "Sleeve 2"], ["ao", "Allover"]] : [];
+    // Since 29 Dec 2026 (owner: "looks cluttered, expand") they are columns only when every shown design is Allover
+    // Blouse; in a mixed list those few designs write them, with their names, across the two blouse columns.
+    const abOnly = shown.every((d) => d.blouse === "AlloverBlouse");
+    const AB = [["fb", "Front"], ["b", "Back"], ["s1", "Sleeve 1"], ["s2", "Sleeve 2"], ["ao", "Allover"]];
+    const ex = abOnly ? [["fb", "Front Blouse"], ["s1", "Sleeve 1"], ["s2", "Sleeve 2"], ["ao", "Allover"]] : [];
+    const blouse = (r, d) => (d.blouse === "AlloverBlouse" && !abOnly
+      ? `<td class="ln ln-b dd-parts" colspan="2">${AB.filter(([k]) => r[k]).map(([k, l]) => `<span><small>${l}</small>${esc(r[k])}</span>`).join("")}</td>`
+      : (abOnly ? "" : cell(r.pa, "pa", d)) + cell(r.b, "b", d));
     const off = (k, d) => d.blouse === "Allover" ? k !== "p"
       : d.blouse === "AlloverBlouse" ? k === "pa"
       : (k === "pa" && d.blouse === "Back") || (k === "b" && d.blouse === "Patta") || ["fb", "s1", "s2", "ao"].includes(k);
     const cell = (v, k, d) => `<td class="ln ln-${k}${off(k, d) ? " off" : ""}">${v ? esc(v) : ""}</td>`;
     box.innerHTML = `<div class="dd-count">${shown.length === all.length ? `${plural(all.length, "design")}, ${plural(Cards.summary(data).needles, "needle")}` : `${shown.length} of ${all.length} designs`}<span class="hint">Click a design to change it, copy it or make its card.</span></div>
       <div class="dd-scroll"><table class="dd-table">
-        <colgroup><col class="dc-n"><col><col><col><col>${ex.map(() => "<col>").join("")}</colgroup>
-        <thead><tr><th>Needle</th><th class="ln ln-p">Pallu / SKT</th><th class="ln ln-c">C Pallu</th><th class="ln ln-pa">Patta Blouse</th><th class="ln ln-b">Back Blouse</th>${ex.map(([k, l]) => `<th class="ln ln-${k}">${l}</th>`).join("")}</tr></thead>
+        <colgroup><col class="dc-n"><col><col>${abOnly ? "" : "<col>"}<col>${ex.map(() => "<col>").join("")}</colgroup>
+        <thead><tr><th>Needle</th><th class="ln ln-p">Pallu / SKT</th><th class="ln ln-c">C Pallu</th>${abOnly ? "" : `<th class="ln ln-pa">Patta Blouse</th>`}<th class="ln ln-b">Back Blouse</th>${ex.map(([k, l]) => `<th class="ln ln-${k}">${l}</th>`).join("")}</tr></thead>
         ${shown.map((d) => {
           const ch = toCheck(d);
           const q = d.qty;
           return `<tbody class="dd-block${ui.sel === d.no ? " sel" : ""}" data-open="${esc(d.no)}">
-            <tr class="dd-band"><th colspan="${5 + ex.length}"><button type="button" class="dd-band-btn" data-open="${esc(d.no)}" aria-pressed="${ui.sel === d.no}">
+            <tr class="dd-band"><th colspan="${(abOnly ? 4 : 5) + ex.length}"><button type="button" class="dd-band-btn" data-open="${esc(d.no)}" aria-pressed="${ui.sel === d.no}">
               <span class="dd-no">${esc(d.no)}</span>
               <span class="dd-bl dd-bl-${d.blouse}">${BL[d.blouse]}</span>
               <span class="dd-bob">${d.bobbin ? `Bobbin <b>${esc(d.bobbin)}</b>` : '<span class="zero">No bobbin</span>'}</span>
               <span class="dd-q">C-PALLU <b>${q.cp}</b> BLOUSE <b>${esc(q.b)}</b> PALLU <b>${q.pallu}</b> SKT <b>${q.skt}</b></span>
               ${ch.length ? `<span class="ds-flag" title="${esc(ch.join(". "))}">${esc(shortCheck(ch[0]))}${ch.length > 1 ? ` +${ch.length - 1}` : ""}</span>` : ""}
             </button></th></tr>
-            ${d.rows.map((r, i) => `<tr><th>${i + 1}</th>${cell(r.p, "p", d)}${cell(r.c, "c", d)}${cell(r.pa, "pa", d)}${cell(r.b, "b", d)}${ex.map(([k]) => cell(r[k], k, d)).join("")}</tr>`).join("")}
+            ${d.rows.map((r, i) => `<tr><th>${i + 1}</th>${cell(r.p, "p", d)}${cell(r.c, "c", d)}${blouse(r, d)}${ex.map(([k]) => cell(r[k], k, d)).join("")}</tr>`).join("")}
           </tbody>`;
         }).join("")}
       </table></div>`;

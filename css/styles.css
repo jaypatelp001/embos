@@ -3923,3 +3923,33 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
 .ln-hint.bad { color: var(--danger); }
 @media (min-width: 821px) { .lt-lines .ln-rate { width: 170px; } .ln-hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 162px; } }
 @media (max-width: 820px) { .ln-hint:empty { display: none; } .lt-lines tbody th { padding-top: 0; } }
+
+/* ---------- Design dashboard with more room (owner, 29 Dec 2026): fills the window, four wide columns ---------- */
+.dd-count { padding: 14px 20px; font-size: 17px; }
+.dd-table thead th { padding: 13px 16px 14px; font-size: 15px; }
+.dd-table td, .dd-table tbody tr:not(.dd-band) th { padding: 11px 16px; line-height: 1.35; }
+.dd-table tbody tr:not(.dd-band) th { padding-inline: 8px; }
+.dd-grid:has(.dd-panel[hidden]) .dd-table td { font-size: 17px; }
+.dd-band-btn { gap: 6px 20px; padding: 16px 20px 14px; }
+.dd-block + .dd-block .dd-band th { border-top: 10px solid var(--ground); }
+.dd-no { font-size: 28px; min-width: 88px; }
+.dd-bl { border-radius: 99px; padding: 4px 12px; }
+.dd-block tr:last-child td, .dd-block tr:last-child th { border-bottom: 0; }
+.dd-parts span { display: inline-block; margin-right: 24px; }
+.dd-parts small { margin-right: 6px; font-size: 13px; font-weight: 500; color: var(--muted); }
+@media (min-width: 821px) and (min-height: 520px) {
+  .page.fill > #ctDash:not([hidden]) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .page.fill .dd-bar { flex: none; margin-bottom: 12px; }
+  .page.fill .dd-grid { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .page.fill .dd-sheet { min-height: 0; display: flex; flex-direction: column; }
+  .page.fill .dd-scroll { flex: 1; min-height: 0; max-height: none; }
+  .page.fill .dd-panel { position: relative; min-height: 0; max-height: none; } /* relative: hidden labels inside must not stretch the page */
+}
+/* list and editor one below the other: the page scrolls as before */
+@media (min-width: 821px) and (max-width: 1100px) and (min-height: 520px) {
+  .page.fill .dd-grid:has(.dd-panel:not([hidden])) { grid-template-rows: minmax(180px, 1fr) minmax(0, 1.4fr); }
+}
+@media (min-width: 821px) and (min-height: 520px) {
+  #page-cards.fill { position: relative; }
+  #page-cards.fill .dd-acts { position: absolute; top: 0; right: 0; margin: 0; } /* beside the title: one row of controls */
+}
