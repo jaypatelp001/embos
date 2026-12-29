@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#e9e0d4">
   <meta name="description" content="Embroidery production entry, machine sheets and operator bonus dashboard.">
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=2026-12-29c">
+  <link rel="stylesheet" href="css/styles.css?v=2026-12-29d">
 </head>
 <body>
   <!-- Icons: Phosphor duotone 2.1.1 (MIT, LICENSE-phosphor.txt), owner 26 Dec 2026. .ph2 = the second tone. -->
@@ -121,7 +121,7 @@
         <button type="button" class="rail-btn" id="railFind" title="Search a lot: party, design, challan or bill number (Ctrl+K)"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-magnifying-glass"/></svg><span>Search<i> design, party, challan or bill</i></span><kbd aria-hidden="true">Ctrl K</kbd></button>
         <button type="button" class="rail-btn rail-backup" id="railBackup" aria-expanded="false" aria-controls="backupPop" title="Backup"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-database"/></svg><span>Backup</span></button>
         <div class="rail-pop" id="backupPop" role="dialog" aria-label="Backup" hidden>
-          <div class="rail-pop-head"><b>Backup</b><span>Keep a copy of all data: production, lots, jobwork, statements and thread cards.</span></div>
+          <div class="rail-pop-head"><b>Backup</b><span>One file with everything: production of ST and SA, lots, jobwork, statements, outstanding and thread cards.</span></div>
 
           <div class="side-actions">
             <button type="button" class="btn-link" id="backupDownload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download backup</button>
@@ -1221,24 +1221,25 @@
     <div class="fs-body" id="fdList" aria-live="polite"></div>
   </dialog>
 
-  <script src="js/firm.js?v=2026-12-29c"></script>
+  <script src="js/firm.js?v=2026-12-29d"></script>
   <script src="js/vendor/xlsx.full.min.js"></script><!-- SheetJS 0.18.5 (Apache-2.0), kept locally so Excel export works offline -->
-  <script src="js/engine.js?v=2026-12-29c"></script>
-  <script src="js/store.js?v=2026-12-29c"></script>
-  <script src="js/seed-june-2026.js?v=2026-12-29c"></script>
-  <script src="js/export.js?v=2026-12-29c"></script>
-  <script src="js/import.js?v=2026-12-29c"></script>
-  <script src="js/sync.js?v=2026-12-29c"></script>
-  <script src="js/cards.js?v=2026-12-29c"></script>
-  <script src="js/cards-ui.js?v=2026-12-29c"></script>
-  <script src="js/lots.js?v=2026-12-29c"></script>
-  <script src="js/lots-ui.js?v=2026-12-29c"></script>
-  <script src="js/jobwork.js?v=2026-12-29c"></script>
-  <script src="js/jobwork-ui.js?v=2026-12-29c"></script>
-  <script src="js/statement.js?v=2026-12-29c"></script>
-  <script src="js/statement-ui.js?v=2026-12-29c"></script>
-  <script src="js/search.js?v=2026-12-29c"></script>
-  <script src="js/search-ui.js?v=2026-12-29c"></script>
-  <script src="js/app.js?v=2026-12-29c"></script>
+  <script src="js/engine.js?v=2026-12-29d"></script>
+  <script src="js/store.js?v=2026-12-29d"></script>
+  <script src="js/seed-june-2026.js?v=2026-12-29d"></script>
+  <script src="js/backup.js?v=2026-12-29d"></script>
+  <script src="js/export.js?v=2026-12-29d"></script>
+  <script src="js/import.js?v=2026-12-29d"></script>
+  <script src="js/sync.js?v=2026-12-29d"></script>
+  <script src="js/cards.js?v=2026-12-29d"></script>
+  <script src="js/cards-ui.js?v=2026-12-29d"></script>
+  <script src="js/lots.js?v=2026-12-29d"></script>
+  <script src="js/lots-ui.js?v=2026-12-29d"></script>
+  <script src="js/jobwork.js?v=2026-12-29d"></script>
+  <script src="js/jobwork-ui.js?v=2026-12-29d"></script>
+  <script src="js/statement.js?v=2026-12-29d"></script>
+  <script src="js/statement-ui.js?v=2026-12-29d"></script>
+  <script src="js/search.js?v=2026-12-29d"></script>
+  <script src="js/search-ui.js?v=2026-12-29d"></script>
+  <script src="js/app.js?v=2026-12-29d"></script>
 </body>
 </html>

@@ -2748,24 +2748,32 @@
     el.textContent = days <= 0 ? "Backup downloaded today" : `Last backup ${days} day${days === 1 ? "" : "s"} ago`;
     el.classList.toggle("warn", days >= 7);
   }
+  // One file holds both firms (owner, 29 Dec 2026). The firm that is not open is read from this browser (SA is always kept here, ST has a copy here).
+  const OTHER = Backup.FIRMS.find((f) => f !== Engine.FIRM);
+  function otherFirm() {
+    try { return JSON.parse(localStorage.getItem(Backup.KEYS[OTHER]) || "null"); } catch (e) { return null; }
+  }
+  const shiftsIn = (firms) => Backup.FIRMS.filter((f) => firms[f]).map((f) => `${window.EMBOS_FIRMS[f].short} ${inr(firms[f].entries.length)} shift${firms[f].entries.length === 1 ? "" : "s"}`).join(", ");
+  $("#excelBackup").lastChild.textContent = `Excel backup of ${FIRM.short} (all months)`; // Production of the open firm only
   $("#backupDownload").addEventListener("click", () => {
-    const data = { app: "EmbOS", format: 1, firm: Engine.FIRM, exportedAt: new Date().toISOString(),
-      data: { operators: state.operators, salary: state.salary ?? null, rateHistory: state.rateHistory, staff: state.staff, attendance: state.attendance, extraPay: state.extraPay, holidays: state.holidays, advances: state.advances, entries: state.entries },
+    const other = otherFirm();
+    const data = Backup.make(Engine.FIRM, state, other, {
       cards: window.CardsUI ? window.CardsUI.backupData() : undefined, // thread cards: one list for both firms
       lots: window.LotsUI ? window.LotsUI.backupData() : undefined, // lot update: one list for all 5 companies
       jobwork: window.JobsUI ? window.JobsUI.backupData() : undefined, // jobwork bills: one list for all 5 companies
-      statement: window.BankUI ? window.BankUI.backupData() : undefined }; // bank statements
+      statement: window.BankUI ? window.BankUI.backupData() : undefined }); // bank statements, with what is marked paid in Outstanding
     const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = SA ? `EmbOS_SA_backup_${isoToday()}.json` : `EmbOS_backup_${isoToday()}.json`;
+    link.download = `EmbOS_backup_${isoToday()}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     setTimeout(() => URL.revokeObjectURL(link.href), 4000);
     try { localStorage.setItem(BACKUP_KEY, String(Date.now())); } catch (e) { /* ignore */ }
     backupInfo();
-    toast(`Backup downloaded: ${state.entries.length} entries. Keep the file somewhere safe (pen drive, Google Drive).`);
+    const missing = Backup.FIRMS.filter((f) => !data.firms[f]).map((f) => window.EMBOS_FIRMS[f].short);
+    toast(`Backup downloaded: ${shiftsIn(data.firms)}, lots, jobwork, statements and thread cards.${missing.length ? ` ${missing[0]} has no Production data in this browser.` : ""} Keep the file somewhere safe.`);
   });
   // Excel backup (owner, 28 Nov 2026): every month's Excel report in one .zip, a folder per year.
   $("#excelBackup").addEventListener("click", async () => {
@@ -2801,28 +2809,20 @@
     if (!file) return;
     let b;
     try { b = JSON.parse(await file.text()); } catch (e) { return toast("That file is not an EmbOS backup.", true); }
-    const d = b && (b.app === "EmbOS" || b.app === "StitchSync") && b.data;
-    if (!d || !Array.isArray(d.entries) || !Array.isArray(d.operators)) return toast("That file is not an EmbOS backup.", true);
-    const bFirm = b.firm === "f2" ? "f2" : "f1"; // backups made before firms existed are Firm 1 (ST)
-    if (bFirm !== Engine.FIRM) return toast(`That backup belongs to ${(window.EMBOS_FIRMS || {})[bFirm] ? window.EMBOS_FIRMS[bFirm].name : "the other firm"}. Switch firm in the sidebar first, then restore it. Nothing was changed.`, true);
-    const slots = new Set();
-    for (const e of d.entries) {
-      if (!e || !Number.isInteger(e.machine) || !/^\d{4}-\d{2}-\d{2}$/.test(String(e.date)) || !["Day", "Night"].includes(e.shift) || !Array.isArray(e.ops)) return toast("The backup file is damaged (an entry is not complete). Nothing was changed.", true);
-      const k = `${e.machine}|${e.date}|${e.shift}`;
-      if (slots.has(k)) return toast("The backup file is damaged (the same shift appears twice). Nothing was changed.", true);
-      slots.add(k);
+    const file2 = Backup.read(b);
+    if (!file2.ok) return toast(file2.error, true);
+    const mine = file2.firms[Engine.FIRM], theirs = file2.firms[OTHER], name = (f) => window.EMBOS_FIRMS[f].name;
+    const when = file2.exportedAt ? new Date(file2.exportedAt).toLocaleString("en-IN") : "an unknown date";
+    const firms = file2.firms;
+    const stays = Backup.FIRMS.filter((f) => !firms[f]).map(name);
+    const also = [["lots", "lots"], ["jobwork", "jobwork"], ["statement", "statements"], ["cards", "thread cards"]].filter(([k]) => b[k]).map((x) => x[1]);
+    if (!confirm(`Replace the data${cloud() ? " for everyone (online database)" : " in this browser"} with the backup from ${when}?\n\nProduction: ${shiftsIn(firms)}.${also.length ? `\nAlso: ${also.join(", ")}.` : ""}${stays.length ? `\n\nProduction of ${stays.join(" and ")} is not in this file and stays as it is.` : ""}\n\nEverything entered after that backup will be removed.`)) return;
+    // The firm that is not open first: if this browser has no room for it, nothing has been changed yet.
+    if (theirs) {
+      try { localStorage.setItem(Backup.KEYS[OTHER], JSON.stringify(Backup.fill(otherFirm() || { month: M(), year: Y() }, theirs, Store.uid))); }
+      catch (e) { return toast("This browser has no room for the backup. Nothing was changed.", true); }
     }
-    const when = b.exportedAt ? new Date(b.exportedAt).toLocaleString("en-IN") : "an unknown date";
-    if (!confirm(`Replace ALL data${cloud() ? " for everyone (online database)" : " in this browser"} with the backup from ${when}?\n\n${d.entries.length} entries, ${d.operators.length} operators.\n\nEverything entered after that backup will be removed.`)) return;
-    state.entries = d.entries.map((e) => ({ ...e, id: e.id || Store.uid() }));
-    state.operators = d.operators.slice();
-    if (d.salary) state.salary = d.salary; else delete state.salary;
-    state.rateHistory = Array.isArray(d.rateHistory) ? d.rateHistory : [];
-    if (d.staff) state.staff = d.staff; else delete state.staff;
-    state.attendance = d.attendance || {};
-    state.extraPay = d.extraPay && typeof d.extraPay === "object" ? d.extraPay : {};
-    state.holidays = d.holidays && typeof d.holidays === "object" ? d.holidays : {};
-    state.advances = Array.isArray(d.advances) ? d.advances.filter((a) => a && a.op && /^\d{4}-\d{2}-\d{2}$/.test(String(a.date)) && a.amount > 0).map((a) => ({ ...a, id: a.id || Store.uid() })) : [];
+    if (mine) Backup.fill(state, mine, Store.uid);
     if (b.cards && b.cards.designs && window.CardsUI) window.CardsUI.restoreData(b.cards); // older backups have no thread cards: keep the current ones
     if (b.lots && Array.isArray(b.lots.lots) && window.LotsUI) window.LotsUI.restoreData(b.lots); // older backups have no lots: keep the current ones
     if (b.jobwork && Array.isArray(b.jobwork.lines) && window.JobsUI) window.JobsUI.restoreData(b.jobwork); // older backups have no jobwork: keep the current ones
@@ -2831,7 +2831,7 @@
     persist();
     form.resetAll(true);
     refreshAll();
-    toast(`Backup restored: ${state.entries.length} entries.${cloud() ? " Saving online…" : ""}`);
+    toast(`Backup restored: ${shiftsIn(firms)}${also.length ? `, ${also.join(", ")}` : ""}.${cloud() ? " Saving online…" : ""}`);
   });
 
   // ---------- Online status ----------
