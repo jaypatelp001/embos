@@ -32,7 +32,7 @@
     del: ["Delivery", "Lots on program to send back to the party, and lots already delivered."],
     sum: ["Month sheet", "Every lot of the month, the same columns as the Excel sheet. A lot shows in the month it went to the machine."],
   };
-  const blankLine = () => ({ dno: "", pcs: "", khata: "", prog: "", note: "" });
+  const blankLine = () => ({ dno: "", pcs: "", rate: "", typed: false, khata: "", prog: "", note: "" });
   const ui = {
     tab: "list",
     q: "", status: "all", month: "", khata: "", company: "", limit: 300,   // register filters
@@ -79,19 +79,29 @@
   const pcsText = (l) => (typeof l.pcs === "number" ? num(l.pcs) : `<span class="lt-pcs-text" title="Not added to the piece totals">${esc(l.pcs)}</span>`);
   // Rate and amount from the Jobwork books (owner, 25 Dec 2026): the party's last bill of this design. Read only:
   // change a rate in Jobwork (Sheet), not here. "—" = never billed, or the party name is not clear.
-  const jobRates = () => (window.Jobwork ? window.Jobwork.rateIndex(window.Jobwork.load()) : () => null);
+  // A design never billed takes the rate typed in Lot update for the same party and design (owner, 29 Dec 2026).
+  function jobRates(without) { // without = a lot whose own rate does not count
+    const J = window.Jobwork; // read here: jobwork.js loads after this file
+    const job = J ? J.rateIndex(J.load()) : () => null, typed = Lots.lotRates(without ? { lots: data.lots.filter((l) => l.id !== without) } : data, J ? J.partyKey : (v) => String(v).trim().toUpperCase());
+    const rf = (p, d, c) => { const r = rf.job(p, d, c); return r || (typed(p, d, c) ? { ...typed(p, d, c), lot: true } : null); };
+    rf.job = (p, d, c) => { const r = job(p, d, c); return r && { ...r, company: J.CO_NAME[r.co] || r.co }; };
+    /** The rate a new lot starts with: the newest of Jobwork and Lot update. */
+    rf.start = (p, d, c) => { const l = typed(p, d, c); return Lots.newerRate(rf.job(p, d, c), l && { ...l, lot: true }, c); };
+    return rf;
+  }
   const rsL = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
-  const rateOf = (rf, l) => { const t = Lots.typedRate(l); return t ? { ...t, typed: true } : rf(l.party, l.dno, l.company); }; // typed at delivery, else Jobwork
+  // typed at delivery, else typed for the lot, else Jobwork, else another lot of the same party and design
+  const rateOf = (rf, l) => { const t = Lots.typedRate(l); return t ? { ...t, typed: true } : l.rate > 0 ? { rate: l.rate, rates: [l.rate], own: true } : rf(l.party, l.dno, l.company); };
   const amtOf = (l, r) => (r ? Lots.amount(l, r.rate) : 0);
   function rateCell(r) {
-    if (!r) return '<span class="faint" title="No Jobwork bill of this party and design yet">—</span>';
+    if (!r) return '<span class="faint" title="No rate of this party and design yet. Type it in the lot.">—</span>';
     const more = r.rates.length > 1;
-    const tip = r.typed
+    const tip = r.own ? "Typed for this lot" : r.lot ? `From this party's lot of ${Lots.fmtShort(r.date)}${r.po ? `, challan ${r.po}` : ""}` : r.typed
       ? `Typed at delivery${r.bill ? ` · bill ${r.bill}` : ""} · ${Lots.fmtShort(r.date)}${more ? ` · rates used: ${r.rates.map(num).join(", ")}` : ""}`
       : `Last Jobwork bill: ${r.party} · ${r.co}${r.bill ? ` · bill ${r.bill}` : ""}${r.date ? ` · ${Lots.fmtShort(r.date)}` : ""}${more ? ` · rates used: ${r.rates.map(num).join(", ")}` : ""}`;
     return `<span title="${esc(tip)}">${rsL(r.rate)}</span>${more ? `<small title="${esc(tip)}">${r.rates.length} rates</small>` : ""}`;
   }
-  const rateIndexHit = (l) => rateOf(jobRates(), { ...l, deliveries: [] }); // the Jobwork bill, whatever was typed
+  const rateIndexHit = (l) => jobRates().job(l.party, l.dno, l.company); // the Jobwork bill, whatever was typed
   const amtCell = (l, r) => { const a = amtOf(l, r); return a ? rsL(a) : '<span class="faint">—</span>'; };
   const options = (list, sel, first) => (first ? `<option value="">${esc(first)}</option>` : "") + list.map((v) => `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(v)}</option>`).join("");
 
@@ -208,7 +218,7 @@
     }).join("");
     const pcs = list.reduce((n, l) => n + (Lots.status(l) === "closed" ? 0 : Lots.pcsNum(l)), 0);
     const amt = list.reduce((n, l) => n + (Lots.status(l) === "closed" ? 0 : amtOf(l, rateOf(rf, l))), 0);
-    t.innerHTML = `<thead><tr><th class="c-date">Date</th><th class="c-party">Party · company</th><th class="c-po">Party challan number</th><th class="c-dno">D. No.</th><th class="c-pcs">PCS</th><th class="c-rate" title="The rate typed at delivery, else the party's last Jobwork bill of this design">Rate</th><th class="c-amt">Amount</th><th class="c-khata">Khata</th><th class="c-prog">Program date</th><th class="c-status">Status</th><th class="c-note">Note</th></tr></thead>
+    t.innerHTML = `<thead><tr><th class="c-date">Date</th><th class="c-party">Party · company</th><th class="c-po">Party challan number</th><th class="c-dno">D. No.</th><th class="c-pcs">PCS</th><th class="c-rate" title="The rate typed for the lot or at delivery, else the party's last Jobwork bill of this design">Rate</th><th class="c-amt">Amount</th><th class="c-khata">Khata</th><th class="c-prog">Program date</th><th class="c-status">Status</th><th class="c-note">Note</th></tr></thead>
       <tbody>${rows}</tbody>
       <tfoot><tr><td colspan="4">${plural(list.length, "lot")}${list.length > shown.length ? ` · showing the newest ${num(shown.length)} <button type="button" class="quick-btn" data-lt-more>Show all</button>` : ""}</td><td class="c-pcs">${num(pcs)}</td><td class="c-rate"></td><td class="c-amt">${amt ? rsL(amt) : ""}</td><td colspan="4" class="faint">pieces and amount, closed lots left out</td></tr></tfoot>`;
   }
@@ -240,7 +250,7 @@
           <div class="lt-step-row"><h2 class="lt-step-title">Designs in this lot</h2><button type="button" class="quick-btn" id="nwCopyPcs">Same pieces on every line</button></div>
           <div class="lt-lines-wrap"><table class="lt-lines" id="nwLines"></table></div>
           <button type="button" class="btn btn-sm" id="nwAdd">${ICON.plus}Add design line</button>
-          <p class="hint">Leave <b>Khata</b> and <b>Program date</b> empty while the lot waits. Fill them later from <a href="#lots/wait">Waiting</a>. Enter: D. No. → PCS → next line.</p>
+          <p class="hint">Leave <b>Khata</b> and <b>Program date</b> empty while the lot waits. Fill them later from <a href="#lots/wait">Waiting</a>. <b>Rate</b> fills by itself when this party had the design before; type it for a new design. Enter: D. No. → PCS → next line (stops at Rate when it is new).</p>
         </div>
       </div>
       <div class="lt-step lt-step-last">
@@ -252,22 +262,57 @@
         </div>
       </div>
     </form>`;
+    ui.rates = jobRates();
     drawLines();
+  }
+
+  /** The known rate of a New lot line: a rate typed on a line above for the same design, else Jobwork / earlier lots. */
+  function lineRate(i) {
+    const x = ui.lines[i], dno = String(x.dno).trim().toUpperCase();
+    if (!dno || !ui.head.party.trim()) return null;
+    const above = ui.lines.slice(0, i).reverse().find((y) => y.typed && String(y.dno).trim().toUpperCase() === dno && Lots.parseLotRate(y.rate));
+    return above ? { rate: Lots.parseLotRate(above.rate), rates: [], lot: true, here: true } : ui.rates.start(ui.head.party, dno, ui.head.company || ui.head.lotIn);
+  }
+  /** The small line under a Rate box: where the rate comes from, or that the design is new for this party. */
+  function rateHint(x, r) {
+    if (!String(x.dno).trim()) return ["", ""];
+    if (!ui.head.party.trim()) return ["", "Type the party first"];
+    const from = r && (r.here ? "Same as above" : r.lot ? `Lot of ${Lots.fmtShort(r.date)}` : `Jobwork${r.bill ? ` bill ${r.bill}` : ""}`);
+    if (!x.typed || !String(x.rate).trim()) return r ? ["known", from] : ["new", "New: type the rate"];
+    const v = Lots.parseLotRate(x.rate);
+    if (v === null) return ["bad", "Type a number like 850"];
+    return r ? (r.rate === v ? ["known", from] : ["changed", `Was ${rsL(r.rate)}`]) : ["known", "New rate"];
+  }
+  /** Fill the Rate boxes. A rate typed by hand is never written over. */
+  function fillRates() {
+    ui.lines.forEach((x, i) => {
+      const tr = $(`#nwLines tr[data-i="${i}"]`), r = lineRate(i);
+      if (!tr) return;
+      const box = $('[data-k="rate"]', tr);
+      if (x.typed && !String(x.rate).trim() && box !== document.activeElement) x.typed = false; // emptied: back to the known rate
+      if (!x.typed) x.rate = r ? String(r.rate) : "";
+      x.known = r;
+      const tip = $(".ln-hint", tr), [cls, text] = rateHint(x, r);
+      if (box !== document.activeElement && box.value !== x.rate) box.value = x.rate;
+      box.classList.toggle("auto", !x.typed && !!r);
+      tip.className = "ln-hint " + cls; tip.textContent = text;
+    });
   }
 
   function drawLines(focus) {
     const t = $("#nwLines");
-    t.innerHTML = `<thead><tr><th class="ln-n">#</th><th>D. No.</th><th class="ln-pcs">PCS</th><th>Khata</th><th class="ln-date">Program date</th><th>Note</th><th class="ln-x"><span class="sr-only">Remove</span></th></tr></thead>
+    t.innerHTML = `<thead><tr><th class="ln-n">#</th><th>D. No.</th><th class="ln-pcs">PCS</th><th class="ln-rate">Rate</th><th>Khata</th><th class="ln-date">Program date</th><th>Note</th><th class="ln-x"><span class="sr-only">Remove</span></th></tr></thead>
       <tbody>${ui.lines.map((x, i) => `<tr data-i="${i}">
         <th class="ln-n">${i + 1}</th>
         <td><input class="input" data-k="dno" value="${esc(x.dno)}" aria-label="Line ${i + 1} design number"></td>
         <td class="ln-pcs"><input class="input" data-k="pcs" inputmode="numeric" value="${esc(x.pcs)}" aria-label="Line ${i + 1} pieces"></td>
+        <td class="ln-rate"><input class="input" data-k="rate" inputmode="decimal" value="${esc(x.rate)}" placeholder="Rate" aria-label="Line ${i + 1} rate" aria-describedby="nwRt${i}"><small class="ln-hint" id="nwRt${i}"></small></td>
         <td><input class="input" data-k="khata" list="ltKhatas" value="${esc(x.khata)}" aria-label="Line ${i + 1} khata" placeholder="later"></td>
         <td class="ln-date"><input class="input" type="date" data-k="prog" value="${esc(x.prog)}" aria-label="Line ${i + 1} program date"></td>
         <td><input class="input" data-k="note" value="${esc(x.note)}" aria-label="Line ${i + 1} note"></td>
         <td class="ln-x"><button type="button" class="icon-btn" data-rm="${i}" aria-label="Remove line ${i + 1}"${ui.lines.length === 1 ? " disabled" : ""}>${ICON.x}</button></td>
       </tr>`).join("")}</tbody>`;
-    newTotal();
+    fillRates(); newTotal();
     if (focus) { const el = $(`#nwLines tr[data-i="${focus[0]}"] [data-k="${focus[1]}"]`); if (el) el.focus(); }
   }
   function readNew() {
@@ -276,11 +321,12 @@
     $$("#nwLines tbody tr").forEach((tr) => { const i = Number(tr.dataset.i); $$("[data-k]", tr).forEach((inp) => (ui.lines[i][inp.dataset.k] = inp.value)); });
   }
   function newTotal() {
-    const used = ui.lines.filter((x) => [x.dno, x.pcs, x.khata, x.prog, x.note].some((v) => String(v).trim()));
+    const used = ui.lines.filter((x) => [x.dno, x.pcs, x.rate, x.khata, x.prog, x.note].some((v) => String(v).trim()));
+    const worth = used.reduce((n, x) => n + (/^\d+$/.test(String(x.pcs).trim()) ? Number(x.pcs) * (Lots.parseLotRate(x.rate) || 0) : 0), 0);
     const pcs = used.reduce((n, x) => n + (/^\d+$/.test(String(x.pcs).trim()) ? Number(x.pcs) : 0), 0);
     const now = used.filter((x) => x.prog).length;
     $("#nwTotal").innerHTML = used.length
-      ? `<b>${plural(used.length, "design")}</b> · <b>${num(pcs)} pcs</b>${now ? ` · ${num(now)} to program now, ${num(used.length - now)} waiting` : " · all waiting for program"}`
+      ? `<b>${plural(used.length, "design")}</b> · <b>${num(pcs)} pcs</b>${worth ? ` · <b>${rsL(worth)}</b>` : ""}${now ? ` · ${num(now)} to program now, ${num(used.length - now)} waiting` : " · all waiting for program"}`
       : "Type at least one design line.";
     $("#nwSave").textContent = used.length > 1 ? `Save ${used.length} lots` : "Save lot";
   }
@@ -288,7 +334,9 @@
     readNew();
     const err = $("#nwErr");
     $$("#ltNewForm .invalid").forEach((x) => x.classList.remove("invalid"));
-    const res = Lots.addLots(data, ui.head, ui.lines);
+    fillRates();
+    // A rate that came from Jobwork is not copied into the lot: it keeps following the Jobwork books, as in the register.
+    const res = Lots.addLots(data, ui.head, ui.lines.map((x) => ({ ...x, rate: x.typed || (x.known && x.known.lot) ? x.rate : "" })));
     if (!res.ok) {
       err.hidden = false;
       const lineNo = res.line >= 0 ? res.line : -1;
@@ -662,6 +710,7 @@
           <label class="field"><span class="field-label">Party challan number</span><input class="input" id="edPo" value="${esc(l.po)}"></label>
           <label class="field"><span class="field-label">D. No.</span><input class="input" id="edDno" value="${esc(l.dno)}"></label>
           <label class="field"><span class="field-label">PCS</span><input class="input" id="edPcs" value="${esc(l.pcs)}"></label>
+          <label class="field"><span class="field-label">Rate</span><input class="input" id="edRate" inputmode="decimal" value="${l.rate || ""}" placeholder="–"></label>
           <label class="field"><span class="field-label">Lot in company</span><select class="input" id="edLotIn">${options(cos, l.lotIn, "Choose…")}</select></label>
           <label class="field"><span class="field-label">Company doing the work</span><select class="input" id="edCompany">${options(cos, l.company, "Choose…")}</select></label>
           <label class="field lt-f-wide"><span class="field-label">Note</span><textarea class="input" id="edNote" rows="2">${esc(l.note)}</textarea></label>
@@ -677,6 +726,7 @@
         <button type="submit" class="btn btn-primary" id="edSave">Save</button>
       </div>`;
     ui.tc = { open: false, draft: blankDraft(), party: null };
+    edRateHint();
     drawTc();
     const dlg = $("#ltDlg");
     if (!dlg.open) dlg.showModal();
@@ -692,6 +742,12 @@
   const BLOUSE_TXT = { Patta: "Patta Blouse", Back: "Back Blouse", Allover: "Allover", AlloverBlouse: "Allover Blouse" };
   const blankDraft = () => ({ bobbin: "", blouse: "", qty: Cards ? { ...Cards.DEFAULT_QTY } : {}, rows: Array.from({ length: TC_ROWS }, () => ({ p: "", c: "", pa: "", b: "", fb: "", s1: "", s2: "", ao: "" })) });
   /** The lot as typed in the dialog right now (for the card's PARTY, Piece, Date, NOTE). */
+  /** Empty Rate box in the lot window: shows the rate used instead (Jobwork, else another lot). */
+  function edRateHint() {
+    const box = $("#edRate"); if (!box) return;
+    const r = jobRates(ui.edit)($("#edParty").value, $("#edDno").value, $("#edCompany").value);
+    box.placeholder = r ? `${num(r.rate)} (${r.lot ? "earlier lot" : "Jobwork"})` : "–";
+  }
   const lotFromForm = () => ({ party: $("#edParty").value.trim().toUpperCase(), po: $("#edPo").value.trim(), khata: $("#edKhata").value.trim().toUpperCase(), pcs: $("#edPcs").value.trim(), prog: $("#edProg").value, note: $("#edNote").value.trim(), dno: $("#edDno").value.trim() });
   const tcLanes = (blouse) => blouse === "Allover" ? [["p", "Pallu / SKT"]]
     : blouse === "AlloverBlouse" ? [["p", "Pallu / SKT"], ["c", "C Pallu"]].concat(Cards.AB_COLS) // owner, 19 Dec 2026
@@ -811,7 +867,7 @@
   }
   function saveEdit() {
     const done = ($("#ltDlgForm [data-done][aria-checked='true']") || {}).dataset?.done || "";
-    const patch = { date: $("#edDate").value, party: $("#edParty").value, po: $("#edPo").value, dno: $("#edDno").value, pcs: $("#edPcs").value,
+    const patch = { date: $("#edDate").value, party: $("#edParty").value, po: $("#edPo").value, dno: $("#edDno").value, pcs: $("#edPcs").value, rate: $("#edRate").value,
       lotIn: $("#edLotIn").value, company: $("#edCompany").value, khata: $("#edKhata").value, prog: $("#edProg").value, note: $("#edNote").value, done };
     // No khata typed: the program date is cleared and the lot stays waiting, so the other changes still save
     // (owner, 26 Dec 2026: the Program button fills today's date, and Save used to stop on the empty khata).
@@ -834,7 +890,7 @@
     const res = Lots.updateLot(data, ui.edit, patch);
     if (!res.ok) {
       err.hidden = false; err.textContent = res.error;
-      const el = $({ date: "#edDate", party: "#edParty", po: "#edPo", dno: "#edDno", pcs: "#edPcs", lotIn: "#edLotIn", company: "#edCompany", khata: "#edKhata", prog: "#edProg", note: "#edNote" }[res.field] || "#edParty");
+      const el = $({ date: "#edDate", party: "#edParty", po: "#edPo", dno: "#edDno", pcs: "#edPcs", rate: "#edRate", lotIn: "#edLotIn", company: "#edCompany", khata: "#edKhata", prog: "#edProg", note: "#edNote" }[res.field] || "#edParty");
       if (el) el.focus();
       return;
     }
@@ -979,13 +1035,23 @@
     let qTimer;
     page.addEventListener("input", (e) => {
       if (e.target.id === "ltQ") { clearTimeout(qTimer); qTimer = setTimeout(() => { ui.q = e.target.value; ui.limit = 300; $("#ltClear").hidden = !(ui.q || ui.month || ui.khata || ui.company || ui.status !== "all"); drawList(); }, 120); }
-      if (e.target.closest("#ltNewForm")) { readNew(); newTotal(); if (e.target.id === "nwLotIn" && !ui.companyTouched) { $("#nwCompany").value = e.target.value; ui.head.company = e.target.value; } }
+      if (e.target.closest("#ltNewForm")) {
+        const inp = e.target;
+        if (inp.dataset.k === "rate") ui.lines[Number(inp.closest("tr").dataset.i)].typed = true;
+        readNew();
+        if (inp.id === "nwLotIn" && !ui.companyTouched) { $("#nwCompany").value = inp.value; ui.head.company = inp.value; }
+        fillRates(); newTotal();
+      }
     });
     page.addEventListener("change", (e) => {
       const id = e.target.id;
       if (id === "ltMonth" || id === "ltKhata" || id === "ltCompany") { ui[{ ltMonth: "month", ltKhata: "khata", ltCompany: "company" }[id]] = e.target.value; ui.limit = 300; renderList(); }
       if (id === "nwCompany") ui.companyTouched = !!e.target.value;
       if (id === "nwLotIn" && !ui.companyTouched) { $("#nwCompany").value = e.target.value; ui.head.company = e.target.value; }
+      if (e.target.closest("#ltNewForm")) {
+        readNew();
+        setTimeout(() => { if ($("#ltNewForm")) { fillRates(); newTotal(); } }, 0); // after the focus has moved: an emptied Rate box gets the known rate back
+      }
       if (e.target.dataset.pick) { e.target.checked ? ui.pick.add(e.target.dataset.pick) : ui.pick.delete(e.target.dataset.pick); pickInfo(); }
       if (id === "wtAll") { $$("[data-pick]").forEach((b) => { b.checked = e.target.checked; e.target.checked ? ui.pick.add(b.dataset.pick) : ui.pick.delete(b.dataset.pick); }); pickInfo(); }
       if (id === "wtKhata") ui.bulkKhata = e.target.value;
@@ -1041,7 +1107,11 @@
         const tr = inp.closest("tr"), i = Number(tr.dataset.i), k = inp.dataset.k;
         const go = (j, col = k) => { readNew(); if (j >= ui.lines.length) { ui.lines.push(blankLine()); drawLines([j, col]); } else if (j >= 0) { const el = $(`#nwLines tr[data-i="${j}"] [data-k="${col}"]`); if (el) el.focus(); } };
         // Enter: D.No → PCS on the same line; from PCS (or any later box) to the next line's D.No.
-        if (e.key === "Enter") { e.preventDefault(); if (k === "dno") { const p = $('[data-k="pcs"]', tr); if (p) p.focus(); } else go(i + 1, "dno"); return; }
+        if (e.key === "Enter") { e.preventDefault(); 
+          if (k === "dno") { const p = $('[data-k="pcs"]', tr); if (p) p.focus(); }
+          else if (k === "pcs" && ui.lines[i].dno.trim() && !String(ui.lines[i].rate).trim()) $('[data-k="rate"]', tr).focus(); // new design: ask its rate
+          else go(i + 1, "dno");
+          return; }
         if (e.key === "ArrowDown" && inp.type !== "date") { e.preventDefault(); go(i + 1); return; }
         if (e.key === "ArrowUp" && inp.type !== "date") { e.preventDefault(); go(i - 1); return; }
         return;
@@ -1103,7 +1173,7 @@
     $("#ltDlgForm").addEventListener("submit", (e) => { e.preventDefault(); saveEdit(); });
     // D. No. changed in the dialog: look the design up again (keeps what was typed for a new one)
     let dnoTimer;
-    $("#ltDlgForm").addEventListener("input", (e) => { if (e.target.id === "tcParty" && ui.tc) ui.tc.party = e.target.value; if (e.target.id === "edDno") { clearTimeout(dnoTimer); dnoTimer = setTimeout(() => { readTc(); drawTc(); }, 250); } });
+    $("#ltDlgForm").addEventListener("input", (e) => { if (e.target.id === "tcParty" && ui.tc) ui.tc.party = e.target.value; if (["edDno", "edParty", "edCompany"].includes(e.target.id)) edRateHint(); if (e.target.id === "edDno") { clearTimeout(dnoTimer); dnoTimer = setTimeout(() => { readTc(); drawTc(); }, 250); } });
     // Enter in a thread box moves down the column instead of saving the lot
     $("#ltDlgForm").addEventListener("keydown", (e) => {
       if (e.key === "Enter" && e.target.id === "tcParty") { e.preventDefault(); return; }

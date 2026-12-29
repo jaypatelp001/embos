@@ -223,6 +223,39 @@ section("F. Delivery: part deliveries, then delivered (owner, 17 Dec 2026)");
   check("Rate saved and loaded", Lots.load(mem).lots.find((l) => l.id === a).deliveries.map((x) => x.rate ?? 0), [0, 375, 400]);
 }
 
+section("G. Rate of a lot (owner, 29 Dec 2026): typed for a new design, known for an old one");
+{
+  const J = require("../js/jobwork.js");
+  const d = Lots.empty(), head = { date: "2026-12-10", party: "Romshay", lotIn: "SHIV TRENDS", company: "MAA CHEHAR", po: "1" };
+  const jw = J.empty(), bill = (co, party, dno, rate, date) => J.saveLine(jw, { co, party, dno, rate, date, bill: "1", product: "SAREE", work: 10, costs: [] });
+  bill("MC", "ROMSHAY FABRICS", "2888", 450, "2026-11-05");
+  const job = (p, n, c) => { const r = J.rateIndex(jw)(p, n, c); return r && { ...r, company: J.CO_NAME[r.co] }; };
+  const typed = (p, n, c) => Lots.lotRates(d, J.partyKey)(p, n, c), start = (p, n, c = "MAA CHEHAR") => { const r = Lots.newerRate(job(p, n, c), typed(p, n, c), c); return r && r.rate; };
+  check("Old design: the Jobwork rate, for either spelling of the party", [start("ROMSHAY", "2888"), start("romshay fabrics", "2888")], [450, 450]);
+  check("New design: nothing known", [start("ROMSHAY", "3001"), start("VRATI ART", "2888"), start("", "2888"), start("ROMSHAY", "")], [null, null, null, null]);
+  const r = Lots.addLots(d, head, [{ dno: "3001", pcs: 50, rate: "500" }, { dno: "2888", pcs: 40, rate: "" }, { dno: "3002", pcs: 10, rate: "350+25" }, { rate: "" }]);
+  const L = (i) => Lots.get(d, r.ids[i]);
+  check("Typed rate saved, parts added up, no rate = no field", [r.ok, L(0).rate, "rate" in L(1), L(2).rate, r.ids.length], [true, 500, false, 375, 3]);
+  check("New design is known the next time, other parties not", [start("ROMSHAY FABRICS", "3001"), start("RATNARAJ", "3001")], [500, null]);
+  check("Bad rate refused with its line", (({ ok, field, line }) => [ok, field, line])(Lots.addLots(d, head, [{ dno: "1", pcs: 5 }, { dno: "2", pcs: 5, rate: "abc" }])), [false, "rate", 1]);
+  check("A rate without pieces is not skipped silently", Lots.addLots(d, head, [{ rate: "90" }]).field, "pcs");
+  Lots.addLots(d, { ...head, date: "2026-12-12" }, [{ dno: "2888", pcs: 5, rate: 480 }]);
+  check("Rate typed after the last bill is the newest", start("ROMSHAY", "2888"), 480);
+  bill("MC", "ROMSHAY FABRICS", "2888", 470, "2026-12-20");
+  check("A newer Jobwork bill wins again", start("ROMSHAY", "2888"), 470);
+  bill("ST", "ROMSHAY FABRICS", "3001", 999, "2026-12-25");
+  check("The lot's own company goes before another company's newer rate", [start("ROMSHAY", "3001"), start("ROMSHAY", "3001", "SHIV TRENDS")], [500, 999]);
+  const id = r.ids[0];
+  check("Change the rate", [Lots.updateLot(d, id, { rate: "520" }).ok, Lots.get(d, id).rate], [true, 520]);
+  check("Other changes keep it", [Lots.updateLot(d, id, { pcs: 55 }).ok, Lots.get(d, id).rate], [true, 520]);
+  const mem = { v: {}, getItem(k) { return this.v[k] ?? null; }, setItem(k, x) { this.v[k] = x; } };
+  Lots.save(d, mem);
+  check("Saved and loaded, none stays none", [Lots.get(Lots.load(mem), id).rate, "rate" in Lots.get(Lots.load(mem), r.ids[1])], [520, false]);
+  check("Emptied: no rate", [Lots.updateLot(d, id, { rate: "" }).ok, "rate" in Lots.get(d, id)], [true, false]);
+  Lots.updateLot(d, id, { khata: "GOPAL", prog: "2026-12-11" }); Lots.addDelivery(d, id, { date: "2026-12-15", work: 5, rate: 530 });
+  check("A rate typed at delivery is known too", typed("ROMSHAY", "3001", "MAA CHEHAR").rate, 530);
+}
+
 let fails = 0, total = 0;
 for (const s of sections) {
   total += s.pass + s.fail; fails += s.fail;

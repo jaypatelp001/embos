@@ -8,6 +8,8 @@
  *   khata — who does the work: ST, SA (own machines) or an outside khata (GOPAL, KHODAL, …)
  *   prog  — PROGRAM DATE: day the lot goes to the machine for production (was "GIVEN DATE" in the Excel).
  *           The record ends there (owner: no finish / challan step).
+ *   rate  — the rate typed for this lot when it came in or later (owner, 29 Dec 2026); absent = no rate typed, then the
+ *           rate of the party's last Jobwork bill of the design is shown.
  *   done  — "" | "return" (LOT RETURN) | "clear" (ALL CLEAR): the lot is closed without a program.
  *   deliveries — [{ id, date, bill, work, plain, short, note, last, rate?, product? }] (owner, 17 Dec 2026): the pieces sent back to
  *           the party, often in parts. A delivery line is the same thing as one bill line of the Jobwork books.
@@ -80,7 +82,7 @@
     out.lots = out.lots.filter((l) => l && typeof l === "object").map((l) => ({
       id: String(l.id || ""), date: isIso(l.date) ? l.date : "", party: up(l.party), lotIn: company(l.lotIn), company: company(l.company),
       po: up(l.po), dno: up(l.dno), pcs: pcsValue(l.pcs), khata: khata(l.khata), prog: isIso(l.prog) ? l.prog : "",
-      note: clean(l.note).slice(0, MAX_NOTE), done: DONE[l.done] ? l.done : "",
+      note: clean(l.note).slice(0, MAX_NOTE), done: DONE[l.done] ? l.done : "", ...rateField(l.rate),
       deliveries: (Array.isArray(l.deliveries) ? l.deliveries : []).filter((x) => x && isIso(x.date)).map((x, i) => ({
         id: String(x.id || "D" + (i + 1)), date: x.date, bill: up(x.bill).slice(0, MAX_TEXT),
         work: wholePcs(x.work), plain: wholePcs(x.plain), short: wholePcs(x.short), note: clean(x.note).slice(0, MAX_NOTE), last: !!x.last, ...rateField(x.rate), ...(clean(x.product) ? { product: up(x.product).slice(0, MAX_TEXT) } : {}),
@@ -128,6 +130,9 @@
     if (lot.prog && !isIso(lot.prog)) return fail("prog", "Program date is not a real date.");
     if (lot.prog && !lot.khata) return fail("khata", "Type the khata that runs the program, or clear the program date.");
     if (lot.note.length > MAX_NOTE) return fail("note", `Note is too long (${MAX_NOTE} letters at most).`);
+    const rate = parseLotRate(src.rate);
+    if (rate === null) return fail("rate", "Rate: a number like 850, or leave it empty.");
+    if (rate) lot.rate = rate;
     return { ok: true, lot };
   }
 
@@ -136,7 +141,7 @@
    * Empty lines are skipped. Returns { ok, ids } or { ok:false, field, error, line }.
    */
   function addLots(d, head, lines) {
-    const used = (lines || []).map((x, i) => ({ x, i })).filter(({ x }) => [x.dno, x.pcs, x.khata, x.prog, x.note].some((v) => clean(v) !== ""));
+    const used = (lines || []).map((x, i) => ({ x, i })).filter(({ x }) => [x.dno, x.pcs, x.rate, x.khata, x.prog, x.note].some((v) => clean(v) !== ""));
     if (!used.length) return fail("pcs", "Add at least one design line with its pieces.", 0);
     if (used.length > MAX_LINES) return fail("pcs", `One lot can have ${MAX_LINES} design lines at most.`, 0);
     const made = [];
@@ -162,6 +167,7 @@
     if (typeof r.lot.pcs === "number" && r.lot.pcs < sent) return fail("pcs", `${sent} pcs are already delivered: pieces cannot be less.`);
     if (typeof l.pcs === "number" && typeof r.lot.pcs === "number" && sent >= l.pcs && r.lot.pcs > sent) for (const x of dels(l)) x.last = false;
     Object.assign(l, r.lot);
+    if (!r.lot.rate) delete l.rate; // emptied: back to the known rate
     return { ok: true, lot: l };
   }
 
@@ -246,6 +252,34 @@
     if (!hit.length) return null;
     const last = hit[hit.length - 1];
     return { rate: last.rate, date: last.date, bill: last.bill, rates: [...new Set(hit.map((x) => x.rate))].sort((a, b) => a - b) };
+  }
+  /**
+   * Rates typed in Lot update, by party and design (owner, 29 Dec 2026): of the lot itself or at a delivery. The next
+   * lot of the same party and design starts with the newest one; the company that does the work is preferred.
+   * keyOf(party) = one key for every spelling of a party (Jobwork.partyKey).
+   * lotRates(d, keyOf) → (party, dno, company) → { rate, date, company, po, rates } or null.
+   */
+  function lotRates(d, keyOf) {
+    const by = new Map(), seq = (l) => Number(String(l.id).slice(1)) || 0;
+    for (const l of d.lots) {
+      if (!l.dno) continue;
+      const add = (rate, date) => { if (!(rate > 0)) return; const k = keyOf(l.party) + "|" + up(l.dno); if (!by.has(k)) by.set(k, []); by.get(k).push({ rate, date: date || "", company: l.company, po: l.po, seq: seq(l) }); };
+      add(l.rate, l.date);
+      for (const x of dels(l)) add(x.rate, x.date);
+    }
+    return (party, dno, co) => {
+      const all = up(party) && up(dno) ? by.get(keyOf(party) + "|" + up(dno)) : null;
+      if (!all) return null;
+      const mine = all.filter((x) => x.company === company(co)), last = (mine.length ? mine : all).slice().sort((a, b) => b.date.localeCompare(a.date) || b.seq - a.seq)[0];
+      return { rate: last.rate, date: last.date, company: last.company, po: last.po, rates: [...new Set(all.map((x) => x.rate))].sort((a, b) => a - b) };
+    };
+  }
+  /** Of a Jobwork rate and a Lot update rate: the one of the lot's own company, else the newer one. Either may be null. */
+  function newerRate(job, lot, co) {
+    if (!job || !lot) return job || lot || null;
+    const c = company(co), a = company(job.company) === c, b = company(lot.company) === c;
+    if (a !== b) return a ? job : lot;
+    return (lot.date || "") >= (job.date || "") ? lot : job;
   }
   /** Lot amount: each delivery at its own rate, everything else at `rate`. With one rate this is pieces × rate. */
   function amount(l, rate) {
@@ -542,7 +576,7 @@
 
   return {
     KEY, COMPANIES, DONE, STATUS, MAX_LINES, empty, ensureShape, load, save, checkLot, addLots, get, updateLot, setProgram, removeLot,
-    status, deliveredPcs, leftPcs, isDelivered, addDelivery, updateDelivery, removeDelivery, typedRate, amount, deliveryLists, monthOf, daysWaited, pcsNum, sortLots, filter, summary, monthSummary, months, names,
+    status, deliveredPcs, leftPcs, isDelivered, addDelivery, updateDelivery, removeDelivery, typedRate, lotRates, newerRate, parseLotRate, amount, deliveryLists, monthOf, daysWaited, pcsNum, sortLots, filter, summary, monthSummary, months, names,
     sheetList, parseWorkbook, importLots, toIso, fmtDate, fmtShort, fmtMonth, exportRows, isIso,
     fyOf, fyMonths, fyList, monthSheet, cardVals,
   };

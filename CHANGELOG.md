@@ -3,6 +3,10 @@
 Every change, newest first, in plain words. One line per change.
 Each entry says the date, the version (the `v=` tag in index.html) and whether it is live.
 
+## 29 Dec 2026
+
+- v=2026-12-29a · not live — New lot has a Rate column (owner). Old design of the party: the rate fills by itself, from the last Jobwork bill or an earlier lot, the newest one. New design: the box is empty and says "New: type the rate"; that rate is remembered for the next lot. A typed rate is never written over; emptying the box brings the known rate back. The lot window has a Rate box too. The register, Waiting and Delivery use the typed rate; a rate that came from Jobwork keeps following Jobwork.
+
 ## 28 Dec 2026
 
 - v=2026-12-28p · live — Outstanding shows the unpaid bill numbers on each party line, without opening it (owner).
