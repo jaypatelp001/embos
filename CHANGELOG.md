@@ -3,6 +3,10 @@
 Every change, newest first, in plain words. One line per change.
 Each entry says the date, the version (the `v=` tag in index.html) and whether it is live.
 
+## 30 Dec 2026
+
+- v=2026-12-30a · not live — Upaad has its own tab in Production, next to Staff & Rates (owner). The Upaad button on the Dashboard is gone, and the start page lists Upaad too. The page itself works as before.
+
 ## 29 Dec 2026
 
 - v=2026-12-29e · live — Jobwork shows Paid, Part paid or Pending beside each bill number, in the Sheet and in a party's ledger (owner). It is read from Outstanding every time, so a deposit that fits, Mark paid and Undo show at once. Nothing is typed or saved in Jobwork, and no payment amounts are shown.
