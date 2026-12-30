@@ -1,5 +1,5 @@
 /* EmbOS — Search (owner, 26 Dec 2026; one simple list since 28 Dec 2026: "party name, design number, lot position,
-   and if delivered the company with the bill number"). Opens from the start page, the phone's bottom bar and Ctrl+K.
+   and if delivered the company with the bill number"). Opens from the start page, the top bar box, the phone's bottom bar and Ctrl+K.
    Logic is in search.js; this file draws it. It never changes data. */
 (function () {
   "use strict";
@@ -10,6 +10,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const num = (n) => Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
   const PAGE = 50;
+  const boxes = ["pickQ", "topQ"].map((id) => document.getElementById(id)).filter(Boolean); // start page, top bar
   let ix = null, found = [], limit = PAGE, timer;
 
   const load = () => { ix = S.build({ lots: Lots.load(), jobwork: J.load() }); };
@@ -52,7 +53,7 @@
     if (!dlg.open) dlg.showModal();
     const i = $("#fdQ"); i.focus(); i.setSelectionRange(i.value.length, i.value.length);
   }
-  function close() { clearTimeout(timer); if (dlg.open) dlg.close(); const pq = document.getElementById("pickQ"); if (pq) pq.value = ""; }
+  function close() { clearTimeout(timer); if (dlg.open) dlg.close(); for (const b of boxes) b.value = ""; }
   /** Leave the search and open the lot (or the bill, when there is no lot). */
   function go(r) {
     close();
@@ -86,14 +87,15 @@
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) { e.preventDefault(); open(); }
   });
-  for (const id of ["topFind", "railFind"]) { const b = document.getElementById(id); if (b) b.addEventListener("click", () => open()); } // top bar, phone bottom bar
+  const rf = document.getElementById("railFind"); // phone bottom bar
+  if (rf) rf.addEventListener("click", () => open());
 
-  // Start page box: the first letter opens the search with it; examples come from this browser's data.
-  const pq = document.getElementById("pickQ"), tries = document.getElementById("pickTry");
-  if (pq) {
+  // Start page box and top bar box: the first letter opens the search with it.
+  for (const pq of boxes) {
     pq.addEventListener("input", () => { if (pq.value.trim()) open(pq.value); });
     pq.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); open(pq.value); } });
   }
+  const tries = document.getElementById("pickTry"); // examples come from this browser's data
   if (tries) tries.addEventListener("click", (e) => { const b = e.target.closest("[data-try]"); if (b) open(b.dataset.try); });
   function startExamples() {
     if (!tries) return;
