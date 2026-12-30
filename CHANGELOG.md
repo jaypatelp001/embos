@@ -5,6 +5,8 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 30 Dec 2026
 
+- v=2026-12-30d · not live — SA Dashboard: the machine boxes show salary + bonus, not only bonus (owner). Hold the mouse on a box to see the two parts. At the right: Basic, Total bonus and a new Total. The bottom row and the machine bars are salary + bonus too. Paid holidays and paid leave belong to no machine, so they are only on the Salary page. Display only: no pay changes, and ST is as before.
+
 - v=2026-12-30c · not live — The top bar has a search box instead of the search icon (owner), the same as on the start page: type a party, design, challan or bill number and the results open. The phone keeps its Search button in the bottom bar.
 
 - v=2026-12-30b · not live — The printed Matching card is exactly half of A4 (owner). Every card is the same size, 198 × 136.5 mm, with 6 mm free on all four sides of the half sheet; before, the height changed from design to design and the space was uneven.

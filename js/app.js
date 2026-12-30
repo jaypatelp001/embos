@@ -1467,6 +1467,12 @@
     $("#flFrom").max = $("#flTo").max = Store.isoDate(y, m, Store.daysInMonth(y, m));
 
     syncFilterBar();
+    if (SA) {
+      $("#dashOpsTitle").textContent = "Operator salary + bonus by machine";
+      $("#dashOpsHint").textContent = "Darker box = more salary + bonus on that machine. Click a name to see every shift.";
+      $("#dashBarsTitle").textContent = "Salary + bonus by machine";
+      $("#dashBarsHint").textContent = "Longest bar = machine that paid the most";
+    }
     const { rows, kpi, byMachine } = Store.dashboard(state, y, m, ui.filters);
     const machines = ui.filters.machine ? [Number(ui.filters.machine)] : Engine.MACHINES;
 
@@ -1502,44 +1508,46 @@
       const dayWord = (n) => `${n} day${n === 1 ? "" : "s"}`;
       // One box per machine: bonus large, days under it; blank when the operator did not work there.
       // The box colour deepens with the bonus earned there, so each person's main machine stands out.
-      // SA (owner, 5 Dec 2026): machine boxes and Total bonus = bonus only; the basic inside the shift pay has its own column.
+      // SA (owner, 30 Dec 2026): a machine box = salary + bonus, the whole shift pay earned there. The columns at the
+      // right split it: Basic (the salary inside the shift pay), Total bonus (bonus only) and Total (both).
+      // Paid holidays and paid leave belong to no machine: they are on the Salary page only.
       const SA = Engine.IS_SA;
-      const mBonus = (p) => p.bonus - (SA ? p.basic : 0);
-      const opBonus = (r) => machines.reduce((s, k) => s + mBonus(r.per[k]), 0);
+      const opPay = (r) => machines.reduce((s, k) => s + r.per[k].bonus, 0); // SA: salary + bonus. ST: the bonus, as always
       const opBasic = (r) => machines.reduce((s, k) => s + r.per[k].basic, 0);
-      const topCell = Math.max(1, ...shown.flatMap((r) => machines.map((k) => mBonus(r.per[k]))));
-      const topOp = Math.max(1, ...shown.map(opBonus));
+      const topCell = Math.max(1, ...shown.flatMap((r) => machines.map((k) => r.per[k].bonus)));
+      const topOp = Math.max(1, ...shown.map(opPay));
+      const split = (pay, basic) => (SA ? ` title="Salary ${rupee(basic)} + Bonus ${rupee(pay - basic)}"` : "");
       const heat = (b) => Math.round(7 + 30 * Math.sqrt(Math.max(0, b) / topCell));
-      const cell = (days, bonus, k) => days
-        ? `<td class="mc on" style="--route:var(--m${k});--heat:${heat(bonus)}%"><b>${rupee(bonus)}</b><small>${dayWord(days)}</small></td>`
+      const cell = ({ days, bonus, basic }, k) => days
+        ? `<td class="mc on"${split(bonus, basic)} style="--route:var(--m${k});--heat:${heat(bonus)}%"><b>${rupee(bonus)}</b><small>${dayWord(days)}</small></td>`
         : `<td class="mc" aria-label="Did not work on M-${k}"></td>`;
       // Order (owner, 3 Dec 2026): name left, machines, then Total bonus and Days last on the right.
       // Main machine column removed (owner, 5 Dec 2026, both firms).
       const head = `<tr><th class="name sortable" data-sort="name">Operator${arrow("name")}</th>
         ${machines.map((k) => `<th class="mcol route" style="--route:var(--m${k})">M-${k}</th>`).join("")}
-        ${SA ? `<th class="tot sortable" data-sort="shiftSalary" title="Basic salary inside the shift pay">Basic${arrow("shiftSalary")}</th>` : ""}
-        <th class="tot sortable" data-sort="${SA ? "bonusOnly" : "bonus"}" title="Bonus on the machines shown">Total bonus${arrow(SA ? "bonusOnly" : "bonus")}</th>
+        ${SA ? `<th class="tot part sortable" data-sort="shiftSalary" title="Basic salary inside the shift pay">Basic${arrow("shiftSalary")}</th>
+        <th class="tot part sortable" data-sort="bonusOnly" title="Bonus only, on the machines shown">Total bonus${arrow("bonusOnly")}</th>` : ""}
+        <th class="tot sortable" data-sort="bonus" title="${SA ? "Basic + bonus on the machines shown. Paid holidays and paid leave are on the Salary page." : "Bonus on the machines shown"}">${SA ? "Total" : "Total bonus"}${arrow("bonus")}</th>
         <th class="tot td-days sortable" data-sort="presentDays" title="Different dates worked: a date on two machines, or Day and Night, counts once">Days${arrow("presentDays")}</th></tr>`;
       const body = sorted.map((r) => {
-        const bonus = opBonus(r);
+        const pay = opPay(r), basic = opBasic(r);
         return `<tr><td class="name"><button type="button" data-op="${esc(r.operator)}">${esc(r.operator)}</button></td>
-          ${machines.map((k) => cell(r.per[k].days, mBonus(r.per[k]), k)).join("")}
-          ${SA ? `<td class="tot tot-basic">${rupee(opBasic(r))}</td>` : ""}<td class="tot"><span class="tot-amt">${rupee(bonus)}</span><span class="tot-bar" aria-hidden="true"><i style="width:${Math.round((bonus / topOp) * 100)}%"></i></span></td><td class="tot td-days">${r.presentDays}</td></tr>`;
+          ${machines.map((k) => cell(r.per[k], k)).join("")}
+          ${SA ? `<td class="tot part tot-basic">${rupee(basic)}</td><td class="tot part tot-basic">${rupee(pay - basic)}</td>` : ""}<td class="tot"><span class="tot-amt">${rupee(pay)}</span><span class="tot-bar" aria-hidden="true"><i style="width:${Math.round((pay / topOp) * 100)}%"></i></span></td><td class="tot td-days">${r.presentDays}</td></tr>`;
       }).join("");
       const sum = (fn) => shown.reduce((s, r) => s + fn(r), 0);
       const foot = `<tr><td class="name">All ${shown.length} operators</td>
-        ${machines.map((k) => { const d = sum((r) => r.per[k].days); return `<td class="mc"><b>${rupee(sum((r) => mBonus(r.per[k])))}</b><small>${dayWord(d)}</small></td>`; }).join("")}
-        ${SA ? `<td class="tot">${rupee(sum(opBasic))}</td>` : ""}<td class="tot">${rupee(sum(opBonus))}</td><td class="tot td-days">${sum((r) => r.presentDays)}</td></tr>`;
+        ${machines.map((k) => { const d = sum((r) => r.per[k].days), pay = sum((r) => r.per[k].bonus); return `<td class="mc"${split(pay, sum((r) => r.per[k].basic))}><b>${rupee(pay)}</b><small>${dayWord(d)}</small></td>`; }).join("")}
+        ${SA ? `<td class="tot part">${rupee(sum(opBasic))}</td><td class="tot part">${rupee(sum(opPay) - sum(opBasic))}</td>` : ""}<td class="tot">${rupee(sum(opPay))}</td><td class="tot td-days">${sum((r) => r.presentDays)}</td></tr>`;
       $("#dashTable").innerHTML = `<table class="dash"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table>`;
     }
 
-    const barBonus = (k) => byMachine[k].bonus - (Engine.IS_SA ? byMachine[k].basic : 0); // SA: bonus only
-    const max = Math.max(1, ...Engine.MACHINES.map(barBonus));
+    const max = Math.max(1, ...Engine.MACHINES.map((k) => byMachine[k].bonus)); // SA: salary + bonus, like the boxes (owner, 30 Dec 2026)
     $("#machineBars").innerHTML = Engine.MACHINES.map((k, i) => {
-      const v = barBonus(k), pct = (v / max) * 100, sh = byMachine[k].shifts;
+      const v = byMachine[k].bonus, pct = (v / max) * 100, sh = byMachine[k].shifts;
       return `<div class="bar-row" style="--route:var(--m${k})"><span class="bl">M-${k}</span>
         <div class="bar-track" title="${sh} shifts · ${inr(byMachine[k].stitch)} stitches"><div class="bar-fill" style="width:${pct}%;--i:${i}"></div></div>
-        <span class="bar-val">${rupee(v)}<small>${sh} shift${sh === 1 ? "" : "s"}${Engine.IS_SA && byMachine[k].basic ? ` · basic ${rupee(byMachine[k].basic)}` : ""}</small></span></div>`;
+        <span class="bar-val">${rupee(v)}<small>${sh} shift${sh === 1 ? "" : "s"}${Engine.IS_SA ? `<br>Salary ${rupee(byMachine[k].basic)}<br>Bonus ${rupee(v - byMachine[k].basic)}` : ""}</small></span></div>`;
     }).join("");
   }
 

@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#e9e0d4">
   <meta name="description" content="Embroidery production entry, machine sheets and operator bonus dashboard.">
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=2026-12-30c">
+  <link rel="stylesheet" href="css/styles.css?v=2026-12-30d">
 </head>
 <body>
   <!-- Icons: Phosphor duotone 2.1.1 (MIT, LICENSE-phosphor.txt), owner 26 Dec 2026. .ph2 = the second tone. -->
@@ -564,16 +564,16 @@
         <div class="dash-grid">
           <div class="card dash-ops">
             <div class="card-head">
-              <h2>Operator bonus by machine</h2>
-              <span class="card-hint">Darker box = more bonus on that machine. Click a name to see every shift.</span>
+              <h2 id="dashOpsTitle">Operator bonus by machine</h2>
+              <span class="card-hint" id="dashOpsHint">Darker box = more bonus on that machine. Click a name to see every shift.</span>
             </div>
             <div class="table-scroll" id="dashTable"></div>
           </div>
           <div class="kpis" id="kpis"></div>
           <div class="card dash-machines">
             <div class="card-head">
-              <h2>Bonus by machine</h2>
-              <span class="card-hint">Longest bar = machine that paid the most bonus</span>
+              <h2 id="dashBarsTitle">Bonus by machine</h2>
+              <span class="card-hint" id="dashBarsHint">Longest bar = machine that paid the most bonus</span>
             </div>
             <div class="bars" id="machineBars"></div>
           </div>
@@ -1225,25 +1225,25 @@
     <div class="fs-body" id="fdList" aria-live="polite"></div>
   </dialog>
 
-  <script src="js/firm.js?v=2026-12-30c"></script>
+  <script src="js/firm.js?v=2026-12-30d"></script>
   <script src="js/vendor/xlsx.full.min.js"></script><!-- SheetJS 0.18.5 (Apache-2.0), kept locally so Excel export works offline -->
-  <script src="js/engine.js?v=2026-12-30c"></script>
-  <script src="js/store.js?v=2026-12-30c"></script>
-  <script src="js/seed-june-2026.js?v=2026-12-30c"></script>
-  <script src="js/backup.js?v=2026-12-30c"></script>
-  <script src="js/export.js?v=2026-12-30c"></script>
-  <script src="js/import.js?v=2026-12-30c"></script>
-  <script src="js/sync.js?v=2026-12-30c"></script>
-  <script src="js/cards.js?v=2026-12-30c"></script>
-  <script src="js/cards-ui.js?v=2026-12-30c"></script>
-  <script src="js/lots.js?v=2026-12-30c"></script>
-  <script src="js/lots-ui.js?v=2026-12-30c"></script>
-  <script src="js/jobwork.js?v=2026-12-30c"></script>
-  <script src="js/jobwork-ui.js?v=2026-12-30c"></script>
-  <script src="js/statement.js?v=2026-12-30c"></script>
-  <script src="js/statement-ui.js?v=2026-12-30c"></script>
-  <script src="js/search.js?v=2026-12-30c"></script>
-  <script src="js/search-ui.js?v=2026-12-30c"></script>
-  <script src="js/app.js?v=2026-12-30c"></script>
+  <script src="js/engine.js?v=2026-12-30d"></script>
+  <script src="js/store.js?v=2026-12-30d"></script>
+  <script src="js/seed-june-2026.js?v=2026-12-30d"></script>
+  <script src="js/backup.js?v=2026-12-30d"></script>
+  <script src="js/export.js?v=2026-12-30d"></script>
+  <script src="js/import.js?v=2026-12-30d"></script>
+  <script src="js/sync.js?v=2026-12-30d"></script>
+  <script src="js/cards.js?v=2026-12-30d"></script>
+  <script src="js/cards-ui.js?v=2026-12-30d"></script>
+  <script src="js/lots.js?v=2026-12-30d"></script>
+  <script src="js/lots-ui.js?v=2026-12-30d"></script>
+  <script src="js/jobwork.js?v=2026-12-30d"></script>
+  <script src="js/jobwork-ui.js?v=2026-12-30d"></script>
+  <script src="js/statement.js?v=2026-12-30d"></script>
+  <script src="js/statement-ui.js?v=2026-12-30d"></script>
+  <script src="js/search.js?v=2026-12-30d"></script>
+  <script src="js/search-ui.js?v=2026-12-30d"></script>
+  <script src="js/app.js?v=2026-12-30d"></script>
 </body>
 </html>
