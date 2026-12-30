@@ -1118,9 +1118,9 @@ html.firm-f2 .f1-only, html:not(.firm-f2) .f2-only { display: none !important; }
 .hs-acts .btn-sm { height: 38px; padding: 0 14px; font-size: 15px; }
 
 /* printed card: A4 portrait, the card fills the top half only (owner, 5 Dec 2026; row height from printRowHeight) */
-@page tcard { size: A4 portrait; margin: 10mm; }
+@page tcard { size: A4 portrait; margin: 6mm; }
 @media print {
-  body.print-card .pc-sheet { page: tcard; display: block; max-height: 138.5mm; }
+  body.print-card .pc-sheet { page: tcard; display: block; width: 198mm; height: 136.5mm; break-inside: avoid; break-after: avoid; }
   body.print-card .pc-sheet .tc { font-size: calc(var(--rh) * .48); }
   body.print-card .tc-cols th { background: #eee; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body.print-card .tc tr { break-inside: avoid; }
@@ -2898,9 +2898,9 @@ button.jy-row:focus-visible { outline: 2px solid var(--ink); outline-offset: -2p
 @media (max-width: 620px) { .jy-fsel { flex: 1 1 100%; } .jy-fsel select { max-width: none; width: 100%; } }
 
 /* Print card always fills the top half of A4 (owner, 25 Dec 2026: "single needle → print half page").
-   Short cards (1–7 needles) keep their needle rows and let the NOTE box grow to the bottom; long cards are
-   already ~136–138.5 mm (fitRowHeight) and are not changed. 136 mm incl. the 2px border, under the 138.5 mm half. */
-.pc-sheet.pc-fill .tk { display: flex; align-items: stretch; box-sizing: border-box; min-height: 132mm; }
+   Every card is exactly 198 × 136.5 mm (owner, 30 Dec 2026): half A4 with 6 mm free on all four sides. The NOTE box
+   takes the space the needle rows leave; long cards get lower rows (fitRowHeight in cards-ui.js). */
+.pc-sheet.pc-fill .tk { display: flex; align-items: stretch; box-sizing: border-box; height: 136.5mm; }
 .pc-sheet.pc-fill .tk > .tk-right { flex: 1 1 auto; }
 
 /* Lot update: Rate and Amount from the Jobwork books (owner, 25 Dec 2026). Read only, figures right-aligned. */

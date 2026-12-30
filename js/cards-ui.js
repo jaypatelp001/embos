@@ -104,27 +104,28 @@
   }
 
   // Owner, 5 Dec 2026: the card fills only the TOP HALF of an A4 portrait page (not the whole page).
-  // A4 = 297 mm high, 10 mm margin → the half is 148.5 − 10 = 138.5 mm; 136 mm is shared by every card row
-  // (head, needle heading, needles, note box). Rows are never taller than 10 mm (taller rows wrap the big text).
-  const PRINT_HEIGHT_MM = 132; // 4 mm spare under the half line (owner, 26 Dec 2026: the card ran past half A4)
+  // Every card is exactly the same size (owner, 30 Dec 2026): half A4 is 210 × 148.5 mm, with 6 mm free on all four
+  // sides, so the card is 198 × 136.5 mm and stops 6 mm above the half line. The same numbers are in styles.css
+  // (@page tcard, .pc-sheet, .pc-fill .tk). Rows are never taller than 10 mm (taller rows wrap the big text).
+  const CARD_MARGIN_MM = 6, CARD_W_MM = 210 - 2 * CARD_MARGIN_MM, CARD_H_MM = 148.5 - 2 * CARD_MARGIN_MM;
+  const PRINT_HEIGHT_MM = CARD_H_MM;
   function printRowHeight(rowsOnCard) { return Math.min(10, Math.floor((PRINT_HEIGHT_MM / rowsOnCard) * 10) / 10); }
   /**
    * Long thread names or a long Party wrap onto 2 lines and make the card taller. Before printing, lay the card out
-   * off screen at print size (190 mm wide, print font) and lower the row height until it fits the half page.
+   * off screen at print size (198 mm wide, print font) and lower the row height until it fits the half page.
    */
-  const HALF_PAGE_MM = 134; // fit inside 134 of the 138.5 mm, so printers that draw a little bigger still stay in the top half
   function fitRowHeight(m, rh) {
     const px = 96 / 25.4, probe = document.createElement("div");
     probe.className = "pc-sheet";
-    probe.style.cssText = "position:absolute;left:-100000px;top:0;width:190mm;visibility:hidden";
+    probe.style.cssText = `position:absolute;left:-100000px;top:0;width:${CARD_W_MM}mm;visibility:hidden`;
     probe.innerHTML = cardHTML(m);
     probe.querySelectorAll(".tk").forEach((t) => { t.style.fontSize = "calc(var(--rh) * .48)"; });
     document.body.appendChild(probe);
     let r = rh;
     for (;;) {
       probe.style.setProperty("--rh", r + "mm");
-      if (probe.getBoundingClientRect().height <= HALF_PAGE_MM * px || r <= 3) break;
-      r = Math.round((r - 0.2) * 10) / 10;
+      if (probe.getBoundingClientRect().height <= CARD_H_MM * px || r <= 2) break;
+      r = Math.round((r - 0.1) * 10) / 10;
     }
     probe.remove();
     return r;
@@ -134,7 +135,7 @@
     const area = $("#printArea");
     const design = m.design || Cards.get(data, m.no);
     const rh = fitRowHeight(m, printRowHeight(Cards.cardRows(data.layout, Cards.card(design, m.blouse).count)));
-    area.innerHTML = `<div class="pc-sheet pc-fill" style="--rh:${rh}mm">${cardHTML(m)}</div>`; // pc-fill: short cards grow the NOTE box to the half page (owner, 25 Dec 2026)
+    area.innerHTML = `<div class="pc-sheet pc-fill" style="--rh:${rh}mm">${cardHTML(m)}</div>`; // pc-fill: exact half page; short cards grow the NOTE box (owner, 25 Dec 2026)
     const title = document.title;
     const who = firstText(m);
     document.title = `Card ${m.no}${who ? " " + who : ""}`;
