@@ -174,6 +174,43 @@ for (const like of BASE) {
   check("With the most machines every formula is under 8,192 characters", max < 8192, true);
 }
 
+// ---- F  more or fewer steps (owner, 2 Jan 2027): pay by hand-written rule = app = Excel
+{
+  const mk = (n) => Array.from({ length: n }, (_, i) => 300000 + i * 45000);
+  for (const n of [1, 2, 5, 9, 12]) for (const like of SA ? [1] : [1, 10]) {
+    const st = empty(), r = Store.ratesFor(st, 2027, 1), from = mk(n);
+    if (SA) r.sa.steps = from.map((f, i) => ({ from: f, multi: 100 * (i + 1), sequence: 150 * (i + 1) }));
+    else if (like === 10) r.special.m10.steps = from.map((f, i) => ({ from: f, amount: 400 + 50 * i }));
+    else r.ranges = [{ from: 0, stitchExtra: 0, fixBonus: 0, shared: 600 }, ...from.map((f, i) => ({ from: f, stitchExtra: 100 * (i + 1), fixBonus: 110 * (i + 1), shared: 700 + 100 * i }))];
+    Store.addMachine(st, { no: NEW, like, from: "2027-01", rates: r });
+    Store.ensureShape(Object.assign(st, clone(st))); // as after saving and opening again
+    const kept = Store.ownRates(st, NEW, "2027-01");
+    check(`${n} steps are kept (like M-${like})`, (SA ? kept.sa.steps : like === 10 ? kept.special.m10.steps : kept.ranges.slice(1)).map((x) => x.from), from);
+    const R = (x) => Math.floor(x + 0.5 + 1e-9);
+    const want = (s, c) => { // 1 or 2 operators, Fixed (SA: Pallu Multi)
+      let i = -1; from.forEach((f, k) => { if (s >= f) i = k; });
+      const up = i < 0 ? 0 : Math.floor((s - from[i]) / 1000);
+      if (SA) return R(((c === 1 ? 650 : 600) + (i < 0 ? 0 : 100 * (i + 1)) + up) / c);
+      if (like === 10) return R(((i < 0 ? 400 : 400 + 50 * i) + up) / c);
+      return c === 1 ? 650 + (i < 0 ? 0 : 110 * (i + 1)) + up : R(((i < 0 ? 600 : 700 + 100 * i) + up) / 2);
+    };
+    let day = 1;
+    for (const s of [0, 299999, ...from.flatMap((f) => [f - 1, f, f + 44321]), 990000].slice(-31)) {
+      for (const [shift, ops] of [["Day", ["RAMU"]], ["Night", ["SOMU", "KALU"]]]) {
+        const e = { machine: NEW, date: Store.isoDate(2027, 1, day), shift, stitch: s, mode: "Fixed", ops, ...(SA ? { pallu: "Pallu", seq: "Multi" } : {}) };
+        check(`${n} steps like M-${like}: ${s} × ${ops.length}`, Store.bonus(st, e).bonus, want(s, ops.length));
+        Store.upsert(st, e);
+      }
+      day++;
+    }
+    const wb = win.Exporter.buildWorkbook(st, 2027, 1), v = workbookEvaluator(wb.Sheets);
+    for (const [a, c] of Object.entries(wb.Sheets["M-" + NEW])) if (c && c.f) {
+      check(`Excel formula under 8,192 characters (${n} steps)`, c.f.length < 8192, true);
+      if (typeof c.v === "number") check(`Excel ${n} steps ${a}`, Number(v("M-" + NEW, a)), c.v);
+    }
+  }
+}
+
 // ---- E
 {
   const st = empty();

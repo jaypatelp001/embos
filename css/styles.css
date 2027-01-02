@@ -4099,6 +4099,10 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
 .mx-table th { padding: 4px 10px 6px 0; text-align: left; vertical-align: bottom; font-size: 13px; font-weight: 650; color: var(--ink-2); max-width: 110px; }
 .mx-table td { padding: 3px 10px 3px 0; }
 .mx-table .input:disabled { background: var(--ground); color: var(--muted); }
+.mx-table td:last-child { padding-right: 0; }
+.mx-del { width: 36px; height: 36px; color: var(--muted); } .mx-del svg { width: 16px; height: 16px; }
+.mx-del:hover { color: var(--danger); }
+.mx-addstep { margin-top: 8px; }
 .mx-payfrom { margin-top: 14px !important; max-width: 220px; }
 .mx-effect { margin: 10px 0 0; font-weight: 650; font-size: 15px; }
 .mx-effect:empty { display: none; }
@@ -4118,5 +4122,7 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
   .mach-head { flex-wrap: wrap; } .mach-head .btn { width: 100%; justify-content: center; }
   .mach-list li { flex-wrap: wrap; } .mach-what { flex: 1 1 60%; } .mach-acts { width: 100%; } .mach-acts .btn { flex: 1; justify-content: center; }
   .mx-body { padding: 0 16px; } .mx-head { padding-left: 16px; } .mx-foot { flex-wrap: wrap; padding: 12px 16px; } .mx-foot .btn { flex: 1; justify-content: center; } .mx-err { flex: 1 1 100%; }
+  .mx-table td, .mx-table th { padding-right: 4px; } .mx-table .mx-in > i { display: none; } .mx-table .mx-in .input, .mx-table .mx-in.is-rs .input { width: 82px; padding: 0 7px; font-size: 15px; }
+  .mx-table .mx-in.is-rs .input { width: 58px; } .mx-del { width: 30px; }
   .mx-top, .mx-top.is-edit, .mx-types, .mx-pays, .mx-row { grid-template-columns: minmax(0, 1fr); }
 }

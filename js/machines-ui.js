@@ -63,6 +63,8 @@ window.createMachinesUI = function (ctx) {
       { label: "Fixed: above each step", parts: [["₹.", "fixTopRupees"], "more for every", ["n", "fixTopPer"], "stitches"] },
     ];
   }
+  const MAX_STEPS = 12; // lines in one step table of a machine
+  const minSteps = (f) => (f.zero ? 2 : 1); // "ranges" starts with the 0 line, which always stays
   const at = (o, path) => path.split(".").reduce((x, k) => x[k], o);
   const put = (o, path, v) => { const ks = path.split("."), last = ks.pop(); ks.reduce((x, k) => x[k], o)[last] = v; };
   const readNum = (t) => { const s = String(t).replace(/[₹,\s]/g, ""); return s === "" ? NaN : Number(s); };
@@ -73,8 +75,10 @@ window.createMachinesUI = function (ctx) {
   function amountsHtml() {
     return fields(d.like).map((f) => {
       if (f.parts) return `<div class="mx-row"><span class="mx-lab">${f.label}</span><span class="mx-say">${f.parts.map((p) => (Array.isArray(p) ? box(p[0], p[1], `${f.label} ${p[0] === "n" ? "stitches" : "rupees"}`) : `<span>${p}</span>`)).join(" ")}</span></div>`;
-      return `<div class="mx-row"><span class="mx-lab">${f.label}</span><div class="mx-tw"><table class="mx-table"><thead><tr>${f.head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${at(d.rates, f.table).map((_, i) =>
-        `<tr>${f.cols.map(([k, key], c) => `<td>${box(k, `${f.table}.${i}.${key}`, `${f.head[c]}, line ${i + 1}`, f.zero && i === 0 && c === 0)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+      const list = at(d.rates, f.table);
+      return `<div class="mx-row"><span class="mx-lab">${f.label}</span><div class="mx-tw"><table class="mx-table"><thead><tr>${f.head.map((h) => `<th>${h}</th>`).join("")}<th><span class="sr-only">Remove</span></th></tr></thead><tbody>${list.map((_, i) =>
+        `<tr>${f.cols.map(([k, key], c) => `<td>${box(k, `${f.table}.${i}.${key}`, `${f.head[c]}, line ${i + 1}`, f.zero && i === 0 && c === 0)}</td>`).join("")}<td>${list.length > minSteps(f) && !(f.zero && i === 0) ? `<button type="button" class="icon-btn mx-del" data-step-del="${i}" data-steps="${f.table}" aria-label="Remove line ${i + 1}" title="Remove this step">${X}</button>` : ""}</td></tr>`).join("")}</tbody></table>
+        <button type="button" class="btn btn-sm mx-addstep" data-step-add="${f.table}"${list.length >= MAX_STEPS ? " disabled" : ""}>${PLUS}Add step</button></div></div>`;
     }).join("");
   }
   /** Check the typed amounts into d.rates. Returns "" or what is wrong; marks the wrong boxes. */
@@ -93,6 +97,27 @@ window.createMachinesUI = function (ctx) {
       if (i > 0) { const el = dlg.querySelector(`[data-path="${f.table}.${i}.from"]`); if (el) el.classList.add("invalid"); return "Each line must start at more stitches than the line above it."; }
     }
     return "";
+  }
+
+  /** One more line after the last: it goes on by the same jump as the two lines above it. */
+  function addStep(path) {
+    const bad = readAmounts();
+    if (bad) { fail(bad); const el = $(".invalid"); if (el) el.focus(); return; }
+    const list = at(d.rates, path), a = list[list.length - 1], up = list[list.length - 2], b = up && up.from ? up : null; // the 0 line is no step
+    const next = {};
+    for (const k of Object.keys(a)) next[k] = a[k] + (b ? Math.max(0, a[k] - b[k]) : k === "from" ? 50000 : 100);
+    list.push(next);
+    redraw(`[data-path="${path}.${list.length - 1}.from"]`);
+  }
+  function removeStep(path, i) {
+    readAmounts(); // keep what is typed in the other boxes
+    at(d.rates, path).splice(i, 1);
+    redraw(`[data-step-add="${path}"]`);
+  }
+  /** Draw again at the same place, with the focus on a box. */
+  function redraw(sel) {
+    const keep = $(".mx-body").scrollTop; draw(); $(".mx-body").scrollTop = keep;
+    const el = $(sel); if (el) { el.focus({ preventScroll: true }); if (el.select) el.select(); el.scrollIntoView({ block: "nearest" }); }
   }
 
   // ---------------------------------------------------------------------------
@@ -227,6 +252,9 @@ window.createMachinesUI = function (ctx) {
 
   dlg.addEventListener("click", (e) => {
     if (e.target === dlg || e.target.closest("[data-mx-close]")) return dlg.close();
+    const add = e.target.closest("[data-step-add]"), del = e.target.closest("[data-step-del]");
+    if (add) return addStep(add.dataset.stepAdd);
+    if (del) return removeStep(del.dataset.steps, Number(del.dataset.stepDel));
     const b = e.target.closest("[data-try]");
     if (b) {
       const k = b.dataset.try; d.try[k] = k === "ops" ? Number(b.dataset.value) : b.dataset.value;
