@@ -725,7 +725,7 @@
         <button type="button" class="btn" data-dlg-close>Cancel</button>
         <button type="submit" class="btn btn-primary" id="edSave">Save</button>
       </div>`;
-    ui.tc = { open: false, draft: blankDraft(), party: null };
+    ui.tc = { open: false, draft: blankDraft(), party: null, note: null };
     edRateHint();
     drawTc();
     const dlg = $("#ltDlg");
@@ -778,7 +778,8 @@
           <div class="lt-tc-acts"><button type="button" class="btn" data-tc-preview>Preview card</button><button type="button" class="btn" data-tc-print>Print card</button></div>
         </div>
         ${partyRow()}
-        <p class="hint">Pieces and program date come from this lot. The NOTE box stays empty. Change the threads in Thread cards → Design dashboard.</p>`;
+        ${noteRow(cd, d)}
+        <p class="hint">Pieces and program date come from this lot. Change the threads in Thread cards → Design dashboard.</p>`;
       return;
     }
     if (!ui.tc.open) {
@@ -808,6 +809,7 @@
           <button type="button" class="btn btn-sm" data-tc-add${dr.rows.length >= Cards.MAX_NEEDLES ? " disabled" : ""}>${ICON.plus}Add needle</button>
         </div>
         ${partyRow()}
+        ${noteRow(cd, d)}
         <div class="lt-tc-acts"><button type="button" class="btn" data-tc-preview>Preview card</button><button type="button" class="btn" data-tc-cancel>Don't add thread card</button></div>
       </div>`;
   }
@@ -820,6 +822,13 @@
         <label class="field"><span class="field-label">Party name on the card <span class="opt">print only · lot keeps ${esc(real || "its party")}</span></span>
           <input class="input" id="tcParty" value="${esc(ui.tc.party)}" maxlength="60" autocomplete="off" placeholder="Name to print"></label>
         <button type="button" class="quick-btn" data-tc-party-off>Use real name</button></div>`;
+  }
+  /** Note for the card's NOTE box (owner, 2 Jan 2027): print only, never saved, and not the lot's own note.
+   *  ui.tc.note: null = the design's note from Thread cards; a string = typed for this print ("" prints an empty box). */
+  function noteRow(cd, d) {
+    if (!Cards.noteField(cd.layout)) return "";
+    return `<label class="field lt-tc-note"><span class="field-label">Note on the card <span class="opt">this print only · empty = write by hand</span></span>
+          <input class="input" id="tcNote" value="${esc(ui.tc.note ?? (d && d.remark) ?? "")}" maxlength="${Cards.MAX_REMARK}" autocomplete="off"></label>`;
   }
   /** The design typed in the dialog, in the saved shape (for the preview, before it is saved). */
   function draftDesign(no) {
@@ -844,7 +853,9 @@
       design = draftDesign(lot.dno);
       if (!design.rows.length) return { error: "Type at least one thread first." };
     }
-    return { m: { no: design.no, blouse: design.blouse || "Patta", vals: Lots.cardVals(lot, cd.layout, todayIso()), side: {}, design } };
+    const vals = Lots.cardVals(lot, cd.layout, todayIso()), nf = Cards.noteField(cd.layout);
+    if (nf && ui.tc && ui.tc.note != null) vals[nf.id] = ui.tc.note;
+    return { m: { no: design.no, blouse: design.blouse || "Patta", vals, side: {}, design } };
   }
   function previewCard() {
     if (!window.CardsUI || !window.CardsUI.cardHTML) return toast("Thread cards did not load. Reload the page.", true);
@@ -1154,7 +1165,7 @@
       if (e.target.closest("#edNoProg")) { $("#edProg").value = ""; return; }
       // thread card part
       if (e.target.closest("[data-tc-open]")) { ui.tc.open = true; drawTc(); const b = $("#tcBobbin"); if (b) b.focus(); return; }
-      if (e.target.closest("[data-tc-cancel]")) { ui.tc = { open: false, draft: blankDraft(), party: ui.tc.party }; drawTc(); return; }
+      if (e.target.closest("[data-tc-cancel]")) { ui.tc = { open: false, draft: blankDraft(), party: ui.tc.party, note: ui.tc.note }; drawTc(); return; }
       if (e.target.closest("[data-tc-party]")) { readTc(); ui.tc.party = ""; drawTc(); const p = $("#tcParty"); if (p) p.focus(); return; }
       if (e.target.closest("[data-tc-party-off]")) { readTc(); ui.tc.party = null; drawTc(); const b = $("#edTc [data-tc-party]"); if (b) b.focus(); return; }
       const tb = e.target.closest("[data-tc-blouse]");
@@ -1173,10 +1184,10 @@
     $("#ltDlgForm").addEventListener("submit", (e) => { e.preventDefault(); saveEdit(); });
     // D. No. changed in the dialog: look the design up again (keeps what was typed for a new one)
     let dnoTimer;
-    $("#ltDlgForm").addEventListener("input", (e) => { if (e.target.id === "tcParty" && ui.tc) ui.tc.party = e.target.value; if (["edDno", "edParty", "edCompany"].includes(e.target.id)) edRateHint(); if (e.target.id === "edDno") { clearTimeout(dnoTimer); dnoTimer = setTimeout(() => { readTc(); drawTc(); }, 250); } });
+    $("#ltDlgForm").addEventListener("input", (e) => { if (e.target.id === "tcParty" && ui.tc) ui.tc.party = e.target.value; if (e.target.id === "tcNote" && ui.tc) ui.tc.note = e.target.value; if (["edDno", "edParty", "edCompany"].includes(e.target.id)) edRateHint(); if (e.target.id === "edDno") { clearTimeout(dnoTimer); dnoTimer = setTimeout(() => { if (!ui.tc) return; readTc(); if (Cards && Cards.get(Cards.load(), e.target.value)) ui.tc.note = null; drawTc(); }, 250); } });
     // Enter in a thread box moves down the column instead of saving the lot
     $("#ltDlgForm").addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && e.target.id === "tcParty") { e.preventDefault(); return; }
+      if (e.key === "Enter" && ["tcParty", "tcNote"].includes(e.target.id)) { e.preventDefault(); return; }
       const i = e.target.closest && e.target.closest("#edTc [data-tk]");
       if (!i || e.key !== "Enter") return;
       e.preventDefault();

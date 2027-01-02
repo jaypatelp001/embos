@@ -4028,3 +4028,7 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
 .dash tbody tr:hover td.tot.part { background: var(--amber-soft); }
 .dash thead .tot.part, .dash tfoot td.tot.part { background: var(--head); color: var(--ink); }
 .dash .tot.part + .tot.part { border-left: 1px solid var(--rule); }
+
+/* Note for the card, in the lot window (owner, 2 Jan 2027) */
+.lt-tc-note { margin: 12px 0; }
+.lt-tc-note .input { width: 100%; max-width: none; }

@@ -3,6 +3,10 @@
 Every change, newest first, in plain words. One line per change.
 Each entry says the date, the version (the `v=` tag in index.html) and whether it is live.
 
+## 2 Jan 2027
+
+- v=2027-01-02a · not live — The Thread card part of a lot has a Note box (owner). What is typed there prints in the NOTE box of the card, in Preview and Print. It starts with the design's note from Thread cards, if there is one. It is only for this print: it is not saved, and the lot's own note still does not print on the card.
+
 ## 30 Dec 2026
 
 - v=2026-12-30d · live — SA Dashboard: the machine boxes show salary + bonus, not only bonus (owner). Hold the mouse on a box to see the two parts. At the right: Basic, Total bonus and a new Total. The bottom row and the machine bars are salary + bonus too. Paid holidays and paid leave belong to no machine, so they are only on the Salary page. Display only: no pay changes, and ST is as before.

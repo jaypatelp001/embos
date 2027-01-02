@@ -548,8 +548,8 @@
   /**
    * What a lot fills on its thread card (owner, 13 Dec 2026). The lot's D. No. is the card's design number.
    * Party → the PARTY field (else the first typed text field), pcs → Piece (else the first number field),
-   * program date → every date field (today when not programmed yet). The lot note is NOT printed: the card NOTE
-   * box stays empty for writing by hand (owner, 22 Dec 2026).
+   * program date → every date field (today when not programmed yet). The lot note is NOT printed (owner,
+   * 22 Dec 2026): the card NOTE box has its own Note box in the lot window (owner, 2 Jan 2027).
    * layout = the card fields the owner set up in Thread cards ({ fields: [{ id, label, kind }] }).
    */
   function cardVals(l, layout, today) {
