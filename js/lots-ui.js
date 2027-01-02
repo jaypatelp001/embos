@@ -477,7 +477,7 @@
     const prod = tidy(ed ? ed.product : [...(l.deliveries || [])].reverse().find((x) => x.product)?.product || rateIndexHit(l)?.product);
     const other = rtCo && rtCo.toUpperCase() !== l.company ? rtCo : "";
     const rows = (l.deliveries || []).map((x) => `<tr>
-        <td>${esc(Lots.fmtShort(x.date))}</td><td>${esc(x.bill) || "—"}</td><td>${esc(x.product) || "—"}</td><td class="num">${num(x.work)}</td><td class="num">${num(x.plain)}</td><td class="num">${num(x.short)}</td>
+        <td>${esc(Lots.fmtShort(x.date))}</td><td>${esc(x.bill) || "—"}${!x.jw || !window.LotBill ? "" : window.LotBill.linesOf(jw, x.jw).length ? '<small class="lt-injob">In Jobwork</small>' : `<button type="button" class="quick-btn" data-del-bill="${x.id}">Add to Jobwork</button>`}</td><td>${esc(x.product) || "—"}</td><td class="num">${num(x.work)}</td><td class="num">${num(x.plain)}</td><td class="num">${num(x.short)}</td>
         <td class="num">${x.rate ? rsL(x.rate) : "—"}</td>
         <td>${x.last ? '<span class="lt-chip lt-delivered">Last</span>' : ""}${esc(x.note)}</td>
         <td class="lt-del-acts">${l.done ? "" : `<button type="button" class="icon-btn" data-del-edit="${x.id}" aria-label="Change delivery of ${esc(Lots.fmtShort(x.date))}" title="Change">${ICON.edit}</button>`}<button type="button" class="icon-btn" data-del-rm="${x.id}" aria-label="Delete delivery of ${esc(Lots.fmtShort(x.date))}">${ICON.x}</button></td></tr>`).join("");
@@ -513,6 +513,7 @@
           </div>
           <label class="check lt-del-last"><input type="checkbox" id="dvLast"${(ed ? ed.last : left !== null) ? " checked" : ""}> <span>Last delivery: the lot is complete</span></label>
           <p class="hint" id="dvLeft"></p>
+          ${ed ? "" : '<p class="hint">Save also adds the bill line in Jobwork. No bill number yet? Leave it empty and type it later, here or in Jobwork.</p>'}
         </div>`}
         <p class="lt-err" id="dvErr" role="alert" hidden></p>
       </div>
@@ -536,18 +537,53 @@
     info.classList.toggle("warn", after < 0);
     $("#dvLast").checked = after === 0;
   }
+  // ---------------------------------------------------------------------------
+  // A new delivery makes its bill line in Jobwork (owner, 2 Jan 2027). The rules are in lotbill.js; Jobwork's own
+  // data is changed through JobsUI.edit. Deliveries saved before this have no key (jw) and are left alone.
+  // ---------------------------------------------------------------------------
+  const copy = (x) => JSON.parse(JSON.stringify(x));
+  const jobs = (fn) => (window.LotBill && window.JobsUI ? window.JobsUI.edit((J, jd) => fn(window.LotBill, J, jd)) : null);
+  /** Put a delivery in Jobwork; the words for the message. */
+  function billIt(lot, del) {
+    const r = jobs((B, J, jd) => B.put(J, jd, data.lots, lot, del));
+    if (!r) return "";
+    if (r.how === "made") return ` Bill line added in Jobwork ${r.line.co}.`;
+    if (r.how === "linked") return ` Bill ${window.Jobwork.billText(r.line)} is already in Jobwork, so it is not added again.${r.differs ? " It has fewer pieces there: please check." : ""}`;
+    return " Not in Jobwork yet: choose the company of the lot first.";
+  }
+  /** A lot was changed: its bill lines follow (party, design, company). was = the lot before. */
+  function billsFollow(was, lot) {
+    if ((lot.deliveries || []).some((d) => d.jw)) jobs((B, J, jd) => { for (const d of lot.deliveries) if (d.jw) B.change(J, jd, data.lots, lot, d, { lot: was, del: d }); });
+  }
+  /** Before deliveries are deleted: how many Jobwork lines go with them, and whether any holds more than the sale. */
+  function billsOf(dels) {
+    const B = window.LotBill, J = window.Jobwork; if (!B || !J) return { lines: [], full: 0 };
+    const jd = J.load(), lines = dels.map((d) => d.jw && B.madeLine(jd, d.jw)).filter(Boolean), S = window.Statement;
+    const paid = S && lines.length ? S.billStatus(S.load(), J, jd.lines) : () => "";
+    return { lines, full: lines.filter((l) => l.costs.length || ["paid", "part"].includes(paid(l))).length };
+  }
+  /** Ask about lines with purchase details or a paid bill; then take the deliveries out of Jobwork. */
+  function unbill(dels, b) {
+    if (!dels.some((d) => d.jw)) return;
+    const keep = b.full > 0 && !confirm(`${b.full === 1 ? "The Jobwork line of this delivery has" : `${b.full} Jobwork lines have`} purchase details or a paid bill.\n\nOK = delete ${b.full === 1 ? "it" : "them"} too.\nCancel = keep ${b.full === 1 ? "it" : "them"} in Jobwork.`);
+    jobs((B, J, jd) => { for (const d of dels) if (d.jw) B.remove(J, jd, d.jw, keep); });
+  }
+
   /** Party challan, D. No. and PCS changed from the delivery window (owner, 26 Dec 2026). */
   function saveDelLot() {
+    const was = copy(Lots.get(data, ui.deliver));
     const r = Lots.updateLot(data, ui.deliver, { po: $("#dlPo").value, dno: $("#dlDno").value, pcs: $("#dlPcs").value });
     if (!r.ok) {
       const err = $("#dvErr"); err.hidden = false; err.textContent = r.error;
       const el = $({ po: "#dlPo", dno: "#dlDno", pcs: "#dlPcs" }[r.field] || "#dlPo"); if (el) el.focus();
       return;
     }
+    billsFollow(was, r.lot);
     persist(); afterChange(); toast(`Lot saved: ${r.lot.party} ${r.lot.dno}.`); openDeliver(ui.deliver);
   }
   function saveDelivery() {
     const x = { date: $("#dvDate").value, bill: $("#dvBill").value, work: $("#dvWork").value, plain: $("#dvPlain").value, short: $("#dvShort").value, note: $("#dvNote").value, rate: $("#dvRate").value, product: $("#dvProduct").value, last: $("#dvLast").checked };
+    const before = Lots.get(data, ui.deliver), was = ui.delEdit && before ? copy({ lot: before, del: before.deliveries.find((y) => y.id === ui.delEdit) }) : null;
     const r = ui.delEdit ? Lots.updateDelivery(data, ui.deliver, ui.delEdit, x) : Lots.addDelivery(data, ui.deliver, x);
     const err = $("#dvErr");
     if (!r.ok) {
@@ -556,10 +592,17 @@
       if (el) el.focus();
       return;
     }
-    persist();
     const l = r.lot, d = r.delivery;
+    let bill = "";
+    if (!was) bill = billIt(l, d);
+    else if (d.jw) {
+      const c = jobs((B, J, jd) => B.change(J, jd, data.lots, l, d, was));
+      if (c && c.twin) bill = ` Bill ${window.Jobwork.billText(c.line)} was already in Jobwork: joined to it.`;
+      else if (c && c.how === "changed") bill = " Jobwork changed too.";
+    }
+    persist();
     $("#ltDelDlg").close();
-    toast(Lots.isDelivered(l) ? `${l.party} ${l.dno}: fully delivered (${num(Lots.deliveredPcs(l))} pcs). Moved to Delivered.` : `${l.party} ${l.dno}: ${num(d.work + d.plain + d.short)} pcs delivered, ${num(Lots.leftPcs(l))} left.`);
+    toast(Lots.isDelivered(l) ? `${l.party} ${l.dno}: fully delivered (${num(Lots.deliveredPcs(l))} pcs). Moved to Delivered.${bill}` : `${l.party} ${l.dno}: ${num(d.work + d.plain + d.short)} pcs delivered, ${num(Lots.leftPcs(l))} left.${bill}`);
     afterChange();
   }
 
@@ -898,6 +941,7 @@
         newCard = { cd, no: r.design.no };
       }
     }
+    const was = copy(Lots.get(data, ui.edit) || {});
     const res = Lots.updateLot(data, ui.edit, patch);
     if (!res.ok) {
       err.hidden = false; err.textContent = res.error;
@@ -905,6 +949,7 @@
       if (el) el.focus();
       return;
     }
+    billsFollow(was, res.lot);
     persist();
     let cardMsg = "";
     if (newCard) {
@@ -1177,7 +1222,9 @@
       if (d) { $$("#ltDlgForm [data-done]").forEach((b) => b.setAttribute("aria-checked", String(b === d))); return; }
       if (e.target.closest("#edDelete")) {
         const l = Lots.get(data, ui.edit);
-        if (!l || !confirm(`Delete this lot?\n\n${l.party} · Party challan ${l.po || "—"} · D.No ${l.dno || "—"} · ${l.pcs} pcs\n\nThis cannot be undone.`)) return;
+        const gone = (l && l.deliveries) || [], b = billsOf(gone);
+        if (!l || !confirm(`Delete this lot?\n\n${l.party} · Party challan ${l.po || "—"} · D.No ${l.dno || "—"} · ${l.pcs} pcs${b.lines.length ? `\n\nIts ${b.lines.length === 1 ? "bill line" : `${b.lines.length} bill lines`} in Jobwork ${b.lines.length === 1 ? "is" : "are"} deleted too.` : ""}\n\nThis cannot be undone.`)) return;
+        unbill(gone, b);
         Lots.removeLot(data, ui.edit); persist(); dlg.close(); toast("Lot deleted."); afterChange();
       }
     });
@@ -1213,9 +1260,13 @@
       if (e.target.closest("[data-lot-edit]")) { openDeliver(ui.deliver, ui.delEdit, true); $("#dlPo").focus(); return; }
       if (e.target.closest("[data-lot-cancel]")) { openDeliver(ui.deliver, ui.delEdit); return; }
       if (e.target.closest("[data-lot-save]")) { saveDelLot(); return; }
+      const ab = e.target.closest("[data-del-bill]");
+      if (ab) { const l = Lots.get(data, ui.deliver), d = l && l.deliveries.find((x) => x.id === ab.dataset.delBill); if (d) { toast(billIt(l, d).trim()); persist(); openDeliver(ui.deliver); } return; }
       const rm = e.target.closest("[data-del-rm]");
       if (rm) {
-        if (!confirm("Delete this delivery?\n\nThe pieces go back to 'to deliver'.")) return;
+        const gone = (Lots.get(data, ui.deliver)?.deliveries || []).filter((x) => x.id === rm.dataset.delRm), b = billsOf(gone);
+        if (!confirm(`Delete this delivery?\n\nThe pieces go back to 'to deliver'.${b.lines.length && !b.full ? " Its bill line in Jobwork is deleted too." : ""}`)) return;
+        unbill(gone, b);
         Lots.removeDelivery(data, ui.deliver, rm.dataset.delRm); persist(); afterChange(); openDeliver(ui.deliver);
       }
     });
@@ -1268,6 +1319,8 @@
       }, 0);
     },
     render, backupData, restoreData,
+    /** Jobwork was saved: bill numbers typed there come back to their deliveries (js/lotbill.js). */
+    billsBack(jd) { data = Lots.load(); if (window.LotBill.billsBack(window.Jobwork, jd, data.lots)) persist(); },
     /** Open one lot's window (from Find, js/search-ui.js). */
     open(id) { data = Lots.load(); openEdit(id); },
     /** Lot register filtered to one design, party, challan or khata (from Search). */

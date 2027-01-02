@@ -5,6 +5,10 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 2 Jan 2027
 
+- v=2027-01-02d · not live — A new delivery in Lot update makes its bill line in Jobwork by itself (owner), for all 5 companies, outside khatas too: company, party as Jobwork writes it, design, date, product, bill number, pieces, rate. Each part delivery has its own line. Changing the delivery or the lot changes the line (only what was changed; purchase details and corrections typed in Jobwork stay); deleting it deletes the line, and asks first when the line has purchase details or a paid bill. Deliveries saved before this version are left alone.
+- v=2027-01-02d · not live — No double bills: when Jobwork already has the bill (same company, party, design and number), the delivery is joined to that line and nothing is added. Importing a Jobwork book joins it the same way. Search counts such pieces once.
+- v=2027-01-02d · not live — Jobwork Sheet marks "Bill no. missing" and "Rate missing" on those lines, with a line above the sheet that goes to the next one. A bill number typed in Jobwork comes back to the delivery. A lot with no company cannot go; "Add to Jobwork" in the delivery window sends it later.
+
 - v=2027-01-02c · live — A machine with its own amounts can have more or fewer bonus steps (owner): "+ Add step" under the table and × on a line. 1 to 12 steps; a new step goes on by the same jump as the lines above it. Works for the M-1 to M-9 type, the M-10 type and SA. The other machines keep their steps.
 
 - v=2027-01-02b · live — New machines can be added on screen, in ST and in SA (owner). Staff & Rates → Machines → Add machine, or "+ Add machine" beside the machine tabs: number, name, start month, which machine it is like, same pay or its own amounts, and a pay check before saving. ST machines use the ST formulas, SA machines the SA formula. The machine is then in New entry, Machine sheets, Dashboard, Salary, Upaad, Excel and backup. Its pay can change from a month on (older months stay), and it can be stopped and started again. A machine with shifts cannot be deleted.

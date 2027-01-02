@@ -16,6 +16,7 @@
  *             embroidery, the lot's khata), cutwork (stitching / cut work), stone (stone, outsourced companies).
  *             Each cost amount = its own work × rate (the work starts as the sale work). paid = "pa"/"paid" written
  *             after the worker name in the Excel: kept in the data, not shown (owner, 25 Dec 2026: no payments).
+ *   dels, made — the deliveries of Lot update this line is the bill of (js/lotbill.js, owner 2 Jan 2027); else absent
  *   src     — "xl" for lines read from an Excel book (an import of the same book and month replaces them).
  * Owner decisions (owner said "figure it out like an expert", 19 Dec 2026):
  *   no GST (the books have none); all months of a book are imported.
@@ -113,6 +114,8 @@
     };
     const a = amtOf(l.amt);
     if (a !== null && Math.abs(a - r2(o.work * o.rate)) > 0.005) o.amt = a;
+    const dels = (Array.isArray(l.dels) ? l.dels : []).filter((k) => typeof k === "string" && k);
+    if (dels.length) { o.dels = dels; if (l.made) o.made = true; }
     return o;
   }
   function ensureShape(d) {
@@ -202,6 +205,7 @@
       if (old.src === "xl" && old.month && old.date.slice(0, 7) === line.date.slice(0, 7)) line.month = old.month;
       line.src = old.src;
       line.id = old.id;
+      if (old.dels) { line.dels = old.dels; if (old.made) line.made = true; } // its delivery in Lot update
       d.lines[i] = line;
     } else {
       line.id = "J" + ++d.seq;
@@ -426,6 +430,8 @@
     "MAHADEV": "MAHADEV LIFESTYLE", "PARVATI": "PARVATI FABRICS", "GIRIRAJ": "GIRIRAJ FASHION", "LACCHU": "LACCHU FASHION",
   };
   const LOT_CO = { "SHIV TRENDS": "ST", "SHIV IMPEX": "SI", "SHIV ART": "SA", "MAA CHEHAR": "MC", "VEER FASHION": "VF" };
+  /** The company code of a lot's company: "MAA CHEHAR" or "MC" → "MC"; anything else → "". */
+  const coOf = (v) => LOT_CO[up(v)] || (COS.includes(up(v)) ? up(v) : "");
   const nameKey = (v) => up(v).replace(/\bPVT\.?\s*LTD\.?|\bPRIVATE\s+LIMITED\b|\bLTD\.?(?=\s|$)/g, " ").replace(/[^A-Z0-9]/g, "");
   const firstWord = (v) => up(v).replace(/[^A-Z0-9 ]/g, " ").trim().split(/\s+/)[0] || "";
   /** One key per company for any spelling of it (also used by Find, js/search.js). */
@@ -592,7 +598,7 @@
     empty, ensureShape, load, save, splitParty, splitWorker, parseRate, none,
     saleAmt, costAmt, costsAmt, billText,
     checkLine, saveLine, removeLine, nextBill, fyOf,
-    names, months, years, filter, totals, monthSheet, yearSheet, yearChoices, rateIndex, partyKey,
+    names, months, years, filter, totals, monthSheet, yearSheet, yearChoices, rateIndex, partyKey, coOf,
     sheetLines, sheetKinds, addRow, parseDay, dmy, cellText, setCell,
     sheetMonth, coFromFile, sheetList, parseBook, applyBook, fmtMonth, fmtDate,
   };

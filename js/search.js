@@ -49,6 +49,8 @@
     const same = (l) => partyOf(l.party) + "|" + baseDno(l.dno);
     const billsOf = new Map();
     for (const l of lines) push(billsOf, same(l), { line: l, no: J.billText(l), co: J.CO_NAME[l.co] || l.co, left: pieces(l), date: l.date || (l.month ? l.month + "-31" : "") });
+    const linked = new Map(); // delivery key → its bill lines
+    for (const bs of billsOf.values()) for (const b of bs) for (const k of b.line.dels || []) push(linked, k, b);
     for (const b of billsOf.values()) b.sort((x, y) => x.date.localeCompare(y.date));
 
     const rows = lots.map((l) => {
@@ -58,6 +60,8 @@
       if (st === "program" && r.sent) r.state = "part";
       const add = (c, no) => { if (!r.bills.some((x) => x.co === c && x.no === no)) r.bills.push({ co: c, no }); };
       for (const d of own) {
+        const mine = d.jw ? linked.get(d.jw) : null; // its own bill line in Jobwork (js/lotbill.js): the same pieces, not one more delivery
+        if (mine) { for (const b of mine) { b.left = 0; b.used = true; } add(mine[0].co, mine[0].no || up(d.bill)); continue; }
         add(co, up(d.bill));
         // the same delivery may also be in the Jobwork books: it is used up here
         const twin = d.bill && (billsOf.get(r.key) || []).find((b) => b.left && b.co === co && squash(b.no) === squash(d.bill));

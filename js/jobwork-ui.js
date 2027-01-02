@@ -24,7 +24,9 @@
   };
 
   let data = J.load();
-  const persist = () => { if (!J.save(data)) toast("Could not save in this browser. Changes will be lost on reload.", true); };
+  const store = () => { if (!J.save(data)) toast("Could not save in this browser. Changes will be lost on reload.", true); };
+  const B = () => window.LotBill; // js/lotbill.js: lines made by deliveries of Lot update
+  const persist = () => { store(); if (B() && window.LotsUI && data.lines.some((l) => l.dels)) window.LotsUI.billsBack(data); };
   const TABS = { year: "Dashboard", sheet: "Sheet" }; // "year" = the Dashboard page (hash #jobs/year)
   const TAB_KEYS = ["year", "sheet"]; // Dashboard first (owner, 26 Dec 2026)
   const ui = {
@@ -143,6 +145,19 @@
     const of = S.billStatus({ ...st, rows: st.rows.filter(mine) }, J, data.lines.filter(mine));
     return (l) => { const p = PAY[of(l)]; return p ? ` <i class="jb-pay ${of(l)}" title="${p[1]}">${p[0]}</i>` : ""; };
   }
+  /** What a line from Lot update still needs, beside the cell (owner, 2 Jan 2027). */
+  const NEED = { bill: "Bill no. missing", rate: "Rate missing" };
+  const needOf = (l) => (B() ? B().needs(J, l) : "");
+  const needMark = (l, field) => { const k = field === noField(l) ? "bill" : field; return NEED[k] && needOf(l).includes(k) ? `<i class="jb-need">${NEED[k]}</i>` : ""; };
+  /** Every such line, oldest first, for the line above the sheet. */
+  const needing = () => (B() ? data.lines.filter((l) => l.made && needOf(l)).sort((a, b) => (a.date || "").localeCompare(b.date || "")) : []);
+  function showNeed() {
+    const list = needing(); if (!list.length) return;
+    const here = sheetRows[ui.cur.r], at = here ? list.findIndex((l) => l.id === here.id) : -1, l = list[(at + 1) % list.length];
+    ui.sCo = l.co; ui.sMonth = l.month; renderSheet();
+    const r = sheetRows.findIndex((x) => x.id === l.id), f = needOf(l).includes("bill") ? noField(l) : "rate";
+    setCur(Math.max(0, r), Math.max(0, sheetCols.findIndex((c) => c.block === "sale" && c.edit === f))); focusSheet();
+  }
   /** The bill column that holds the line's number: Bill No., else E.B.No. */
   const noField = (l) => (l.bill || !l.eb ? "bill" : "eb");
   let sheetCols = [], sheetRows = [];
@@ -165,11 +180,13 @@
     const head1 = `<tr><th class="jx-rn" rowspan="2"></th>${blocks.map((b, bi) => `${bi ? '<th class="gap" rowspan="2"></th>' : ""}<th colspan="${b.cols.length}" class="jx-bt jx-${b.kind}">${esc(b.title)} ${mon}</th>`).join("")}</tr>`;
     const head2 = `<tr>${sheetCols.map((c) => (c.gap ? "" : `<th class="${c.edit ? "" : "cp"}">${esc(c.label)}</th>`)).join("")}</tr>`;
     const pay = payMarks(ui.sCo);
-    const body = lines.map((l, r) => `<tr data-id="${esc(l.id)}"><th class="jx-rn">${r + 1}</th>${sheetCols.map((c, ci) => c.gap ? '<td class="gap"></td>'
-      : `<td data-r="${r}" data-c="${ci}" class="${[c.cls, c.edit ? "ed" : "cp", r === ui.cur.r && ci === ui.cur.c ? "cur" : "", typeof (c.block === "sale" ? l.amt : (costOf(l, c.block) || {}).amt) === "number" && c.cls.includes("amt") ? "typed" : ""].filter(Boolean).join(" ")}"${c.cls.includes("amt") && typeof (c.block === "sale" ? l.amt : (costOf(l, c.block) || {}).amt) === "number" ? ' title="Amount typed in the Excel (not Work × Rate)"' : ""}>${esc(c.get(l))}${c.block === "sale" && c.edit === noField(l) ? pay(l) : ""}</td>`).join("")}</tr>`).join("");
+    const body = lines.map((l, r) => `<tr data-id="${esc(l.id)}"><th class="jx-rn${l.dels ? " is-lot" : ""}"${l.dels ? ' title="From a delivery in Lot update"' : ""}>${r + 1}</th>${sheetCols.map((c, ci) => c.gap ? '<td class="gap"></td>'
+      : `<td data-r="${r}" data-c="${ci}" class="${[c.cls, c.edit ? "ed" : "cp", r === ui.cur.r && ci === ui.cur.c ? "cur" : "", typeof (c.block === "sale" ? l.amt : (costOf(l, c.block) || {}).amt) === "number" && c.cls.includes("amt") ? "typed" : ""].filter(Boolean).join(" ")}"${c.cls.includes("amt") && typeof (c.block === "sale" ? l.amt : (costOf(l, c.block) || {}).amt) === "number" ? ' title="Amount typed in the Excel (not Work × Rate)"' : ""}>${esc(c.get(l))}${c.block === "sale" && c.edit === noField(l) ? pay(l) : ""}${c.block === "sale" ? needMark(l, c.edit) : ""}</td>`).join("")}</tr>`).join("");
     const sums = sheetCols.map((c) => (c.gap ? '<td class="gap"></td>' : c.sum ? `<td class="num">${num(lines.reduce((n, l) => n + (Number(String(c.get(l)).replace(/,/g, "")) || 0), 0))}</td>` : "<td></td>")).join("");
     const t = J.totals(lines);
+    const need = needing();
     box.innerHTML = `
+      ${need.length ? `<div class="jb-needbar"><span><b>${plural(need.length, "line")}</b> from Lot update ${need.length === 1 ? "needs" : "need"} a bill number or a rate.</span><button type="button" class="btn btn-sm" id="jxNeed">Show ${need.length === 1 ? "it" : "next"}</button></div>` : ""}
       <div class="jb-bar jx-bar">
         ${coSeg("sco", ui.sCo, false)}
         <div class="jb-step" role="group" aria-label="Month">
@@ -260,7 +277,7 @@
     const l = sheetRows[ui.cur.r];
     if (!l) return;
     const what = [l.party, l.dno && "D.No " + l.dno, l.bill && "bill " + l.bill].filter(Boolean).join(", ") || "this empty row";
-    if (!confirm(`Delete row ${ui.cur.r + 1} (${what})? Its cost blocks go too.`)) return;
+    if (!confirm(`Delete row ${ui.cur.r + 1} (${what})? Its cost blocks go too.${l.dels ? "\n\nIt came from a delivery in Lot update. The delivery stays there." : ""}`)) return;
     J.removeLine(data, l.id); persist(); counts();
     renderSheet(); focusSheet();
     toast("Row deleted.");
@@ -273,6 +290,7 @@
       const st = t.closest("[data-sstep]"); if (st) { ui.sMonth = shiftMonth(ui.sMonth, Number(st.dataset.sstep)); ui.cur = { r: 0, c: 0 }; renderSheet(); return; }
       if (t.closest("#jxAdd")) { addSheetRow(); return; }
       if (t.closest("#jxDel")) { deleteSheetRow(); return; }
+      if (t.closest("#jxNeed")) { showNeed(); return; }
       if (t.closest("#jxOpen")) { const l = sheetRows[ui.cur.r]; if (l) openLine(l.id); return; }
       const td = t.closest("#jxTable td[data-r]");
       if (td && !td.classList.contains("editing")) { setCur(Number(td.dataset.r), Number(td.dataset.c), false); focusSheet(); }
@@ -575,11 +593,12 @@
     if (!dlg.open) dlg.showModal();
     const go = $("#jbImpGo");
     if (go) go.addEventListener("click", () => {
-      let added = 0, replaced = 0;
-      for (const g of ok) { const r = J.applyBook(data, g, g.file); added += r.added; replaced += r.replaced; }
+      let added = 0, replaced = 0, joined = 0;
+      const lots = B() && window.Lots ? window.Lots.load().lots : []; // their deliveries are not billed twice
+      for (const g of ok) { const r = lots.length ? B().applyBook(J, data, lots, g, g.file) : J.applyBook(data, g, g.file); added += r.added; replaced += r.replaced; joined += r.joined || 0; }
       persist();
       dlg.close();
-      toast(`Imported ${plural(added, "bill line")}${replaced ? ` (${num(replaced)} read before were replaced)` : ""}.`);
+      toast(`Imported ${plural(added, "bill line")}${replaced ? ` (${num(replaced)} read before were replaced)` : ""}.${joined ? ` ${plural(joined, "delivery", "deliveries")} of Lot update joined to their bills, not added twice.` : ""}`);
       ui.sCo = ok.length ? ok[0].co : ui.sCo; ui.sMonth = ""; ui.cur = { r: 0, c: 0 };
       if (location.hash !== "#jobs/sheet") location.hash = "#jobs/sheet"; else { ui.tab = "sheet"; render(); }
     });
@@ -681,7 +700,7 @@
       if (cd) { const cs = readCosts(); cs.splice(Number(cd.dataset.cdel), 1); $("#jeCosts").innerHTML = cs.map((c, i) => costRow(c, i, $("#jeWork").value)).join(""); live(); return; }
       if (t.closest("#jeDelete")) {
         const l = data.lines.find((x) => x.id === ui.edit);
-        if (!l || !confirm(`Delete this bill line?\n\n${l.co} · ${l.party} · D.No ${l.dno} · ${J.dmy(l.date)} · sale ${rs(J.saleAmt(l))}\n\nThis cannot be undone.`)) return;
+        if (!l || !confirm(`Delete this bill line?\n\n${l.co} · ${l.party} · D.No ${l.dno} · ${J.dmy(l.date)} · sale ${rs(J.saleAmt(l))}${l.dels ? "\n\nIt came from a delivery in Lot update. The delivery stays there." : ""}\n\nThis cannot be undone.`)) return;
         J.removeLine(data, ui.edit); persist(); dlg.close(); toast("Bill line deleted."); render();
       }
     });
@@ -714,6 +733,8 @@
       setTimeout(() => { if (document.querySelector("dialog[open]")) return; if (ui.tab === "sheet") { focusSheet(); return; } const r = $("#page-jobs .lt-panel:not([hidden]) tr.jb-row"); if (r) r.focus({ preventScroll: true }); }, 0);
     },
     render, backupData, restoreData,
+    /** Lot update changes the bill lines of its deliveries here (js/lots-ui.js): fn(J, data), then saved and drawn. */
+    edit(fn) { data = J.load(); const r = fn(J, data); store(); counts(); if (!$("#page-jobs").hidden) render(); return r; },
     /** Open one bill line, or one party's ledger on the Dashboard (from Find, js/search-ui.js). */
     openLine(id) { data = J.load(); openLine(id); },
     party(name) {

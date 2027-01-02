@@ -5,7 +5,7 @@
   "scripts": {
     "db:local": "wrangler d1 migrations apply stitchsync-db --local",
     "dev": "wrangler pages dev . --port 8788",
-    "test": "node tests/all-cases.test.js && node tests/engine.test.js && node tests/dashboard.test.js && node tests/qa-rules.test.js && node tests/import.test.js && node tests/firm2.test.js && node tests/cards.test.js && node tests/lots.test.js && node tests/jobwork.test.js && node tests/search.test.js && node tests/statement.test.js && node tests/backup.test.js && node tests/machines.test.js",
+    "test": "node tests/all-cases.test.js && node tests/engine.test.js && node tests/dashboard.test.js && node tests/qa-rules.test.js && node tests/import.test.js && node tests/firm2.test.js && node tests/cards.test.js && node tests/lots.test.js && node tests/jobwork.test.js && node tests/search.test.js && node tests/statement.test.js && node tests/backup.test.js && node tests/machines.test.js && node tests/lotbill.test.js",
     "test:db": "wrangler d1 migrations apply stitchsync-db --local --persist-to .wrangler/test-state",
     "test:server": "wrangler pages dev . --port 8789 --persist-to .wrangler/test-state",
     "test:api": "wrangler d1 execute stitchsync-db --local --persist-to .wrangler/test-state --command \"DELETE FROM entries; DELETE FROM settings; UPDATE meta SET value = 0 WHERE key = 'seq';\" && node tests/api.test.js",

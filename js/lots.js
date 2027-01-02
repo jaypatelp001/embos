@@ -86,6 +86,7 @@
       deliveries: (Array.isArray(l.deliveries) ? l.deliveries : []).filter((x) => x && isIso(x.date)).map((x, i) => ({
         id: String(x.id || "D" + (i + 1)), date: x.date, bill: up(x.bill).slice(0, MAX_TEXT),
         work: wholePcs(x.work), plain: wholePcs(x.plain), short: wholePcs(x.short), note: clean(x.note).slice(0, MAX_NOTE), last: !!x.last, ...rateField(x.rate), ...(clean(x.product) ? { product: up(x.product).slice(0, MAX_TEXT) } : {}),
+        ...(typeof x.jw === "string" && x.jw ? { jw: x.jw } : {}), // its bill line in Jobwork (js/lotbill.js)
       })),
     }));
     let seq = Number(out.seq) || 0;
@@ -242,7 +243,7 @@
     if (i < 0) return fail("", "This delivery is not in the list any more.");
     const r = checkDelivery(l, x, l.deliveries.filter((y) => y.id !== delId));
     if (!r.ok) return r;
-    const delivery = l.deliveries[i] = { id: delId, ...r.delivery };
+    const delivery = l.deliveries[i] = { id: delId, ...r.delivery, ...(l.deliveries[i].jw ? { jw: l.deliveries[i].jw } : {}) };
     sortDels(l);
     return { ok: true, lot: l, delivery };
   }

@@ -4126,3 +4126,10 @@ html.splash-gone .pick:not(.again) .pick-card { animation: pick-rise .8s .1s cub
   .mx-table .mx-in.is-rs .input { width: 58px; } .mx-del { width: 30px; }
   .mx-top, .mx-top.is-edit, .mx-types, .mx-pays, .mx-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Deliveries of Lot update in Jobwork (owner, 2 Jan 2027) ---------- */
+.jb-needbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 10px; padding: 8px 14px; border-radius: var(--r); background: var(--amber-soft); color: var(--ink); font-size: 15px; }
+.jb-need { margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: #f3dfae; color: #5a3f05; font-size: 13px; font-style: normal; font-weight: 650; white-space: nowrap; }
+.jx-rn.is-lot { box-shadow: inset 3px 0 0 #0f4c5c; }
+.lt-injob { display: block; color: var(--ink-2); font-size: 13px; }
+.lt-del-hist .quick-btn { display: block; white-space: nowrap; }
