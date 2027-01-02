@@ -13,7 +13,7 @@ Answer:
 - A) No, SA uses Pallu / Multi only (used if no answer)
 - B) Yes. Then also tell how its day wage, holiday and leave are paid.
 
-Answer:
+Answer: **A** (2 Jan 2027). ST and SA use their own formulas. A new firm added later can use the formulas of all firms.
 
 **3. New machine like M-1 to M-9, or a new SA machine: which rates?**
 - A) Same rates as the other machines, one change updates all (used if no answer)

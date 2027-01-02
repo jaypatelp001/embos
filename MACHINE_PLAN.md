@@ -2,6 +2,20 @@
 
 Written 26 Dec 2026. Status: **plan only, nothing built.** Covers Shiv Trend (ST) and Shiv Arts (SA).
 
+## 0. Decision (2 Jan 2027)
+
+Machines are added in two ways:
+
+1. **In ST or SA:** a new machine uses the formulas of its own firm only. ST: Range table, Steps, Base + above limit, Base + minimum. SA: Pallu / Multi.
+2. **In a new firm added later:** every machine can use any formula of any firm.
+
+What this changes in the plan:
+
+- `rules.js` is one list of formulas. Each firm has a list of the formulas it may use: ST its four, SA its one, a new firm all.
+- No formula may ask "which firm is this" (`IS_SA`). That check is used today in the engine, store, app, import and export.
+- Adding a new firm on screen is step 7, after the machine steps: name, short name, its own saved data, staff, rates and holidays, and a place in the firm switch and in the backup. `js/firm.js` and `js/backup.js` have only f1 and f2 written in.
+- Still open for a new firm with both kinds of machine: how the daily salary, paid holidays and paid leave are paid. ST pays a day rate; SA has the basic salary inside the shift pay.
+
 ## 1. Goal
 
 1. The owner adds M-15 (ST) or M-6 (SA) on screen, picks a formula, types the numbers, and it works everywhere.
@@ -132,6 +146,7 @@ Each step is tested, pushed to Git and can be uploaded alone.
 | 4. Screens | Machines list, Add / Change / Stop, check before saving | New section |
 | 5. Excel | Export and import for added machines | M-15 sheet in the file |
 | 6. New formulas | Only when a real machine needs one | One more choice |
+| 7. New firm | Add a firm on screen; its machines can use every formula | Add firm |
 
 Step 2 has the most risk because it touches all pay. It changes nothing on screen, so any different figure is a bug.
 
@@ -172,7 +187,7 @@ The formula is added to `rules.js`, the five examples become tests, and it appea
 | # | Question | If no answer |
 |---|---|---|
 | 1 | Does a new ST machine pay the day wage or bonus only? | Follows the chosen formula |
-| 2 | Can an SA machine use an ST formula? | No, SA uses Pallu / Multi only |
+| 2 | Can an SA machine use an ST formula? | **Answered 2 Jan 2027: no.** ST and SA use their own formulas; a new firm can use all |
 | 3 | New Range-table or SA machine: same rates as the others, or its own? | Same rates |
 | 4 | Is a machine name needed next to M-15? | Optional box |
 | 5 | Is a new machine coming soon? Which firm, from which month, which formula? | Build without it |
