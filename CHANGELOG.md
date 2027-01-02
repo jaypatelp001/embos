@@ -5,7 +5,7 @@ Each entry says the date, the version (the `v=` tag in index.html) and whether i
 
 ## 2 Jan 2027
 
-- v=2027-01-02a · not live — The Thread card part of a lot has a Note box (owner). What is typed there prints in the NOTE box of the card, in Preview and Print. It starts with the design's note from Thread cards, if there is one. It is only for this print: it is not saved, and the lot's own note still does not print on the card.
+- v=2027-01-02a · live — The Thread card part of a lot has a Note box (owner). What is typed there prints in the NOTE box of the card, in Preview and Print. It starts with the design's note from Thread cards, if there is one. It is only for this print: it is not saved, and the lot's own note still does not print on the card.
 
 ## 30 Dec 2026
 
