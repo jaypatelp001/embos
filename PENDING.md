@@ -23,12 +23,19 @@ Example: ABHAR, challan 854, design 3097, 76 pcs, entered three times on 5 Aug.
 
 **Status:** not built.
 
-## New firm with every formula (noted 2 Jan 2027)
+## New firm (noted 2 Jan 2027)
 
-**Need:** add a firm on screen; its machines can use the formulas of ST and of SA. Adding machines inside ST and SA is built (v=2027-01-02b).
+**Status: ON HOLD (2 Jan 2027).** The user discusses it with the owner first. Do not start before they say so.
 
-**Ask the owner first:** in a firm with both kinds of machine, how are the daily salary, paid holidays and paid leave paid?
+**Two types, from one "Add firm" window (name, short code, "own machines? Yes / No"):**
 
-**Plan:** `MACHINE_PLAN.md`, step 7.
+1. **Only billing**, like Maa Chehar and Veer Fashion: Lot update, Jobwork, Statements, Outstanding, Search. Build this first.
+2. **With its own machines**, like ST and SA: type 1 plus its own Production. Its machines can use every formula of ST and SA. Plan: `MACHINE_PLAN.md`, step 7.
 
-**Status:** not built.
+**Questions for the owner:**
+
+1. Is a new firm coming soon? Its name and type?
+2. Jobwork purchase side: like ST (saroski) or like Maa Chehar (jobworker, cut work, stone)?
+3. Type 2 only: with both ST-type and SA-type machines, how are the daily salary, paid holidays and paid leave paid?
+
+**Where the company names are fixed in the code today:** `js/lots.js` (COMPANIES, COMPANY_ALIAS), `js/jobwork.js` (COS, CO_NAME, OWN, DEFAULT_KINDS, LOT_CO, splitParty, coFromFile; an unknown code is read as ST), `js/jobwork-ui.js` (sheet columns by company), `js/statement.js` (COS, CO_NAME, the company read from a file; rows of an unknown code are dropped). Production firms: `js/firm.js`, `js/backup.js` (f1, f2) and every `IS_SA` check.
