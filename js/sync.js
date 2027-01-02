@@ -19,7 +19,7 @@
   const Store = root.Store;
 
   const SNAP_KEY = "stitchsync.cloud.snapshot";
-  const SETTING_KEYS = ["operators", "salary", "rateHistory", "staff", "attendance", "extraPay", "holidays", "advances"];
+  const SETTING_KEYS = ["operators", "salary", "rateHistory", "staff", "attendance", "extraPay", "holidays", "advances", "machines"];
   const BATCH = 10;            // changes per request (server limit)
   const POLL_MS = 15000;       // ask for other devices' changes
   const FULL_MS = 10 * 60000;  // full reload now and then, as a safety net

@@ -85,7 +85,9 @@
       sequenceExtra: Array.from({ length: nSteps }, (_, i) => R("L", SA_STEP1 + i)),
     };
   }
-  function bonusFormula(machine, r, shift, rates) {
+  /** own = an added machine with its own numbers: they are written inside the formula, not read from the Master Sheet. */
+  function bonusFormula(machine, r, shift, rates, own) {
+    if (own) return SA ? Engine.excelFormulaSA(r, shift, rates) : Engine.kindOf(machine) === "std" ? Engine.excelFormula(r, shift, rates) : Engine.excelFormulaSpecial(machine, r, shift, rates);
     if (SA) return Engine.excelFormulaSA(r, shift, rates, saRefs(rates.sa.steps.length));
     if (Engine.kindOf(machine) === "std") return Engine.excelFormula(r, shift, rates, rateRefs(rates.ranges.length));
     return Engine.excelFormulaSpecial(machine, r, shift, rates, { special: specialLayout(rates.special.m10.steps.length, rates.special.m14.steps.length).refs });
@@ -220,7 +222,7 @@
     });
 
     const { rows } = Store.machineSheet(state, machine, y, m);
-    const rates = Store.ratesFor(state, y, m);
+    const rates = Store.ratesFor(state, y, m, machine), own = !!Store.ownRates(state, machine, Store.ym(y, m));
     rows.forEach((row, idx) => {
       const r = idx + 3;
       for (const [shift, base] of [["Day", 0], ["Night", NIGHT]]) {
@@ -235,7 +237,7 @@
           put(col(base + NOTES_I) + r, cellVal(e.notes));
         }
         const b = half && half.calc.bonus != null ? half.calc.bonus : "";
-        const f = bonusFormula(machine, r, shift, rates);
+        const f = bonusFormula(machine, r, shift, rates, own);
         ws[col(base + BONUS_I) + r] = b === "" ? { t: "s", v: "", f } : { t: "n", v: b, f };
       }
     });
@@ -260,7 +262,7 @@
     const XLSX = root.XLSX;
     const ws = {};
     const col = (c) => XLSX.utils.encode_col(c);
-    const machines = Engine.MACHINES;
+    const machines = Store.machinesIn(state, y, m);
     const { rows } = Store.dashboard(state, y, m, {});
     const lastRow = Store.daysInMonth(y, m) + 2;
     const helper = helperNames(state, y, m);
@@ -317,7 +319,7 @@
    * Hidden "_DaysHelper": one column per operator, one row per date (rows 3+ like the machine sheets).
    * A cell is 1 when the operator is on any machine that date (Day or Night), else 0.
    */
-  function daysHelperSheet(state, y, m, machines = Engine.MACHINES) {
+  function daysHelperSheet(state, y, m, machines = Store.machinesIn(state, y, m)) {
     const XLSX = root.XLSX;
     const col = (c) => XLSX.utils.encode_col(c);
     const ws = {};
@@ -339,11 +341,12 @@
   }
 
   /**
-   * Hidden "_RateDaysHelper": like _DaysHelper but only M-1 … M-9 — the dates that earn the day rate
+   * Hidden "_RateDaysHelper": like _DaysHelper but only the day rate machines (M-1 … M-9 and added ones like them) — the dates that earn the day rate
    * (M-10 … M-14 pay bonus only, owner 28 Nov 2026).
    */
+  const rateMachines = (state, y, m) => Store.machinesIn(state, y, m).filter(Engine.paysDayRate);
   function rateDaysHelperSheet(state, y, m) {
-    return daysHelperSheet(state, y, m, Engine.STD_MACHINES);
+    return daysHelperSheet(state, y, m, rateMachines(state, y, m));
   }
 
   /**
@@ -355,7 +358,7 @@
     const col = (c) => XLSX.utils.encode_col(c);
     const ws = {};
     const { rows } = Store.salary(state, y, m);
-    const n = Store.daysInMonth(y, m);
+    const n = Store.daysInMonth(y, m), std = rateMachines(state, y, m);
     const blocks = [["G", "H", "I", "L"], ["V", "W", "X", "AA"]]; // Stitch, Fixed/Stitch, first and last operator column
     ws.A1 = { t: "s", v: "Row" };
     rows.forEach((op, i) => {
@@ -363,10 +366,10 @@
       ws[c + "1"] = { t: "s", v: op.operator };
       for (let r = 3; r <= n + 2; r++) {
         if (SA) { ws[c + r] = { t: "n", v: 0 }; continue; } // Firm 2 has no 1-operator Fix day wage
-        const parts = Engine.STD_MACHINES.flatMap((k) => blocks.map(([S, M, A, Z]) =>
+        const parts = std.flatMap((k) => blocks.map(([S, M, A, Z]) =>
           `('M-${k}'!$${M}${r}="Fixed")*ISNUMBER('M-${k}'!$${S}${r})*(COUNTA('M-${k}'!$${A}${r}:$${Z}${r})=1)*COUNTIF('M-${k}'!$${A}${r}:$${Z}${r},${c}$1)`));
         const iso = Store.isoDate(y, m, r - 2);
-        const solo = state.entries.some((e) => Engine.STD_MACHINES.includes(e.machine) && e.date === iso && e.ops.includes(op.operator) && Store.bonus(state, e).soloFix);
+        const solo = state.entries.some((e) => std.includes(e.machine) && e.date === iso && e.ops.includes(op.operator) && Store.bonus(state, e).soloFix);
         ws[c + r] = { t: "n", v: solo ? 1 : 0, f: `IF((${parts.join("+")})>0,1,0)` };
       }
     });
@@ -480,7 +483,7 @@
     const n = daysInMonth;
     const dashRows = Store.dashboard(state, y, m, {}).rows.length;
     const dEnd = 5 + Math.max(1, dashRows);
-    const bonusCol = col(2 + Engine.MACHINES.length * 2); // Dashboard TOTAL Bonus column
+    const bonusCol = col(2 + Store.machinesIn(state, y, m).length * 2); // Dashboard TOTAL Bonus column
     const perDay = settings.basis === "perDay";
 
     ws.A1 = { t: "s", v: "SALARY - OPERATOR" };
@@ -491,7 +494,7 @@
     ws.A4 = SA ? { t: "s", v: "SA: Days present = dates worked on any machine (Day and Night on the same date = 1 day). Day rate = the Excel 'Additional Salary' ÷ 30. Bonus = all machine bonuses. Paid holidays (Holidays sheet) and paid leave are paid at the holiday / leave rate: the Multi or Sequence 1-operator basic salary (Master Sheet L6 / L7), whichever the operator worked more shifts on this month (tie = Multi; see Notes). Paid leave: E2 days when absent E2 days or less (no absence = E2 extra days), absent more = none." } : { t: "s", v: "Days present = dates on M-1 to M-9. M-10 to M-14 pay bonus only (no day rate); operators with no date on M-1 to M-9 get no paid holidays or paid leave. A 1-operator Fix day pays ₹650 + range bonus (in the Bonus column) instead of that day's rate. Paid holidays (see the Holidays sheet) are paid at the day rate for holidays not worked on any machine. Paid leave: up to E2 absent days a month are paid at the day rate (absent = days in month − dates worked on any machine − paid holidays)." };
     ws.D2 = { t: "s", v: "Paid leave days a month:" };
     ws.E2 = { t: "n", v: perDay ? settings.paidLeave : 0 }; // paid if absent this many days or less, else 0 (owner, 2 Dec 2026); change it here and the sheet recalculates
-    const head = ["Sr. No.", "Employee Name", "Total Days in Month", SA ? "Days Present" : "Days Present (M-1 to M-9)", "1-Operator Fix Days", "Paid Holidays", "Paid Leave", SA ? "Holiday / Leave Rate (₹ per day)" : "Day Rate (₹ per day)", "Base Pay", "Bonus", "Extra Pay", "Total Salary Payable", "Notes"];
+    const head = ["Sr. No.", "Employee Name", "Total Days in Month", SA ? "Days Present" : `Days Present (${["M-1 to M-9", ...rateMachines(state, y, m).filter((k) => !Engine.BASE_MACHINES.includes(k)).map((k) => `M-${k}`)].join(", ")})`, "1-Operator Fix Days", "Paid Holidays", "Paid Leave", SA ? "Holiday / Leave Rate (₹ per day)" : "Day Rate (₹ per day)", "Base Pay", "Bonus", "Extra Pay", "Total Salary Payable", "Notes"];
     head.forEach((h, i) => (ws[col(i) + "5"] = { t: "s", v: h }));
 
     rows.forEach((r, i) => {
@@ -527,12 +530,29 @@
     return ws;
   }
 
+  /** "New machines": the machines added on screen and how they are paid this month. null when there are none. */
+  function newMachinesSheet(state, y, m) {
+    const list = Store.machinesIn(state, y, m).map((k) => Store.findMachine(state, k)).filter(Boolean);
+    if (!list.length) return null;
+    const ws = {}, s = (v) => ({ t: "s", v });
+    ws.A1 = s("NEW MACHINES"); ws.A2 = s("Period:"); ws.B2 = s(`${MONTHS[m - 1]} ${y}`);
+    ["Machine", "Name", "Works like", "Pay", "Starts", "Stopped after"].forEach((h, i) => (ws[String.fromCharCode(65 + i) + "4"] = s(h)));
+    list.forEach((x, i) => {
+      const own = !!Store.ownRates(state, x.no, Store.ym(y, m));
+      [`M-${x.no}`, x.name || "", `M-${x.like}`, own ? "Its own amounts (inside the Bonus formulas of its sheet)" : `Same as M-${x.like} (Master Sheet)`, Store.monthText(x.from), x.to ? Store.monthText(x.to) : ""]
+        .forEach((v, c) => (ws[String.fromCharCode(65 + c) + (5 + i)] = s(v)));
+    });
+    ws["!ref"] = `A1:F${4 + list.length}`;
+    ws["!cols"] = [10, 22, 12, 52, 18, 18].map((w) => ({ wch: w }));
+    return ws;
+  }
+
   /** The whole month workbook (all machine sheets, Dashboard, salary sheets, Master Sheet, helpers). */
   function buildWorkbook(state, y, m) {
     const XLSX = root.XLSX;
     if (!XLSX) throw new Error("The Excel library did not load. Check the internet connection and reload the page.");
     const wb = XLSX.utils.book_new();
-    for (const k of Engine.MACHINES) XLSX.utils.book_append_sheet(wb, machineSheet(state, k, y, m), `M-${k}`);
+    for (const k of Store.machinesIn(state, y, m)) XLSX.utils.book_append_sheet(wb, machineSheet(state, k, y, m), `M-${k}`);
     const master = masterSheet(state, y, m);
     // Same order as the original workbook
     XLSX.utils.book_append_sheet(wb, dashboardSheet(state, y, m), "Dashboard - Operator");
@@ -546,6 +566,8 @@
     XLSX.utils.book_append_sheet(wb, advancesSheet(state, y, m), "Advances");
     XLSX.utils.book_append_sheet(wb, fixHelperSheet(state, y, m), "_FixHelper");
     XLSX.utils.book_append_sheet(wb, holidayHelperSheet(state, y, m), "_HolidayHelper");
+    const news = newMachinesSheet(state, y, m);
+    if (news) XLSX.utils.book_append_sheet(wb, news, "New machines");
     wb.Workbook = { Sheets: wb.SheetNames.map((nm) => ({ name: nm, Hidden: nm.startsWith("_") ? 1 : 0 })) };
     return wb;
   }

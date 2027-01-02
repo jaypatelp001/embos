@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#e9e0d4">
   <meta name="description" content="Embroidery production entry, machine sheets and operator bonus dashboard.">
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=2027-01-02a">
+  <link rel="stylesheet" href="css/styles.css?v=2027-01-02b">
 </head>
 <body>
   <!-- Icons: Phosphor duotone 2.1.1 (MIT, LICENSE-phosphor.txt), owner 26 Dec 2026. .ph2 = the second tone. -->
@@ -503,6 +503,7 @@
           </div>
         </header>
 
+        <div class="mach-warn" data-mach-warn role="alert" hidden></div>
         <form class="filters card" id="filters" aria-labelledby="flTitle">
           <div class="fl-head">
             <h2 id="flTitle">Filter</h2>
@@ -766,6 +767,7 @@
             </button>
           </div>
         </header>
+        <div class="mach-warn" data-mach-warn role="alert" hidden></div>
 
         <div class="kpis" id="salKpis"></div>
 
@@ -910,6 +912,13 @@
             <h1>Staff &amp; Rates</h1>
           </div>
         </header>
+
+        <!-- Machines (owner, 2 Jan 2027): js/machines-ui.js -->
+        <section class="card mach-card" id="machCard" aria-labelledby="machTitle">
+          <div class="mach-head"><div><h2 id="machTitle">Machines</h2><p class="muted" id="machCount"></p></div>
+            <button type="button" class="btn btn-primary" data-add-machine><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add machine</button></div>
+          <ul class="mach-list" id="machList"></ul>
+        </section>
 
         <section class="card hol-link-card" aria-labelledby="holLinkTitle">
           <svg class="hol-link-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></svg>
@@ -1225,25 +1234,26 @@
     <div class="fs-body" id="fdList" aria-live="polite"></div>
   </dialog>
 
-  <script src="js/firm.js?v=2027-01-02a"></script>
+  <script src="js/firm.js?v=2027-01-02b"></script>
   <script src="js/vendor/xlsx.full.min.js"></script><!-- SheetJS 0.18.5 (Apache-2.0), kept locally so Excel export works offline -->
-  <script src="js/engine.js?v=2027-01-02a"></script>
-  <script src="js/store.js?v=2027-01-02a"></script>
-  <script src="js/seed-june-2026.js?v=2027-01-02a"></script>
-  <script src="js/backup.js?v=2027-01-02a"></script>
-  <script src="js/export.js?v=2027-01-02a"></script>
-  <script src="js/import.js?v=2027-01-02a"></script>
-  <script src="js/sync.js?v=2027-01-02a"></script>
-  <script src="js/cards.js?v=2027-01-02a"></script>
-  <script src="js/cards-ui.js?v=2027-01-02a"></script>
-  <script src="js/lots.js?v=2027-01-02a"></script>
-  <script src="js/lots-ui.js?v=2027-01-02a"></script>
-  <script src="js/jobwork.js?v=2027-01-02a"></script>
-  <script src="js/jobwork-ui.js?v=2027-01-02a"></script>
-  <script src="js/statement.js?v=2027-01-02a"></script>
-  <script src="js/statement-ui.js?v=2027-01-02a"></script>
-  <script src="js/search.js?v=2027-01-02a"></script>
-  <script src="js/search-ui.js?v=2027-01-02a"></script>
-  <script src="js/app.js?v=2027-01-02a"></script>
+  <script src="js/engine.js?v=2027-01-02b"></script>
+  <script src="js/store.js?v=2027-01-02b"></script>
+  <script src="js/seed-june-2026.js?v=2027-01-02b"></script>
+  <script src="js/backup.js?v=2027-01-02b"></script>
+  <script src="js/export.js?v=2027-01-02b"></script>
+  <script src="js/import.js?v=2027-01-02b"></script>
+  <script src="js/sync.js?v=2027-01-02b"></script>
+  <script src="js/cards.js?v=2027-01-02b"></script>
+  <script src="js/cards-ui.js?v=2027-01-02b"></script>
+  <script src="js/lots.js?v=2027-01-02b"></script>
+  <script src="js/lots-ui.js?v=2027-01-02b"></script>
+  <script src="js/jobwork.js?v=2027-01-02b"></script>
+  <script src="js/jobwork-ui.js?v=2027-01-02b"></script>
+  <script src="js/statement.js?v=2027-01-02b"></script>
+  <script src="js/statement-ui.js?v=2027-01-02b"></script>
+  <script src="js/search.js?v=2027-01-02b"></script>
+  <script src="js/search-ui.js?v=2027-01-02b"></script>
+  <script src="js/machines-ui.js?v=2027-01-02b"></script>
+  <script src="js/app.js?v=2027-01-02b"></script>
 </body>
 </html>

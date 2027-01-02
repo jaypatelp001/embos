@@ -90,10 +90,34 @@
   const FLAT_RULE_MACHINES = SA ? [] : [...FLAT_MACHINES, 14];
   /** Machines with the M-10 Fixed / Stitch rule and rates: M-10 and M-14 (owner, 5 Dec 2026). */
   const LADDER_MACHINES = SA ? [] : [10, 14];
-  const MACHINES = SA ? STD_MACHINES.slice() : [...STD_MACHINES, 10, 11, 12, 13, 14];
+  /** The machines written in the software. Added machines (owner, 2 Jan 2027) come after them, see setMachines. */
+  const BASE_MACHINES = SA ? STD_MACHINES.slice() : [...STD_MACHINES, 10, 11, 12, 13, 14];
+  /** Every machine: built in + added. The same array is filled again by setMachines, so every file sees the change. */
+  const MACHINES = BASE_MACHINES.slice();
+  const MAX_MACHINES = 30; // built in + added; the hidden Excel day formulas stay under 8,192 characters
+  const added = new Map(); // no → { like, from: "YYYY-MM", to: "YYYY-MM" | null }
+
+  // ---------------------------------------------------------------------------
+  // Added machines (owner, 2 Jan 2027). A new machine "works like" a built-in machine of its firm: it uses the same
+  // tested formula, with that machine's numbers or its own (Store.ratesFor). Nothing is calculated here for it.
+  //   list = state.machines: [{ no, name, like, from, to, rates }]
+  // ---------------------------------------------------------------------------
+  function setMachines(list) {
+    added.clear();
+    for (const x of Array.isArray(list) ? list : []) if (x && Number.isInteger(x.no) && !BASE_MACHINES.includes(x.no) && BASE_MACHINES.includes(x.like)) added.set(x.no, { like: x.like, from: x.from, to: x.to || null });
+    MACHINES.length = 0;
+    MACHINES.push(...BASE_MACHINES, ...[...added.keys()].sort((a, b) => a - b));
+  }
+  /** The built-in machine whose formula this machine uses (a built-in machine: itself). */
+  const likeOf = (machine) => { const x = added.get(Number(machine)); return x ? x.like : Number(machine); };
+  /** Does the machine run in this month ("YYYY-MM")? Built-in machines always do. */
+  function runsIn(machine, month) {
+    const x = added.get(Number(machine));
+    return x ? x.from <= month && (!x.to || month <= x.to) : BASE_MACHINES.includes(Number(machine));
+  }
   /** "std" = M-1 … M-9 · "ladder" = M-10, M-14 · "flat" = M-11 … M-13 · "sa" = every machine of Firm 2 */
   function kindOf(machine) {
-    const m = Number(machine);
+    const m = likeOf(machine);
     if (SA) return "sa";
     return LADDER_MACHINES.includes(m) ? "ladder" : FLAT_MACHINES.includes(m) ? "flat" : "std";
   }
@@ -392,7 +416,7 @@
   const xRound = (x) => Math.floor(x + 0.5 + 1e-9);
 
   /** The Fixed / Stitch rate set of a machine: M-14 has its own (owner, 5 Dec 2026), else M-10's. */
-  const ladderRates = (sp, machine) => (Number(machine) === 14 ? sp.m14 : sp.m10);
+  const ladderRates = (sp, machine) => (likeOf(machine) === 14 ? sp.m14 : sp.m10);
   /** M-10 / M-14 Fixed amount for one shift before sharing: { amount, step (index, -1 below the first), above, extra }. L = rate set. */
   function m10Fixed(stitch, L) {
     let i = -1;
@@ -413,14 +437,14 @@
   }
   /** M-11 … M-13 amount for one shift before sharing (also M-14 Fixed and older M-14 shifts without Fixed/Stitch). */
   function flatAmount(machine, stitch, sp) {
-    const r = sp.flat.machines[machine];
+    const r = sp.flat.machines[likeOf(machine)];
     const extra = stitch <= r.threshold ? 0 : blocks(stitch - r.threshold, sp.flat.rupees, sp.flat.per);
     return { amount: r.base + extra, base: r.base, threshold: r.threshold, extra };
   }
 
   /** Bonus for a shift on M-10 … M-14 (bonus only — no day wage on these machines). */
   function calcSpecial(row, rates) {
-    const machine = Number(row.machine), kind = kindOf(machine);
+    const machine = Number(row.machine), kind = kindOf(machine), like = likeOf(machine);
     const sp = normalizeRates(rates || DEFAULT_RATES).special;
     const stitch = row.stitch;
     const nOps = realOps(row.ops).length, n = shareCount(row.ops); // nOps: real people (M-10 / M-14 Stitch is 1 person only)
@@ -435,10 +459,10 @@
     };
     const mode = normMode(row.mode);
     // M-14 Fixed = the old Excel M-14 rule (owner, 6 Dec 2026); older M-14 shifts without Fixed/Stitch use it too.
-    const m14Flat = machine === 14 && mode !== "Stitch";
+    const m14Flat = like === 14 && mode !== "Stitch";
     if (kind === "flat" || m14Flat) {
       const f = flatAmount(machine, stitch, sp);
-      const name = m14Flat ? (mode === "Fixed" ? "M-14 Fixed" : "M-14 (no Fixed/Stitch chosen, Fixed rule)") : `M-${machine}`;
+      const name = m14Flat ? (mode === "Fixed" ? `M-${machine} Fixed` : `M-${machine} (no Fixed/Stitch chosen, Fixed rule)`) : `M-${machine}`;
       const what = f.extra
         ? `${name}: ₹${fmt(f.base)} + ₹${fmt(f.extra)} (${fmt(stitch - f.threshold)} stitches above ${fmt(f.threshold)}, ₹${fmt(sp.flat.rupees)} per ${fmt(sp.flat.per)})`
         : `${name}: ${fmt(stitch)} stitches, not above ${fmt(f.threshold)}`;
@@ -447,22 +471,22 @@
     if (!mode) return { ...base, bonus: null, perOperator: null, split: false, status: "nomode", explain: "Choose Fixed or Stitch to calculate the bonus." };
     if (mode === "Stitch") {
       // M-10 Stitch: 1 operator only. M-14 Stitch: 2+ operators allowed, shared like every machine (owner, 6 Dec 2026).
-      if (nOps > 1 && machine !== 14) return { ...base, bonus: null, perOperator: null, split: false, status: "invalid", explain: `M-${machine} Stitch mode is for 1 operator only. With 2 or more operators choose Fixed.` };
+      if (nOps > 1 && like !== 14) return { ...base, bonus: null, perOperator: null, split: false, status: "invalid", explain: `M-${machine} Stitch mode is for 1 operator only. With 2 or more operators choose Fixed.` };
       const L = ladderRates(sp, machine);
       let amount, what;
-      if (machine === 14) {
+      if (like === 14) {
         const a = m14StitchAmount(stitch, L);
         amount = a.amount;
         what = a.low
-          ? `M-14 Stitch: ${fmt(stitch)} stitches, up to ${fmt(L.stitchAbove)} = ₹${fmt(amount)}`
-          : `M-14 Stitch: ₹${fmt(a.base)} (₹${fmt(L.stitchRupees)} per ${fmt(L.stitchPer)}) + ₹${fmt(a.extra)} (${fmt(stitch - L.stitchAbove)} above ${fmt(L.stitchAbove)}) = ₹${fmt(amount)}`;
+          ? `M-${machine} Stitch: ${fmt(stitch)} stitches, up to ${fmt(L.stitchAbove)} = ₹${fmt(amount)}`
+          : `M-${machine} Stitch: ₹${fmt(a.base)} (₹${fmt(L.stitchRupees)} per ${fmt(L.stitchPer)}) + ₹${fmt(a.extra)} (${fmt(stitch - L.stitchAbove)} above ${fmt(L.stitchAbove)}) = ₹${fmt(amount)}`;
       } else {
         amount = xRound((stitch * L.stitchRupees) / L.stitchPer);
         what = `M-${machine} Stitch: ${fmt(stitch)} stitches × ₹${fmt(L.stitchRupees)} per ${fmt(L.stitchPer)}, rounded = ₹${fmt(amount)}`;
       }
       const bonus = n > 1 ? xRound(amount / n) : amount;
       const explain = n > 1 ? `${what}, shared by ${n}${nOps < n ? " (BANDH counted)" : ""} = ₹${fmt(bonus)} each${amount % n ? " (rounded)" : ""}.` : `${what}.`;
-      return { ...base, bonus, perOperator: bonus, split: n > 1, status: "ok", explain: `${explain}${machine === 14 ? "" : " 1 operator only."} Bonus only on this machine (no day rate).` };
+      return { ...base, bonus, perOperator: bonus, split: n > 1, status: "ok", explain: `${explain}${like === 14 ? "" : " 1 operator only."} Bonus only on this machine (no day rate).` };
     }
     const L = ladderRates(sp, machine), f = m10Fixed(stitch, L);
     const what = f.step < 0
@@ -475,8 +499,8 @@
   function specialLadder(machine, rates, stitch) {
     const sp = normalizeRates(rates || DEFAULT_RATES).special, kind = kindOf(machine);
     const has = typeof stitch === "number" && isFinite(stitch);
-    if (kind === "flat" || Number(machine) === 14) {
-      const r = sp.flat.machines[machine];
+    if (kind === "flat" || likeOf(machine) === 14) {
+      const r = sp.flat.machines[likeOf(machine)];
       return [
         { label: `Up to ${fmt(r.threshold)}`, amount: `₹${fmt(r.base)}`, on: has && stitch <= r.threshold },
         { label: `Above ${fmt(r.threshold)}`, amount: `₹${fmt(r.base)} + ₹${fmt(sp.flat.rupees)}/${fmt(sp.flat.per)} above`, on: has && stitch > r.threshold },
@@ -553,22 +577,22 @@
     const cnt = `(COUNTA(${A}${r}:${D}${r})-COUNTIF(${A}${r}:${D}${r},"BANDH"))`; // real people (M-10 / M-14 Stitch: 1 only)
     const n = `MAX(1,COUNTA(${A}${r}:${D}${r}))`; // divide by every name, BANDH included (owner, 5 Dec 2026)
     const sp = normalizeRates(rates || DEFAULT_RATES).special;
-    const R = refs && refs.special;
+    const R = refs && refs.special, like = likeOf(machine);
     const blk = (x, rupees, per, numRupees) => (!R && numRupees === 1 ? `INT((${x})/${per})` : `INT(ROUND(INT((${x})/${per})*${rupees},2))`);
     if (kindOf(machine) === "flat") {
-      const base = R ? R.flat.base[machine] : sp.flat.machines[machine].base;
-      const thr = R ? R.flat.threshold[machine] : sp.flat.machines[machine].threshold;
+      const base = R ? R.flat.base[like] : sp.flat.machines[like].base;
+      const thr = R ? R.flat.threshold[like] : sp.flat.machines[like].threshold;
       const rup = R ? R.flat.rupees : sp.flat.rupees, per = R ? R.flat.per : sp.flat.per;
       return `IF(NOT(ISNUMBER(${s})),"",ROUND((${base}+IF(${s}<=${thr},0,${blk(`${s}-${thr}`, rup, per, sp.flat.rupees)}))/${n},0))`;
     }
     const L = ladderRates(sp, machine);
-    const v = R ? (Number(machine) === 14 ? R.m14 : R.m10) : { stitchRupees: L.stitchRupees, stitchPer: L.stitchPer, minimum: L.minimum, topRupees: L.topRupees, topPer: L.topPer, from: L.steps.map((x) => x.from), amount: L.steps.map((x) => x.amount) };
+    const v = R ? (like === 14 ? R.m14 : R.m10) : { stitchRupees: L.stitchRupees, stitchPer: L.stitchPer, minimum: L.minimum, topRupees: L.topRupees, topPer: L.topPer, from: L.steps.map((x) => x.from), amount: L.steps.map((x) => x.amount) };
     const stitchAmt = !R && L.stitchRupees === 1 ? `ROUND(${s}/${v.stitchPer},0)` : `ROUND(${s}*${v.stitchRupees}/${v.stitchPer},0)`;
     let ladderF = `${v.amount[v.amount.length - 1]}+${blk(`${s}-${v.from[v.from.length - 1]}`, v.topRupees, v.topPer, L.topRupees)}`;
     for (let i = v.from.length - 2; i >= 0; i--) ladderF = `IF(${s}<${v.from[i + 1]},${v.amount[i]}+${blk(`${s}-${v.from[i]}`, v.topRupees, v.topPer, L.topRupees)},${ladderF})`;
     ladderF = `IF(${s}<${v.from[0]},${v.minimum},${ladderF})`;
     // M-14 Fixed (and Fixed/Stitch blank on older shifts): the old M-14 rule, ₹400 + ₹1 per 1,000 above 3L (owner, 6 Dec 2026).
-    if (Number(machine) === 14) {
+    if (like === 14) {
       const base = R ? R.flat.base[14] : sp.flat.machines[14].base, thr = R ? R.flat.threshold[14] : sp.flat.machines[14].threshold;
       const rup = R ? R.flat.rupees : sp.flat.rupees, per = R ? R.flat.per : sp.flat.per;
       const fixed = `ROUND((${base}+IF(${s}<=${thr},0,${blk(`${s}-${thr}`, rup, per, sp.flat.rupees)}))/${n},0)`;
@@ -709,7 +733,7 @@
   const MAX_OPS = 4; // operators per shift (Operator 1 ... Operator 4), every machine (owner, 28 Nov 2026)
   const api = {
     MAX_OPS, realOps, shareCount, FIX_WAGE, DEFAULT_RATES, DEFAULT_SPECIAL, normalizeRates, normalizeSpecial, ladderRates, tiersOf, calcBonus, calcSpecial, perText, perStitchAmount, fixTopText, fixTopUp, sharedTopUp,
-    normMode, tierFor, excelFormula, excelFormulaSpecial, specialLadder, TIERS, MACHINES, STD_MACHINES, FLAT_MACHINES, FLAT_RULE_MACHINES, LADDER_MACHINES, kindOf, hasMode, paysDayRate,
+    normMode, tierFor, excelFormula, excelFormulaSpecial, specialLadder, TIERS, MACHINES, BASE_MACHINES, MAX_MACHINES, setMachines, likeOf, runsIn, STD_MACHINES, FLAT_MACHINES, FLAT_RULE_MACHINES, LADDER_MACHINES, kindOf, hasMode, paysDayRate,
     FIRM, IS_SA: SA, DEFAULT_SA, normalizeSA, normPallu, normSeq, calcSA, saBasic, saFixed, saLadder, excelFormulaSA, SA_COLS,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

@@ -23,10 +23,12 @@ Example: ABHAR, challan 854, design 3097, 76 pcs, entered three times on 5 Aug.
 
 **Status:** not built.
 
-## New machines added on screen, ST and SA (noted 26 Dec 2026)
+## New firm with every formula (noted 2 Jan 2027)
 
-**Waiting for:** owner answers in `MACHINE_QUESTIONS.md`. Build planned 2 to 3 days later, after the answers.
+**Need:** add a firm on screen; its machines can use the formulas of ST and of SA. Adding machines inside ST and SA is built (v=2027-01-02b).
 
-**Plan:** `MACHINE_PLAN.md`, starting with step 1 (safety warnings).
+**Ask the owner first:** in a firm with both kinds of machine, how are the daily salary, paid holidays and paid leave paid?
+
+**Plan:** `MACHINE_PLAN.md`, step 7.
 
 **Status:** not built.

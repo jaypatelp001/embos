@@ -20,7 +20,7 @@
 
   /** The Production data of one firm, as the backup file keeps it. */
   const pick = (s) => ({ operators: s.operators, salary: s.salary ?? null, rateHistory: s.rateHistory, staff: s.staff, attendance: s.attendance,
-    extraPay: s.extraPay, holidays: s.holidays, advances: s.advances, entries: s.entries });
+    extraPay: s.extraPay, holidays: s.holidays, advances: s.advances, machines: s.machines || [], entries: s.entries });
 
   /** firm = the open one, state = its data, other = the other firm's saved state or null; shared = { cards, lots, jobwork, statement }. */
   function make(firm, state, other, shared, now) {
@@ -61,6 +61,7 @@
     if (d.salary) state.salary = d.salary; else delete state.salary;
     state.rateHistory = Array.isArray(d.rateHistory) ? d.rateHistory : [];
     if (d.staff) state.staff = d.staff; else delete state.staff;
+    state.machines = Array.isArray(d.machines) ? d.machines : []; // added machines (owner, 2 Jan 2027); older files have none
     for (const k of ["attendance", "extraPay", "holidays"]) state[k] = isObj(d[k]) ? d[k] : {};
     state.advances = (Array.isArray(d.advances) ? d.advances : []).filter((a) => a && a.op && /^\d{4}-\d{2}-\d{2}$/.test(String(a.date)) && a.amount > 0).map((a) => ({ ...a, id: a.id || uid() }));
     return state;

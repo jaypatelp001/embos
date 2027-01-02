@@ -124,14 +124,22 @@
     return out.join(", ");
   }
 
+  /** How many Day / Night rows of a machine sheet have a stitch count or an operator. */
+  function filledShifts(ws, dim) {
+    const blocks = blocksOf(ws); let n = 0;
+    for (const c of Object.values(blocks || {})) for (let r = FIRST_ROW; r < FIRST_ROW + dim; r++)
+      if (["stitch", "op1", "op2", "op3", "op4"].some((f) => { const v = c[f] ? cell(ws, c[f] + r) : null; return v !== null && !(v && v.error); })) n++;
+    return n;
+  }
+
   /**
    * Read the workbook. opts = { year, month } to force the month.
    * Returns { ok, error?, year, month, monthFrom, shifts, perMachine, days, noteDays, problems, staffDays, staffSalaries, sheets }
    *   problems: [{ level: "fixed" | "check", title, items: [string] }]
    */
   function parseWorkbook(wb, opts = {}) {
-    const machines = Engine.MACHINES.filter((k) => wb.Sheets[`M-${k}`]);
-    if (!machines.length) return { ok: false, error: `This file has no machine sheets (M-1 … M-${Engine.MACHINES.length}). Choose the monthly ${FILE_NAME} Excel file.` };
+    const inFile = Engine.MACHINES.filter((k) => wb.Sheets[`M-${k}`]);
+    if (!inFile.length) return { ok: false, error: `This file has no machine sheets (M-1 … M-${Engine.BASE_MACHINES.length}). Choose the monthly ${FILE_NAME} Excel file.` };
     const found = opts.year && opts.month ? { y: opts.year, m: opts.month, from: "the month you chose" } : findMonth(wb);
     if (!found) return { ok: false, needMonth: true, error: "The month could not be found in this file. Choose the month below." };
     const y = found.y, m = found.m, dim = Store.daysInMonth(y, m);
@@ -139,6 +147,12 @@
     const add = (level, title, item) => { const k = level + "|" + title; if (!P.has(k)) P.set(k, { level, title, items: [] }); if (item) P.get(k).items.push(item); };
     const shifts = [], noteDays = new Map(), perMachine = {};
     const where = (k, day, shift) => `M-${k}, ${day} ${MONTHS[m - 1].slice(0, 3)}, ${shift}`;
+
+    const month = Store.ym(y, m), machines = inFile.filter((k) => Engine.runsIn(k, month));
+    // Sheets with shifts of a machine the software does not know, or that does not run in this month (owner, 2 Jan 2027).
+    // Their shifts are not read, so this is always said out loud: [{ no, shifts, known }].
+    const unknown = wb.SheetNames.map((n) => /^M-(\d{1,2})$/.exec(n)).filter(Boolean).map((x) => Number(x[1])).filter((k) => !machines.includes(k))
+      .map((no) => ({ no, shifts: filledShifts(wb.Sheets[`M-${no}`], dim), known: Engine.MACHINES.includes(no) })).filter((x) => x.shifts);
 
     for (const k of machines) {
       const ws = wb.Sheets[`M-${k}`];
@@ -211,7 +225,7 @@
             const t = String(modeRaw && !modeRaw.error ? modeRaw : "").trim().toLowerCase();
             mode = t === "fixed" || t === "fix" ? "Fixed" : t === "stitch" ? "Stitch" : "";
             if (t && !mode) add("check", "Unknown value in Fixed/Stitch (no bonus)", `${w}: "${modeRaw}"`);
-            else if (!t && typeof stitch === "number" && k === 14 && !SA) add("check", "M-14 with no Fixed/Stitch (Fixed rule used: ₹400 + ₹1 per 1,000 above 3,00,000)", `${w}: ${stitch}`);
+            else if (!t && typeof stitch === "number" && Engine.likeOf(k) === 14 && !SA) add("check", "M-14 with no Fixed/Stitch (Fixed rule used: ₹400 + ₹1 per 1,000 above 3,00,000)", `${w}: ${stitch}`);
             else if (!t && typeof stitch === "number") add("check", "Stitches but no Fixed/Stitch chosen (no bonus)", `${w}: ${stitch}`); // C Pallu too (owner, 8 Dec 2026)
             if (Engine.kindOf(k) === "ladder" && mode === "Stitch" && real.length > 1) add("check", `M-${k} Stitch with 2 or more workers (not allowed, no bonus — change to Fixed)`, `${w}: ${real.join(", ")}`);
           }
@@ -236,7 +250,7 @@
         }
       }
     }
-    Engine.MACHINES.filter((k) => !machines.includes(k)).forEach((k) => add("check", "Machine sheet missing in the file", `M-${k}`));
+    Engine.MACHINES.filter((k) => Engine.runsIn(k, month) && !machines.includes(k)).forEach((k) => add("check", "Machine sheet missing in the file", `M-${k}`));
 
     // staff days worked and salaries
     const staffDays = { supervisors: {}, designers: {} }, staffSalaries = { supervisors: {}, designers: {} };
@@ -273,7 +287,7 @@
     return {
       ok: true, year: y, month: m, monthFrom: found.from, shifts, perMachine, days: dayRanges(days),
       noteDays: [...noteDays.entries()].map(([text, set]) => ({ text, days: dayRanges([...set]), list: [...set].sort((a, b) => a - b) })),
-      problems, staffDays, staffSalaries, machines,
+      problems, staffDays, staffSalaries, machines, unknown,
     };
   }
 
@@ -290,8 +304,10 @@
     const { year: y, month: m } = parsed;
     const undo = { entries: JSON.parse(JSON.stringify(state.entries)), operators: state.operators.slice(), attendance: JSON.parse(JSON.stringify(state.attendance || {})) };
     let removed = 0;
+    // An added machine that has no sheet in the file keeps its shifts: the owner's own Excel may not have it yet.
+    const cleared = (k) => Engine.BASE_MACHINES.includes(k) || parsed.machines.includes(k);
     if (mode === "replace") {
-      const keep = state.entries.filter((e) => !(Store.inMonth(e, y, m) && Engine.MACHINES.includes(e.machine)));
+      const keep = state.entries.filter((e) => !(Store.inMonth(e, y, m) && cleared(e.machine)));
       removed = state.entries.length - keep.length;
       state.entries = keep;
     }
@@ -327,7 +343,7 @@
 
   /** What the import would do, before doing it (for the preview). */
   function previewCounts(state, parsed) {
-    const inApp = state.entries.filter((e) => Store.inMonth(e, parsed.year, parsed.month) && Engine.MACHINES.includes(e.machine)).length;
+    const inApp = state.entries.filter((e) => Store.inMonth(e, parsed.year, parsed.month) && (Engine.BASE_MACHINES.includes(e.machine) || parsed.machines.includes(e.machine))).length;
     let wouldAdd = 0;
     for (const s of parsed.shifts) if (!Store.findSlot(state, s.machine, s.date, s.shift)) wouldAdd++;
     const names = new Set(); parsed.shifts.forEach((s) => s.ops.forEach((o) => { if (!isBandh(o) && !state.operators.includes(o)) names.add(o); }));

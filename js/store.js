@@ -85,6 +85,7 @@
     const errs = [];
     if (!d.machine) errs.push({ field: "machine", msg: "Choose a machine." });
     if (!d.date) errs.push({ field: "date", msg: "Choose a date." });
+    else if (d.machine && Engine.MACHINES.includes(Number(d.machine)) && !Engine.runsIn(d.machine, String(d.date).slice(0, 7))) errs.push({ field: "date", msg: `M-${d.machine} does not run in this month. See Staff & Rates, Machines.` });
     if (!d.shift) errs.push({ field: "shift", msg: "Choose Day or Night shift." });
     if (d.stitch === null || d.stitch === undefined) errs.push({ field: "stitch", msg: "Enter the stitch count, or mark the machine off (x)." });
     else if (Number.isNaN(d.stitch) || (typeof d.stitch === "number" && (d.stitch < 0 || !Number.isInteger(d.stitch)))) errs.push({ field: "stitch", msg: "Stitch must be a whole number, for example 520432." });
@@ -105,7 +106,7 @@
     const ops = d.ops || [];
     // Owner, 28 Nov 2026 (strict): M-10 Stitch mode is for one operator only; 2 or more must use Fixed.
     // M-14 Stitch allows 2+ operators, shared and rounded like every machine (owner, 6 Dec 2026).
-    if (Engine.kindOf(d.machine) === "ladder" && Number(d.machine) !== 14 && d.mode === "Stitch" && d.stitch !== "x" && Engine.realOps(ops).length > 1)
+    if (Engine.kindOf(d.machine) === "ladder" && Engine.likeOf(d.machine) !== 14 && d.mode === "Stitch" && d.stitch !== "x" && Engine.realOps(ops).length > 1)
       errs.push({ field: "mode", msg: `M-${d.machine} Stitch mode is for 1 operator only. With 2 or more operators choose Fixed.` });
     if (!ops.length) errs.push({ field: "op1", msg: "Enter at least Operator 1." });
     if (ops.length > 4) errs.push({ field: "op4", msg: "At most 4 operators on one shift." });
@@ -132,7 +133,7 @@
     const newMode = Engine.hasMode(machine) ? e.mode : "";
     if (typeof e.stitch === "number" && Engine.hasMode(machine) && !Engine.normMode(e.mode))
       return { ok: false, error: `M-${e.machine} shifts have no Fixed / Stitch, so this one cannot go to M-${machine}. Enter it on M-${machine} as a new shift and delete this one.` };
-    const modeErr = validateEntry({ ...e, machine, date, shift, mode: newMode }).find((x) => x.field === "mode");
+    const modeErr = validateEntry({ ...e, machine, date, shift, mode: newMode }).find((x) => x.field === "mode" || x.field === "date");
     if (modeErr) return { ok: false, error: modeErr.msg };
     const other = findSlot(state, machine, date, shift);
     if (other && other.id !== id) {
@@ -511,8 +512,11 @@
   // ---------------------------------------------------------------------------
   const ym = (y, m) => `${y}-${pad(m)}`;
 
-  function ratesFor(state, y, m) {
+  /** The rates of a month. With `machine`: an added machine that has its own numbers gives those instead. */
+  function ratesFor(state, y, m, machine) {
     const key = ym(y, m);
+    const own = machine === undefined ? null : ownRates(state, machine, key);
+    if (own) return Engine.normalizeRates(own);
     let found = null;
     for (const h of state.rateHistory || []) if (h.from <= key && (!found || h.from >= found.from)) found = h;
     return Engine.normalizeRates(found ? found.rates : Engine.DEFAULT_RATES);
@@ -534,7 +538,110 @@
   /** Bonus for one entry with the rates of the entry's month. */
   function bonus(state, e) {
     const [y, m] = String(e.date || "").split("-").map(Number);
-    return Engine.calcBonus(e, y && m ? ratesFor(state, y, m) : undefined);
+    return Engine.calcBonus(e, y && m ? ratesFor(state, y, m, e.machine) : undefined);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Added machines (owner, 2 Jan 2027: "Add machine" on screen; each firm with its own formulas).
+  //   state.machines = [{ no, name, like, from, to, rates: [{ from, rates }] }]
+  //     like  — the built-in machine whose formula it uses
+  //     from  — first month "YYYY-MM"; to — last month when it was stopped, else null
+  //     rates — from that month on: null = the same numbers as the other machines (they follow every change there),
+  //             or a full rate set of its own. Older months keep what they had.
+  //   Built-in machines are not in this list. A machine with shifts is never deleted, only stopped.
+  // ---------------------------------------------------------------------------
+  const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+  const NAME_MAX = 24;
+  const findMachine = (state, no) => (state.machines || []).find((x) => x.no === Number(no)) || null;
+  /** The machine's own rate set in a month, or null when it uses the same numbers as the others. */
+  function ownRates(state, no, month) {
+    const x = findMachine(state, no);
+    if (!x) return null;
+    let found = null;
+    for (const h of x.rates || []) if (h.from <= month && (!found || h.from >= found.from)) found = h;
+    return found ? found.rates : null;
+  }
+  const machineShifts = (state, no) => state.entries.filter((e) => e.machine === Number(no));
+  /** Machines to show for a month: built in, added ones that run then, and any with shifts in it. */
+  function machinesIn(state, y, m) {
+    const key = ym(y, m);
+    return Engine.MACHINES.filter((k) => Engine.runsIn(k, key) || state.entries.some((e) => e.machine === k && inMonth(e, y, m)));
+  }
+  /** Shifts of a month on machines the software does not know: [{ machine, shifts }]. Their pay is not counted. */
+  function unknownMachines(state, y, m) {
+    const map = new Map();
+    for (const e of state.entries) if (inMonth(e, y, m) && !Engine.MACHINES.includes(e.machine)) map.set(e.machine, (map.get(e.machine) || 0) + 1);
+    return [...map].map(([machine, shifts]) => ({ machine, shifts })).sort((a, b) => a.machine - b.machine);
+  }
+  const nextMachineNo = () => Math.max(...Engine.MACHINES) + 1;
+  const monthText = (key) => `${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][Number(key.slice(5)) - 1]} ${key.slice(0, 4)}`;
+  const tidyName = (v) => String(v || "").replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
+
+  /** d = { no, name, like, from, rates (own set or null) } → { ok, machine } or { ok: false, field, error }. */
+  function addMachine(state, d) {
+    ensureShape(state);
+    const no = Number(d.no);
+    if (!Number.isInteger(no) || no < 1 || no > 99) return { ok: false, field: "no", error: "Type a machine number from 1 to 99." };
+    if (Engine.MACHINES.includes(no)) return { ok: false, field: "no", error: `M-${no} is already there. Use another number.` };
+    if (Engine.MACHINES.length >= Engine.MAX_MACHINES) return { ok: false, field: "no", error: `At most ${Engine.MAX_MACHINES} machines in one firm.` };
+    if (!Engine.BASE_MACHINES.includes(Number(d.like))) return { ok: false, field: "like", error: "Choose which machine it is like." };
+    if (!MONTH_RE.test(String(d.from || ""))) return { ok: false, field: "from", error: "Choose the month it starts." };
+    const first = machineShifts(state, no).map((e) => e.date.slice(0, 7)).sort()[0]; // shifts saved earlier without the machine
+    if (first && first < d.from) return { ok: false, field: "from", error: `M-${no} already has shifts in ${monthText(first)}. Start it from ${monthText(first)}.` };
+    const x = { no, name: tidyName(d.name), like: Number(d.like), from: d.from, to: null, rates: [{ from: d.from, rates: d.rates ? Engine.normalizeRates(d.rates) : null }] };
+    state.machines.push(x);
+    state.machines.sort((a, b) => a.no - b.no);
+    Engine.setMachines(state.machines);
+    return { ok: true, machine: x };
+  }
+
+  /** d = { name, like, from, payFrom, rates }: payFrom = the month the numbers change from. rates undefined = no change. */
+  function changeMachine(state, no, d) {
+    ensureShape(state);
+    const x = findMachine(state, no);
+    if (!x) return { ok: false, error: "That machine is not on the list." };
+    const months = machineShifts(state, no).map((e) => e.date.slice(0, 7)).sort();
+    if (!MONTH_RE.test(String(d.from || ""))) return { ok: false, field: "from", error: "Choose the month it starts." };
+    if (months.length && months[0] < d.from) return { ok: false, field: "from", error: `M-${no} has shifts in ${monthText(months[0])}, so it cannot start later.` };
+    if (x.to && d.from > x.to) return { ok: false, field: "from", error: `M-${no} was stopped after ${monthText(x.to)}.` };
+    if (months.length && Number(d.like) !== x.like) return { ok: false, field: "like", error: `M-${no} already has shifts, so its type cannot change.` };
+    if (!Engine.BASE_MACHINES.includes(Number(d.like))) return { ok: false, field: "like", error: "Choose which machine it is like." };
+    if (d.rates !== undefined && !MONTH_RE.test(String(d.payFrom || ""))) return { ok: false, field: "payFrom", error: "Choose the month the new pay starts." };
+    x.name = tidyName(d.name);
+    if (Number(d.like) !== x.like) { x.like = Number(d.like); x.rates = [{ from: d.from, rates: null }]; } // no shifts yet: start clean
+    x.from = d.from;
+    if (d.rates !== undefined) {
+      const from = d.payFrom < x.from ? x.from : d.payFrom;
+      x.rates = x.rates.filter((h) => h.from !== from).concat({ from, rates: d.rates ? Engine.normalizeRates(d.rates) : null }).sort((a, b) => a.from.localeCompare(b.from));
+    }
+    // The first numbers always reach back to the start month.
+    if (x.rates[0] && x.rates[0].from > x.from) x.rates[0].from = x.from;
+    Engine.setMachines(state.machines);
+    return { ok: true, machine: x };
+  }
+
+  /** Stop after a month ("YYYY-MM"), or run again with null. Shifts after that month must not exist. */
+  function stopMachine(state, no, to) {
+    const x = findMachine(state, no);
+    if (!x) return { ok: false, error: "That machine is not on the list." };
+    if (to !== null) {
+      if (!MONTH_RE.test(String(to || ""))) return { ok: false, field: "to", error: "Choose the last month." };
+      if (to < x.from) return { ok: false, field: "to", error: `M-${no} started in ${monthText(x.from)}. Choose that month or a later one.` };
+      const last = machineShifts(state, no).map((e) => e.date.slice(0, 7)).sort().pop();
+      if (last && last > to) return { ok: false, field: "to", error: `M-${no} has shifts in ${monthText(last)}. Choose ${monthText(last)} or a later month.` };
+    }
+    x.to = to;
+    Engine.setMachines(state.machines);
+    return { ok: true, machine: x };
+  }
+
+  /** Delete a machine added by mistake. Refused when it has shifts. */
+  function deleteMachine(state, no) {
+    if (!findMachine(state, no)) return { ok: false, error: "That machine is not on the list." };
+    if (machineShifts(state, no).length) return { ok: false, error: `M-${no} has shifts, so it cannot be deleted. Stop it instead.` };
+    state.machines = state.machines.filter((x) => x.no !== Number(no));
+    Engine.setMachines(state.machines);
+    return { ok: true };
   }
 
   // ---------------------------------------------------------------------------
@@ -567,6 +674,9 @@
     if (!state.extraPay || typeof state.extraPay !== "object" || Array.isArray(state.extraPay)) state.extraPay = {};
     if (!state.holidays || typeof state.holidays !== "object" || Array.isArray(state.holidays)) state.holidays = {};
     if (!Array.isArray(state.advances)) state.advances = [];
+    state.machines = (Array.isArray(state.machines) ? state.machines : []).filter((x) => x && Number.isInteger(x.no) && !Engine.BASE_MACHINES.includes(x.no) && Engine.BASE_MACHINES.includes(x.like) && MONTH_RE.test(String(x.from)));
+    for (const x of state.machines) if (!Array.isArray(x.rates)) x.rates = [];
+    Engine.setMachines(state.machines); // the engine works with this firm's machines
     // Monthly base salaries saved before 26 Nov 2026 become day rates (monthly ÷ 30), once.
     if (state.salary && typeof state.salary === "object" && state.salary.unit !== "day") {
       const set = salarySettings(state);
@@ -796,6 +906,7 @@
     KEY, uid, emptyState, fromSeed, load, save, isoDate, daysInMonth, inMonth, findSlot, upsert, remove, moveEntry, validateEntry, operatorClashes,
     machineSheet, dashboard, matchesFilters, salary, salarySettings, basePay, toDayRate, DEFAULT_SALARY, MAX_LEAVE, NOT_OPERATORS, isMarker,
     ratesFor, setRates, removeRates, bonus, ym,
+    findMachine, ownRates, machinesIn, unknownMachines, nextMachineNo, machineShifts, addMachine, changeMachine, stopMachine, deleteMachine, monthText,
     STAFF_GROUPS, DEFAULT_STAFF, ensureShape, addStaff, updateStaff, removeStaff, setDaysWorked, staffPay, staffSalary, payroll, cleanName,
     PAY_GROUPS, extraFor, extraPaid, setExtraPay, holidaysIn, setHoliday, removeHoliday, workedDates,
     ADVANCE_WARN, advancesIn, advanceTotal, earnedFor, carryInto, settle, advanceSummary, saveAdvance, removeAdvance,

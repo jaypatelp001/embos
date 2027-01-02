@@ -1,6 +1,6 @@
 # Plan: add new machines without changing code
 
-Written 26 Dec 2026. Status: **plan only, nothing built.** Covers Shiv Trend (ST) and Shiv Arts (SA).
+Written 26 Dec 2026. Status: **steps 1 to 5 are built (2 Jan 2027, v=2027-01-02b); step 7, a new firm, is not.** Covers Shiv Trend (ST) and Shiv Arts (SA).
 
 ## 0. Decision (2 Jan 2027)
 
@@ -15,6 +15,15 @@ What this changes in the plan:
 - No formula may ask "which firm is this" (`IS_SA`). That check is used today in the engine, store, app, import and export.
 - Adding a new firm on screen is step 7, after the machine steps: name, short name, its own saved data, staff, rates and holidays, and a place in the firm switch and in the backup. `js/firm.js` and `js/backup.js` have only f1 and f2 written in.
 - Still open for a new firm with both kinds of machine: how the daily salary, paid holidays and paid leave are paid. ST pays a day rate; SA has the basic salary inside the shift pay.
+
+## 0b. How it was built (2 Jan 2027), where it differs from the plan below
+
+- No `rules.js`. An added machine has `like`, the built-in machine whose formula it uses (`Engine.likeOf`). The formulas were not moved, so old pay could not change.
+- `state.machines = [{ no, name, like, from, to, rates: [{ from, rates }] }]`. `rates: null` = same amounts as the others; else a full rate set of its own, by month.
+- `Engine.MACHINES` = built in + added (`Engine.setMachines`, called by `Store.ensureShape`). `Store.machinesIn(state, y, m)` = the machines to show in a month.
+- Excel: own amounts are written inside the Bonus formulas of that sheet. A "New machines" sheet lists the added machines.
+- Screens are in `js/machines-ui.js`. Tests: `node tests/machines.test.js`.
+- For a new firm (step 7): `like` must be able to name a machine of another firm, and the `IS_SA` checks must become a question about the machine.
 
 ## 1. Goal
 

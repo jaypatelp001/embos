@@ -8,7 +8,7 @@ const check = (name, got, want) => {
 let n = 0; const uid = () => "u" + ++n;
 const e = (id, machine, date, shift = "Day") => ({ id, machine, date, shift, ops: ["RAMU"], stitch: 500000 });
 const st = { month: 6, year: 2026, operators: ["RAMU"], salary: { base: 650, unit: "day" }, rateHistory: [{ from: "2026-06" }], staff: { supervisors: [{ name: "A" }] }, attendance: { x: 1 }, extraPay: { y: 2 }, holidays: { "2026-06-10": { name: "H" } },
-  advances: [{ id: "a", op: "RAMU", date: "2026-06-05", amount: 500 }], entries: [e("1", 1, "2026-06-01"), e("2", 1, "2026-06-01", "Night")] };
+  advances: [{ id: "a", op: "RAMU", date: "2026-06-05", amount: 500 }], machines: [{ no: 15, name: "", like: 12, from: "2026-06", to: null, rates: [] }], entries: [e("1", 1, "2026-06-01"), e("2", 1, "2026-06-01", "Night")] };
 const sa = { ...st, month: 11, operators: ["SOMU"], advances: [], entries: [e("9", 5, "2026-11-01")] };
 const file = (x) => JSON.parse(JSON.stringify(x)); // through the real file format
 const same = (a, b) => JSON.stringify({ ...a, month: 0, year: 0 }) === JSON.stringify({ ...b, month: 0, year: 0 });

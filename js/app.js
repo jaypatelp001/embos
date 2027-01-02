@@ -31,7 +31,11 @@
   const ui = { page: "dashboard", entryOpen: false, inline: null, machine: 1, flashSlot: null, liveSlot: null, filters: {}, sort: { key: "name", dir: 1 } }; // dashboard starts A to Z by name (owner, 30 Nov 2026)
   const SA = Engine.IS_SA;
   const FIRM = (window.EMBOS_FIRMS || {})[Engine.FIRM] || { name: "Shiv Trend", short: "ST" };
-  const LAST_M = Engine.MACHINES[Engine.MACHINES.length - 1];
+  // Added machines (owner, 2 Jan 2027): the machines of the month on screen, and the words for them in the texts.
+  const LAST_M = Engine.BASE_MACHINES[Engine.BASE_MACHINES.length - 1];
+  const machinesNow = () => Store.machinesIn(state, Y(), M());
+  const addedNow = (test) => machinesNow().filter((k) => !Engine.BASE_MACHINES.includes(k) && (!test || test(k))).map((k) => `, M-${k}`).join("");
+  const dayRateMachines = () => `M-1 to M-9${addedNow(Engine.paysDayRate)}`, bonusMachines = () => `M-10 to M-14${addedNow((k) => !Engine.paysDayRate(k))}`;
   // Firm 2 (SA) is kept in this browser only for now: the online database (Cloudflare) holds Firm 1 data.
   const Sync = SA ? null : window.Sync || null;
   const cloud = () => !!Sync && Sync.mode === "cloud";
@@ -51,6 +55,27 @@
     t.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => (t.hidden = true), 3600);
+  }
+
+  // ---------- Machine lists ----------
+  /** Every list of machines on the pages: new entry, move, Dashboard filter. Filled again when the month or the machines change. */
+  let listsFor = "";
+  function fillMachineLists() {
+    const list = machinesNow(), key = list.join();
+    if (key === listsFor) return;
+    listsFor = key;
+    list.forEach((k) => { if (k > 14) document.documentElement.style.setProperty(`--m${k}`, `var(--m${((k - 1) % 14) + 1})`); }); // M-15 on: the 14 colours again
+    const pick = $("#machinePick"), on = pick.querySelector('[aria-checked="true"]'), chosen = on && on.dataset.value;
+    pick.innerHTML = list.map((k) => `<button type="button" role="radio" data-value="${k}" aria-checked="${String(k) === chosen}" style="--route:var(--m${k})">M-${k}</button>`).join("");
+    const mv = $("#mvMachine"), was = mv.value;
+    mv.innerHTML = list.map((k) => `<option value="${k}">M-${k}</option>`).join("");
+    if (list.includes(Number(was))) mv.value = was;
+    const fl = $("#flMachine"), f = fl.value, all = fl.options[0].outerHTML;
+    fl.innerHTML = all + list.map((k) => `<option value="${k}">M-${k}</option>`).join("");
+    fl.value = list.includes(Number(f)) ? f : "";
+    if (!fl.value && ui.filters) delete ui.filters.machine;
+    $("#flMachinePick").innerHTML = `<button type="button" role="radio" data-value="" aria-checked="${!fl.value}" style="--route:var(--ink)">All</button>` +
+      list.map((k) => `<button type="button" role="radio" data-value="${k}" aria-checked="${String(k) === fl.value}" style="--route:var(--m${k})">M-${k}</button>`).join("");
   }
 
   // ---------- Routing ----------
@@ -141,6 +166,12 @@
     pop.addEventListener("click", (e) => { if (e.target.closest("button")) setTimeout(() => set(false), 0); });
   })();
   function renderPage() {
+    fillMachineLists();
+    for (const el of $$("[data-mach-warn]")) { // shifts on a machine that is not on the list are never left out silently
+      const un = Store.unknownMachines(state, Y(), M());
+      el.hidden = !un.length;
+      el.innerHTML = un.length ? `<b>Pay is missing.</b> ${un.map((x) => `M-${x.machine} has ${x.shifts} shift${x.shifts === 1 ? "" : "s"}`).join(", ")} in ${MONTHS[M() - 1]} ${Y()}, but the machine is not added. <button type="button" class="btn btn-sm" data-warn-add="${un[0].machine}">Add M-${un[0].machine}</button>` : "";
+    }
     if (ui.page === "sheets") { renderSheets(); if (ui.entryOpen) { renderRecent(); form.preview(); } }
     if (ui.page === "dashboard") renderDashboard();
     if (ui.page === "salary") renderSalary();
@@ -332,10 +363,7 @@
       errors: $("#formErrors"), del: $("#deleteBtn"), save: $("#saveBtn"),
       move: $("#moveBtn"), movePanel: $("#movePanel"), mvDate: $("#mvDate"), mvMachine: $("#mvMachine"), mvShift: $("#mvShift"), moveNote: $("#moveNote"),
     };
-    el.mvMachine.innerHTML = Engine.MACHINES.map((k) => `<option value="${k}">M-${k}</option>`).join("");
-
-    // machine buttons
-    $("#machinePick").innerHTML = Engine.MACHINES.map((k) => `<button type="button" role="radio" data-value="${k}">M-${k}</button>`).join("");
+    fillMachineLists(); // machine buttons and the Move list
 
     function setSeg(groupSel, value) {
       $$(groupSel + " button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.value === String(value))));
@@ -499,7 +527,7 @@
     // ---------- Live bonus preview ----------
     function draftRates(d) {
       const [y, m] = String(d.date || "").split("-").map(Number);
-      return y && m ? Store.ratesFor(state, y, m) : Store.ratesFor(state, Y(), M());
+      return y && m ? Store.ratesFor(state, y, m, d.machine) : Store.ratesFor(state, Y(), M(), d.machine);
     }
     function preview() {
       const d = readDraft();
@@ -541,9 +569,9 @@
       const card = $("#bonusCard"), amt = $("#bonusAmount"), mode = $("#bonusMode");
       card.classList.toggle("is-fixed", kind === "ladder" && d.mode === "Fixed");
       card.classList.toggle("is-stitch", kind === "ladder" && d.mode === "Stitch");
-      const o14 = sp.flat.machines[14];
-      if (kind === "ladder") $("#modeHint").textContent = Number(d.machine) === 14
-        ? `M-14 Fixed: ₹${inr(o14.base)} + ₹${inr(sp.flat.rupees)} per ${inr(sp.flat.per)} stitches above ${inr(o14.threshold)}, shared by the operators, rounded. Stitch: ₹${inr(L.stitchMinimum)} up to ${inr(L.stitchAbove)}; above it ₹${inr(L.stitchRupees)} per ${inr(L.stitchPer)} stitches + ₹${inr(L.stitchAboveRupees)} per ${inr(L.stitchPer)} above ${inr(L.stitchAbove)}, shared by the operators, rounded. Bonus only, no day rate.`
+      const o14 = sp.flat.machines[14], like = Engine.likeOf(d.machine);
+      if (kind === "ladder") $("#modeHint").textContent = like === 14
+        ? `M-${d.machine} Fixed: ₹${inr(o14.base)} + ₹${inr(sp.flat.rupees)} per ${inr(sp.flat.per)} stitches above ${inr(o14.threshold)}, shared by the operators, rounded. Stitch: ₹${inr(L.stitchMinimum)} up to ${inr(L.stitchAbove)}; above it ₹${inr(L.stitchRupees)} per ${inr(L.stitchPer)} stitches + ₹${inr(L.stitchAboveRupees)} per ${inr(L.stitchPer)} above ${inr(L.stitchAbove)}, shared by the operators, rounded. Bonus only, no day rate.`
         : `M-${d.machine} Fixed: ₹${inr(L.minimum)} minimum, steps from ${inr(L.steps[0].from)} (see below), shared by the operators, rounded. Stitch: ₹${inr(L.stitchRupees)} per ${inr(L.stitchPer)} stitches, rounded — 1 operator only. Bonus only, no day rate.`;
       let res;
       if (Number.isNaN(d.stitch)) res = { bonus: null, explain: "Stitch must be a number, for example 520432." };
@@ -560,13 +588,13 @@
         (d.ops.length ? d.ops : ["Operator 1"]).map((o) => `<li><span>${esc(o)}</span><b>${Engine.realOps([o]).length ? rupee(res.bonus) : "not paid"}</b></li>`).join("");
       const st = typeof d.stitch === "number" ? d.stitch : null;
       if (kind === "ladder" && d.mode === "Stitch") {
-        $("#ladder").innerHTML = Number(d.machine) === 14
-          ? `<p class="ladder-cap">M-14 Stitch: up to ${inr(L.stitchAbove)} stitches ₹${inr(L.stitchMinimum)}; above it ₹${inr(L.stitchRupees)} per full ${inr(L.stitchPer)} stitches + ₹${inr(L.stitchAboveRupees)} per full ${inr(L.stitchPer)} above ${inr(L.stitchAbove)} (3,25,346 → 325 + 25 = 350). 2+ operators share it, rounded.</p>`
+        $("#ladder").innerHTML = like === 14
+          ? `<p class="ladder-cap">M-${d.machine} Stitch: up to ${inr(L.stitchAbove)} stitches ₹${inr(L.stitchMinimum)}; above it ₹${inr(L.stitchRupees)} per full ${inr(L.stitchPer)} stitches + ₹${inr(L.stitchAboveRupees)} per full ${inr(L.stitchPer)} above ${inr(L.stitchAbove)} (3,25,346 → 325 + 25 = 350). 2+ operators share it, rounded.</p>`
           : `<p class="ladder-cap">M-${d.machine} Stitch: ₹${inr(L.stitchRupees)} per ${inr(L.stitchPer)} stitches, rounded. 1 operator only — choose Fixed for 2 or more.</p>`;
         return;
       }
-      const cap = kind === "flat" || Number(d.machine) === 14
-        ? `M-${d.machine}${kind === "flat" ? "" : " Fixed"}: ₹${inr(sp.flat.machines[d.machine].base)} + ₹${inr(sp.flat.rupees)} per ${inr(sp.flat.per)} stitches above ${inr(sp.flat.machines[d.machine].threshold)} · 2+ operators share it, rounded`
+      const cap = kind === "flat" || like === 14
+        ? `M-${d.machine}${kind === "flat" ? "" : " Fixed"}: ₹${inr(sp.flat.machines[like].base)} + ₹${inr(sp.flat.rupees)} per ${inr(sp.flat.per)} stitches above ${inr(sp.flat.machines[like].threshold)} · 2+ operators share it, rounded`
         : `M-${d.machine} Fixed: amount at the step + ₹${inr(L.topRupees)} per ${inr(L.topPer)} above the step start · 2+ operators share it, rounded`;
       $("#ladder").innerHTML = `<p class="ladder-cap">${cap}</p><div class="ladder-row ladder-head"><span>Stitches</span><span class="pick">Amount for the shift</span></div>` +
         Engine.specialLadder(d.machine, rates, st).map((r) => `<div class="ladder-row${r.on ? " on" : ""}"><span>${r.label}</span><span class="pick">${r.amount}</span></div>`).join("");
@@ -1105,9 +1133,11 @@
     // Keep what is being typed in the sheet when it is drawn again (save elsewhere, sync, tab change).
     if (ui.inline) { const cur = readInlineDom(); if (cur) ui.inline.values = cur; }
     const y = Y(), m = M();
-    const counts = Engine.MACHINES.map((k) => state.entries.filter((e) => e.machine === k && Store.inMonth(e, y, m)).length);
-    $("#machineTabs").innerHTML = Engine.MACHINES.map((k, i) =>
-      `<button type="button" class="tab" role="tab" aria-selected="${k === ui.machine}" data-m="${k}" style="--route:var(--m${k})">M-${k}<span class="tab-count">${counts[i]}</span>${ui.inline && ui.inline.machine === k && k !== ui.machine ? '<span class="tab-dot" title="Shift being typed on this machine"></span>' : ""}</button>`).join("");
+    const list = machinesNow();
+    if (!list.includes(ui.machine)) ui.machine = list[0]; // stopped, or not started in this month
+    const counts = list.map((k) => state.entries.filter((e) => e.machine === k && Store.inMonth(e, y, m)).length);
+    $("#machineTabs").innerHTML = list.map((k, i) =>
+      `<button type="button" class="tab" role="tab" aria-selected="${k === ui.machine}" data-m="${k}" style="--route:var(--m${k})">M-${k}<span class="tab-count">${counts[i]}</span>${ui.inline && ui.inline.machine === k && k !== ui.machine ? '<span class="tab-dot" title="Shift being typed on this machine"></span>' : ""}</button>`).join("") + `<button type="button" class="tab tab-add" data-add-machine title="Add a new machine">+ Add machine</button>`;
 
     const { rows, totals } = Store.machineSheet(state, ui.machine, y, m);
     const allStitch = totals.Day.stitch + totals.Night.stitch;
@@ -1386,7 +1416,6 @@
   // =====================================================================
   // DASHBOARD
   // =====================================================================
-  $("#flMachine").innerHTML += Engine.MACHINES.map((k) => `<option value="${k}">M-${k}</option>`).join("");
   const filterEls = { operator: "#flOp", machine: "#flMachine", shift: "#flShift", mode: "#flMode", from: "#flFrom", to: "#flTo" };
   $("#filters").addEventListener("input", readFilters);
   $("#filters").addEventListener("change", readFilters);
@@ -1398,8 +1427,6 @@
   }
   // Filter bar (owner, 3 Dec 2026: bigger, one tap): Machine, Shift and Fixed/Stitch are button rows that set the
   // hidden selects; dates have quick buttons; a summary line names what is on, each with an × to remove it.
-  $("#flMachinePick").innerHTML = `<button type="button" role="radio" data-value="" style="--route:var(--ink)">All</button>` +
-    Engine.MACHINES.map((k) => `<button type="button" role="radio" data-value="${k}" style="--route:var(--m${k})">M-${k}</button>`).join("");
   const setField = (id, v) => { const el = $("#" + id); if (el.value === v) return; el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); };
   $$("#filters .fl-seg").forEach((g) => g.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-value]");
@@ -1462,7 +1489,7 @@
 
   function renderDashboard() {
     const y = Y(), m = M();
-    setMeta($("#dashPeriod"), `${MONTHS[m - 1]} ${y} · ${FIRM.name} · Machines M-1 to M-${LAST_M}`);
+    setMeta($("#dashPeriod"), `${MONTHS[m - 1]} ${y} · ${FIRM.name} · Machines M-1 to M-${LAST_M}${addedNow()}`);
     $("#flFrom").min = $("#flTo").min = Store.isoDate(y, m, 1);
     $("#flFrom").max = $("#flTo").max = Store.isoDate(y, m, Store.daysInMonth(y, m));
 
@@ -1474,7 +1501,7 @@
       $("#dashBarsHint").textContent = "Longest bar = machine that paid the most";
     }
     const { rows, kpi, byMachine } = Store.dashboard(state, y, m, ui.filters);
-    const machines = ui.filters.machine ? [Number(ui.filters.machine)] : Engine.MACHINES;
+    const machines = ui.filters.machine ? [Number(ui.filters.machine)] : machinesNow();
 
     // Total salary (owner, 8 Dec 2026): the month salary from the Salary page, for the operators shown. Salary is worked out
     // for the whole month, so date / machine / shift / mode filters do not split it (the card says so).
@@ -1542,8 +1569,8 @@
       $("#dashTable").innerHTML = `<table class="dash"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table>`;
     }
 
-    const max = Math.max(1, ...Engine.MACHINES.map((k) => byMachine[k].bonus)); // SA: salary + bonus, like the boxes (owner, 30 Dec 2026)
-    $("#machineBars").innerHTML = Engine.MACHINES.map((k, i) => {
+    const max = Math.max(1, ...machinesNow().map((k) => byMachine[k].bonus)); // SA: salary + bonus, like the boxes (owner, 30 Dec 2026)
+    $("#machineBars").innerHTML = machinesNow().map((k, i) => {
       const v = byMachine[k].bonus, pct = (v / max) * 100, sh = byMachine[k].shifts;
       return `<div class="bar-row" style="--route:var(--m${k})"><span class="bl">M-${k}</span>
         <div class="bar-track" title="${sh} shifts · ${inr(byMachine[k].stitch)} stitches"><div class="bar-fill" style="width:${pct}%;--i:${i}"></div></div>
@@ -1650,7 +1677,7 @@
 
     $("#salOpsFoot").textContent = (SA
       ? `Shiv Arts: Days present = dates worked on any machine (Day and Night on the same date count as 1 day). Bonus comes from the Dashboard. The day rate is the Excel "Additional Salary" ÷ 30 (₹0 = bonus only, as in the November Excel). Day rate:`
-      : `Days present = dates worked on M-1 to M-9 (Day and Night on the same date count as 1 day). M-10 to M-14 pay bonus only: days there earn no day rate, and operators who worked only there get no paid holidays or paid leave. Bonus comes from the Dashboard and includes the Fix day wage for 1-operator Fix shifts. Day rate:`) + `  ${rupee(settings.base)} per day (${settings.basis === "full" ? "full month" : "by days present"}); change it on the Staff & Rates page or for one operator in the table. Paid holidays: ${pay.operators.holidays ? `${pay.operators.holidays} this month, paid at the ${SA ? "holiday / leave rate (1-operator Multi or Sequence basic)" : "day rate"} to operators who worked at least 1 day and did not work that date` : "none this month"} (set them in Staff & Rates → Holidays). Paid leave: ${settings.basis === "full" ? "not needed with Full month" : settings.paidLeave ? `${settings.paidLeave} day${settings.paidLeave === 1 ? "" : "s"} paid at the ${SA ? "holiday / leave rate" : "day rate"} when absent ${settings.paidLeave} day${settings.paidLeave === 1 ? "" : "s"} or less (no absence = extra pay), absent more = none` : "off"} (change it on the Staff & Rates page). Extra pay: type a full-month amount for anyone who did good work; absent days are cut (amount ÷ days in month × days present, paid holidays count as present), e.g. ₹2,000 with 26 of 30 days present pays ₹1,733. It is added to their total for this month only. Salary = ${SA ? "the Multi / Sequence basic salary inside each shift's pay (÷ operators) + paid holidays and paid leave" : "day rate × days + paid holidays + paid leave + the ₹650 day wage of 1-operator Fix shifts"}; Bonus = shift pay above that. Salary + Bonus = the same total as before.`;
+      : `Days present = dates worked on ${dayRateMachines()} (Day and Night on the same date count as 1 day). ${bonusMachines()} pay bonus only: days there earn no day rate, and operators who worked only there get no paid holidays or paid leave. Bonus comes from the Dashboard and includes the Fix day wage for 1-operator Fix shifts. Day rate:`) + `  ${rupee(settings.base)} per day (${settings.basis === "full" ? "full month" : "by days present"}); change it on the Staff & Rates page or for one operator in the table. Paid holidays: ${pay.operators.holidays ? `${pay.operators.holidays} this month, paid at the ${SA ? "holiday / leave rate (1-operator Multi or Sequence basic)" : "day rate"} to operators who worked at least 1 day and did not work that date` : "none this month"} (set them in Staff & Rates → Holidays). Paid leave: ${settings.basis === "full" ? "not needed with Full month" : settings.paidLeave ? `${settings.paidLeave} day${settings.paidLeave === 1 ? "" : "s"} paid at the ${SA ? "holiday / leave rate" : "day rate"} when absent ${settings.paidLeave} day${settings.paidLeave === 1 ? "" : "s"} or less (no absence = extra pay), absent more = none` : "off"} (change it on the Staff & Rates page). Extra pay: type a full-month amount for anyone who did good work; absent days are cut (amount ÷ days in month × days present, paid holidays count as present), e.g. ₹2,000 with 26 of 30 days present pays ₹1,733. It is added to their total for this month only. Salary = ${SA ? "the Multi / Sequence basic salary inside each shift's pay (÷ operators) + paid holidays and paid leave" : "day rate × days + paid holidays + paid leave + the ₹650 day wage of 1-operator Fix shifts"}; Bonus = shift pay above that. Salary + Bonus = the same total as before.`;
     const find = $("#salFind").value.trim().toUpperCase();
     const showIdle = $("#salShowIdle").checked;
     const { key, dir } = ui.salSort;
@@ -1679,7 +1706,7 @@
         <td class="money" title="${r.shiftSalary ? `Base pay ₹${inr(r.basePay)} + salary inside shift pay ₹${inr(r.shiftSalary)}` : ""}">${n0(r.salaryPay, rupee)}</td>
         <td class="money" title="${r.bonus ? `Total shift pay ₹${inr(r.bonus)} − salary part ₹${inr(r.shiftSalary)}` : ""}">${n0(r.bonusOnly, rupee)}</td>
         ${extraCells("operators", r.operator, r)}
-        <td class="grp num">${r.daysPresent}${r.bonusOnlyDays ? `<span class="bonus-only" title="${r.bonusOnlyDays} more date${r.bonusOnlyDays === 1 ? "" : "s"} only on M-10 to M-14: bonus only, no day rate">+${r.bonusOnlyDays}</span>` : ""}</td>
+        <td class="grp num">${r.daysPresent}${r.bonusOnlyDays ? `<span class="bonus-only" title="${r.bonusOnlyDays} more date${r.bonusOnlyDays === 1 ? "" : "s"} only on ${bonusMachines()}: bonus only, no day rate">+${r.bonusOnlyDays}</span>` : ""}</td>
         ${SA ? `<td>${r.daysPresent ? `${inr(r.leaveRate)} <span class="muted small">${r.leaveKind}</span>` : nil}</td>` : `<td class="base">${baseInput(r.operator, r.base, r.custom)}</td>`}
         <td class="num">${n0(r.fixDays)}</td>
         <td class="num">${r.paidHolidays ? `<span class="hol-count">${r.paidHolidays}</span>` : nil}</td>
@@ -2303,6 +2330,7 @@
     $("#ratesHistory").innerHTML = `<h3>Saved rate changes</h3>` + (hist.length
       ? `<ul>${hist.map((h) => `<li><span><b>From ${monthName(h.from)}</b> · ${SA ? saSummary(h.rates) : `day wage ₹${inr(h.rates.fixWage)} · Stitch ${Engine.perText(h.rates)} · Fix top-up ${Engine.fixTopText(h.rates, true) || "off"} · Fix 2+ up to ₹${inr(Math.max(...h.rates.ranges.map((x) => x.shared)))}${specialSummary(h.rates)}`}</span><button type="button" class="btn-text" data-rates-edit="${h.from}">Edit</button><button type="button" class="btn-text danger" data-rates-remove="${h.from}">Remove</button></li>`).join("")}</ul>`
       : `<p class="hint">None yet. Every month uses the default rates (${SA ? "the Shiv Arts (SA PRODUCTION) Excel rules of November 2026" : "the owner's rules of 22 Nov 2026"}).</p>`);
+    machinesUI.render();
     renderHolidayLink();
     renderOpSettings();
     renderOpsList();
@@ -2613,6 +2641,10 @@
     }
   }));
 
+  // ---------- Machines (owner, 2 Jan 2027): add, change, stop; js/machines-ui.js ----------
+  const machinesUI = window.createMachinesUI({ state, toast, Y, M, changed: () => { persist(); fillMachineLists(); renderPage(); } });
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-warn-add]"); if (b) machinesUI.openAdd({ no: Number(b.dataset.warnAdd) }); });
+
   // ---------- Excel import (owner, 29 Nov 2026) ----------
   //   Read a monthly ST PRODUCTION workbook, show what is in it and what was fixed, then add its shifts.
   //   Bonus and salary are worked out again by the app; the Bonus column of the file is not used.
@@ -2675,7 +2707,8 @@
         <div><b>${esc(p.days || "—")}</b><span>days with shifts</span></div>
         <div><b>${p.machines.length}</b><span>machine sheets</span></div>
       </div>
-      <div class="imp-machines">${Engine.MACHINES.map((k) => `<span style="--route:var(--m${k})"><i>M-${k}</i>${p.perMachine[k] ?? "—"}</span>`).join("")}</div>
+      ${p.unknown.length ? `<div class="imp-error" role="alert">${p.unknown.map((x) => `<p><b>M-${x.no} ${x.known ? `does not run in ${mName}` : "is not in the app"}.</b> Its ${x.shifts} shift${x.shifts === 1 ? "" : "s"} will not come in.${x.known ? " Change its months in Staff &amp; Rates, Machines." : ` <button type="button" class="btn btn-sm" data-imp-add="${x.no}">Add M-${x.no}</button>`}</p>`).join("")}</div>` : ""}
+      <div class="imp-machines">${Engine.MACHINES.filter((k) => Engine.runsIn(k, Store.ym(p.year, p.month))).map((k) => `<span style="--route:var(--m${k})"><i>M-${k}</i>${p.perMachine[k] ?? "—"}</span>`).join("")}</div>
       ${c.inApp ? `<fieldset class="imp-choice"><legend>${mName} already has ${c.inApp} shift${c.inApp === 1 ? "" : "s"} in the app</legend>
         <label><input type="radio" name="impMode" value="add"${imp.mode === "add" ? " checked" : ""}> <span><b>Add only new shifts</b> — keep everything already in the app. ${c.wouldAdd} new, ${c.existing} already there (left as they are).</span></label>
         <label><input type="radio" name="impMode" value="replace"${imp.mode === "replace" ? " checked" : ""}> <span><b>Replace the whole month with this file</b> — the ${c.inApp} shift${c.inApp === 1 ? "" : "s"} of ${mName} in the app ${cloud() ? "(for everyone) " : ""}are deleted first, then all ${p.shifts.length} from the file are added.</span></label>
@@ -2696,6 +2729,8 @@
       </div>`;
     body.querySelectorAll('input[name="impMode"]').forEach((r) => r.addEventListener("change", () => { imp.mode = r.value; renderImport(); }));
     $("#impGo").addEventListener("click", doImport);
+    body.querySelectorAll("[data-imp-add]").forEach((b) => b.addEventListener("click", () => machinesUI.openAdd({ no: Number(b.dataset.impAdd), from: Store.ym(p.year, p.month),
+      done: () => { imp.parsed = Importer.parseWorkbook(imp.wb, { year: p.year, month: p.month }); renderImport(); } }))); // added: read the file again with it
     $("#impMonth").addEventListener("change", reparseMonth);
   }
   function reparseMonth() {

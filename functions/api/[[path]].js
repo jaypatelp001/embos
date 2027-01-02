@@ -14,7 +14,7 @@
  */
 
 const MAX_OPS = 10;                 // keeps every request well under D1's per-request query limit
-const SETTING_KEYS = ["operators", "salary", "rateHistory", "staff", "attendance", "extraPay", "holidays", "advances"];
+const SETTING_KEYS = ["operators", "salary", "rateHistory", "staff", "attendance", "extraPay", "holidays", "advances", "machines"];
 const SHIFTS = ["Day", "Night"];
 
 // ---------------------------------------------------------------------------
